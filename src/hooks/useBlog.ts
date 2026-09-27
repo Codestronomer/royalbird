@@ -70,6 +70,29 @@ export function   useBlog() {
     }
   };
 
+  const fetchByCategory = async (category: string) => {
+    if (!category) {
+      setSearchResults(null);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response: ApiResponse<ApiBlogPostResponse[]> = await api.getBlogPosts({
+        status: 'published',
+        category,
+        limit: '50',
+      });
+      if (response.success) {
+        setSearchResults(response.data.map(transformPost));
+      }
+    } catch (err) {
+      console.error('Failed to filter by category:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const fetchCategories = async () => {
     try {
       const response: ApiResponse<BlogCategory[]> = await api.getBlogCategories();
@@ -101,6 +124,7 @@ export function   useBlog() {
     loading,
     error,
     searchPosts,
+    fetchByCategory,
     clearSearch: () => setSearchResults(null),
     refetchPosts: fetchPosts,
     refetchCategories: fetchCategories

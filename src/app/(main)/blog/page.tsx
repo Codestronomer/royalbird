@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link';
 import Image from 'next/image';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { BlogPost } from '~/types/blog';
 import { useBlog } from '~/hooks/useBlog';
 import LoadingSpinner from '~/components/ui/loadingSpinner';
@@ -9,7 +9,6 @@ import ErrorMessage from '~/components/ui/errorMessage';
 import BlogCardSkeleton from '~/components/blog/blogCardSkeleton';
 import Pagination from '~/components/ui/pagination';
 import SearchBar from '~/components/blog/searchBar';
-import { debounce } from '~/lib/utils';
 import { useTheme } from '~/hooks/useTheme';
 
 const FeaturedPost = ({ post }: { post: BlogPost }) => {
@@ -137,6 +136,9 @@ export default function BlogPage() {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [postsPerPage] = React.useState(9);
 
+  const [selectedCategory, setSelectedCategory] = React.useState('');
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const {
     posts,
     loading,
@@ -145,6 +147,7 @@ export default function BlogPage() {
     categories,
     refetchPosts,
     searchPosts,
+    fetchByCategory,
     clearSearch,
   } = useBlog();
 
@@ -156,21 +159,44 @@ export default function BlogPage() {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [searchQuery])
+  }, [searchQuery, selectedCategory])
 
-  const handleSearch = async (query: string) => {
+  useEffect(() => {
+    return () => {
+      if (searchTimer.current) clearTimeout(searchTimer.current);
+    };
+  }, []);
+
+  const handleSearch = (query: string) => {
     setSearchQuery(query);
-    if (query.trim().length >= 2) {
-      debounce(() => {
-        searchPosts(query).catch((err) => {
-          console.error('Search error:', err);
-        });
-      }, 300)();
+    setSelectedCategory('');
+
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+
+    if (query.trim().length < 2) {
+      clearSearch();
+      return;
     }
+
+    searchTimer.current = setTimeout(() => {
+      searchPosts(query).catch((err) => {
+        console.error('Search error:', err);
+      });
+    }, 300);
+  };
+
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
+    setSearchQuery('');
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    fetchByCategory(category).catch((err) => {
+      console.error('Category filter error:', err);
+    });
   };
 
   const handleClearSearch = () => {
     setSearchQuery('');
+    setSelectedCategory('');
     clearSearch();
   };
 
@@ -225,23 +251,18 @@ export default function BlogPage() {
               </div>
               
               {/* Category Filter */}
-              {categories.length > 0 && !searchQuery && (
+              {categories.length > 0 && (
                 <select
                   className={`px-4 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 transition-all duration-500 ${
                     theme === 'dark'
                       ? 'bg-[var(--input)] border-[var(--border)] text-[var(--foreground)] focus:ring-[var(--primary)]'
                       : 'bg-white border-slate-300 text-slate-800 focus:ring-blue-500'
                   }`}
-                  onChange={(e) => {
-                    const category = e.target.value;
-                    if (category) {
-                      setSearchQuery(category);
-                    }
-                  }}
-                  value={searchQuery}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
+                  value={selectedCategory}
                 >
                   <option value="">All Categories</option>
-                  {categories.map((category, index) => (
+                  {categories.map((category) => (
                     <option key={category.name} value={category.name}>
                       {category.name}
                     </option>

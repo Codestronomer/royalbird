@@ -64,7 +64,7 @@ export default function SubscriberDetailsPage() {
   const [editForm, setEditForm] = useState({
     name: '',
     preferences: {
-      comic: false,
+      comics: false,
       blog: false,
       announcements: false,
       weeklyDigest: false,
@@ -92,13 +92,14 @@ export default function SubscriberDetailsPage() {
           setDetails({
             subscriber,
             // activities: activitiesResponse.success ? activitiesResponse.data : [],
+            // Email open/click tracking is not implemented server-side yet.
             emailStats: {
-              totalSent: 1,
+              totalSent: 0,
               totalOpened: 0,
               totalClicked: 0,
               openRate: 0,
               clickRate: 0,
-              lastEmailSent: new Date('2025-12-15')
+              lastEmailSent: undefined,
             },
             // campaigns: [
             //   { id: '1', name: 'Welcome Series', status: 'completed', sentAt: new Date('2024-01-10'), opened: true, clicked: true },
@@ -110,7 +111,7 @@ export default function SubscriberDetailsPage() {
           setEditForm({
             name: subscriber.name ?? '',
             preferences: subscriber.preferences || {
-              comic: false,
+              comics: false,
               blog: false,
               announcements: false,
               weeklyDigest: false,
@@ -132,13 +133,12 @@ export default function SubscriberDetailsPage() {
   const handleUpdateSubscriber = async () => {
     try {
       setUpdating(true);
-      // In real app, call update API
-      // await api.updateSubscriber(subscriberId, editForm);
+      await api.updateSubscriber(subscriberId, editForm);
       toast.success('Subscriber updated successfully');
       setEditMode(false);
       void loadSubscriberDetails(); // Refresh data
     } catch (error) {
-      toast.error('Failed to update subscriber');
+      toast.error((error as Error)?.message ?? 'Failed to update subscriber');
     } finally {
       setUpdating(false);
     }
@@ -146,23 +146,21 @@ export default function SubscriberDetailsPage() {
 
   const handleResendVerification = async () => {
     try {
-      // In real app, call resend verification API
-      // await api.resendVerification(subscriberId);
+      await api.resendSubscriberVerification(subscriberId);
       toast.success('Verification email resent successfully');
       setShowResendModal(false);
     } catch (error) {
-      toast.error('Failed to resend verification email');
+      toast.error((error as Error)?.message ?? 'Failed to resend verification email');
     }
   };
 
   const handleDeleteSubscriber = async () => {
     try {
-      // In real app, call delete API
-      // await api.deleteSubscriber(subscriberId);
+      await api.deleteSubscriber(subscriberId);
       toast.success('Subscriber deleted successfully');
       router.push('/admin/subscribers');
     } catch (error) {
-      toast.error('Failed to delete subscriber');
+      toast.error((error as Error)?.message ?? 'Failed to delete subscriber');
     } finally {
       setShowDeleteConfirm(false);
     }
@@ -172,23 +170,21 @@ export default function SubscriberDetailsPage() {
     if (!confirm('Are you sure you want to unsubscribe this subscriber?')) return;
     
     try {
-      // In real app, call unsubscribe API
-      // await api.unsubscribeSubscriber(subscriberId);
+      await api.unsubscribeSubscriber(subscriberId);
       toast.success('Subscriber unsubscribed successfully');
       void loadSubscriberDetails();
     } catch (error) {
-      toast.error('Failed to unsubscribe');
+      toast.error((error as Error)?.message ?? 'Failed to unsubscribe');
     }
   };
 
   const handleResubscribe = async () => {
     try {
-      // In real app, call resubscribe API
-      // await api.resubscribeSubscriber(subscriberId);
+      await api.resubscribeSubscriber(subscriberId);
       toast.success('Subscriber resubscribed successfully');
       void loadSubscriberDetails();
     } catch (error) {
-      toast.error('Failed to resubscribe');
+      toast.error((error as Error)?.message ?? 'Failed to resubscribe');
     }
   };
 

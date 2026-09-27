@@ -62,7 +62,9 @@ export default function ComicsPage() {
       if (response.success) {
         const transformed = response.data.map(transformComic)
         setComics(prev => isInitial ? transformed : [...prev, ...transformed])
-        if (response.pagination) setHasMore(currentPage < response.pagination.pages)
+        if (response.pagination?.pages !== undefined) {
+          setHasMore(currentPage < response.pagination.pages)
+        }
       }
     } catch (error) {
       toast.error('Failed to load comics')
@@ -73,8 +75,17 @@ export default function ComicsPage() {
   }, [page, sortBy, selectedGenre, searchQuery])
 
   useEffect(() => {
+    setPage(1)
     fetchComics(true).catch(console.error)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sortBy, selectedGenre])
+
+  // Load subsequent pages when "Load More" increments the page.
+  useEffect(() => {
+    if (page === 1) return
+    fetchComics(false).catch(console.error)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,6 +95,17 @@ export default function ComicsPage() {
 
   const handleLoadMore = () => {
     if (!loadingMore && hasMore) setPage(prev => prev + 1)
+  }
+
+  const handleSelectIssue = async (slug: string) => {
+    try {
+      const response = await api.getComic(slug)
+      if (response.success) {
+        openModal(transformComic(response.data))
+      }
+    } catch {
+      toast.error('Failed to open issue')
+    }
   }
 
   const scrollToSection = (id: string) => {
@@ -371,7 +393,7 @@ export default function ComicsPage() {
           <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] translate-x-1/2 translate-y-1/2" />
 
           <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-5xl mx-auto bg-white/(0.03) backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 md:p-12 text-center">
+            <div className="max-w-5xl mx-auto bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 md:p-12 text-center">
               
                 {/* Icon Badge */}
                 {/* <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-600 mb-8 shadow-2xl shadow-blue-500/20">
@@ -445,6 +467,7 @@ export default function ComicsPage() {
           isOpen={isModalOpen}
           onClose={closeModal}
           onNavigate={(direction) => navigateToComic(direction, comics)}
+          onSelectIssue={handleSelectIssue}
           hasPrevious={comics.findIndex(c => c.id === selectedComic.id) > 0}
           hasNext={comics.findIndex(c => c.id === selectedComic.id) < comics.length - 1}
         />

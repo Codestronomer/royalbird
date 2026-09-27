@@ -2,7 +2,7 @@ import type { ApiResponse, ApiStatsResponse } from "~/types/api";
 import type { ApiBlogPostResponse, BlogCategory, BlogPost, LikeResponse, LikeStatusResponse, unlikeResponse, ViewResponse } from "~/types/blog";
 import type { ApiSubscriberResponse, PreferenceType, SubscriberStats } from "~/types/subscriber";
 import { v4 as uuidv4 } from 'uuid';
-import type { ApiComicResponse, ApiGenre, ApiTag, CreateComicType } from "~/types/comics";
+import type { ApiComicResponse, ApiGenre, ApiTag, ComicIssuesResponse, CreateComicType, ReadEventInput, ReaderManifest, ReadingProgressData } from "~/types/comics";
 import type { AuthResponse, EmailChangeDto, PasswordChangeDto, User, UserLoginDto, UserRegistrationDto, UserUpdateDto } from "~/types/user";
 import type { ApiDashboardOverviewResponse, ApiRealtimeResponse, AudienceInsights, ContentPerformance, EngagementMetricsResponse } from "~/types/analytics";
 
@@ -44,6 +44,17 @@ class ApiClient {
     return sessionId;
   }
 
+  private getDeviceId(): string {
+    if (typeof window === 'undefined') return '';
+
+    let deviceId = localStorage.getItem('device_id');
+    if (!deviceId) {
+      deviceId = uuidv4();
+      localStorage.setItem('device_id', deviceId);
+    }
+    return deviceId;
+  }
+
   private async getUserFingerprint(): Promise<string> {
     if (typeof window === 'undefined') return '';
     
@@ -70,82 +81,101 @@ class ApiClient {
   constructor() {
     // Only run in browser environment
     if (typeof window !== 'undefined') {
-      // Add auth token if exists
+      // Restore auth token from storage so requests work after a reload
       const token = localStorage.getItem('auth_token');
       if (token) {
-        this.headers = {
-          ...this.headers,
-          'Authorization': `Bearer ${token}`,
-        };
+        this.token = token;
       }
+      this.syncAuthHeader();
     }
+  }
+
+  private syncAuthHeader() {
+    if (this.token) {
+      this.headers = {
+        ...this.headers,
+        Authorization: `Bearer ${this.token}`,
+      };
+    } else {
+      const { Authorization: _removed, ...rest } = this.headers;
+      this.headers = rest;
+    }
+  }
+
+  private buildHeaders(options: RequestInit): Record<string, string> {
+    const isFormData =
+      typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+    const headers: Record<string, string> = {
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...this.headers,
+      ...(options.headers as Record<string, string> | undefined),
+    };
+
+    // Anonymous readers are identified by a stable device id for progress sync.
+    const deviceId = this.getDeviceId();
+    if (deviceId && !headers['x-device-id']) {
+      headers['x-device-id'] = deviceId;
+    }
+
+    return headers;
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
     const url = `${API_URL}${endpoint}`;
-    
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...this.headers,
-      ...(options.headers as Record<string, string>),
-    };
 
-    // Add auth token if available
-    if (this.token) {
-      headers.Authorization = `Bearer ${this.token}`;
-    }
-  
     const config: RequestInit = {
       ...options,
-      headers: {
-        ...this.headers,
-        ...options.headers,
-      },
+      headers: this.buildHeaders(options),
       // credentials: 'include', // For cookies if using HTTP-only tokens
     };
 
-
-
     try {
       const response = await fetch(url, config);
-      
-      // Handle 401 Unauthorized (token expired)
+
+      // Handle 401 Unauthorized (token expired / invalid).
+      // There is no refresh-token endpoint, so clear the session and do not retry
+      // (retrying would loop forever because the token never changes).
       if (response.status === 401) {
-        try {
-          // Retry original request with new token
-          return this.request(endpoint, options);
-        } catch {
-          this.clearAuthTokens();
-          this.clearCurrentUser();
-          // Redirect to login or show auth modal
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('auth-expired'));
-          }
-          throw new Error('Session expired. Please login again.');
+        this.clearAuthTokens();
+        this.clearCurrentUser();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('auth-expired'));
         }
+        throw {
+          message: 'Session expired. Please login again.',
+          statusCode: 401,
+          name: 'Unauthorized',
+        } as unknown as Error;
       }
 
-      const data = await response.json() as ApiResponse<T>;
+      let data: ApiResponse<T> | null = null;
+      try {
+        data = (await response.json()) as ApiResponse<T>;
+      } catch {
+        // Some responses (e.g. 204) have no body.
+        data = null;
+      }
 
       if (!response.ok) {
         const error: ApiError = {
-          message: data.message ?? 'Something went wrong',
+          message: data?.message ?? 'Something went wrong',
           statusCode: response.status,
         };
-        
+
         // Handle specific error cases
         if (response.status === 403) {
-          error.message = 'You do not have permission to perform this action';
+          error.message = data?.message ?? 'You do not have permission to perform this action';
         } else if (response.status === 404) {
-          error.message = 'Resource not found';
+          error.message = data?.message ?? 'Resource not found';
         } else if (response.status >= 500) {
-          error.message = 'Server error. Please try again later.';
+          error.message = data?.message ?? 'Server error. Please try again later.';
         }
-        
-        throw error as Error;
+
+        throw error as unknown as Error;
       }
 
-      return data;
+      return data!;
     } catch (error: unknown) {
       // Handle network errors
       if (error instanceof TypeError && error?.message === 'Failed to fetch') {
@@ -153,7 +183,7 @@ class ApiClient {
           message: 'Unable to connect to server. Please check your connection.',
           statusCode: 0,
           name: 'Network Error'
-        } as Error;
+        } as unknown as Error;
       }
       throw error;
     }
@@ -167,6 +197,70 @@ class ApiClient {
   // Returns a single detailed comic
   getComic(slug: string): Promise<ApiResponse<ApiComicResponse>> {
     return this.request<ApiComicResponse>(`/comics/${slug}`);
+  }
+
+  // Returns all issues that share a series with the given comic
+  getComicIssues(slug: string): Promise<ApiResponse<ComicIssuesResponse>> {
+    return this.request<ComicIssuesResponse>(`/comics/${slug}/issues`);
+  }
+
+  // Reader manifest: ordered pages with responsive variant URLs (entitlement-aware)
+  getReaderManifest(slug: string): Promise<ApiResponse<ReaderManifest>> {
+    return this.request<ReaderManifest>(`/comics/${slug}/reader`);
+  }
+
+  // PDF processing status (admin)
+  getComicProcessing(id: string) {
+    return this.request(`/comics/${id}/processing`);
+  }
+
+  // Re-queue PDF processing (admin)
+  reprocessComic(id: string) {
+    return this.request(`/comics/${id}/reprocess`, { method: 'POST' });
+  }
+
+  // Upload/replace the source PDF (admin)
+  uploadComicPdf(id: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.request(`/comics/${id}/pdf`, {
+      method: 'POST',
+      headers: {},
+      body: formData,
+    });
+  }
+
+  // ========== READING PROGRESS ==========
+
+  saveReadingProgress(data: {
+    comicId: string;
+    lastPage: number;
+    percent: number;
+    completed?: boolean;
+  }): Promise<ApiResponse<ReadingProgressData>> {
+    return this.request<ReadingProgressData>('/reading-progress', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  getReadingProgress(comicId: string): Promise<ApiResponse<ReadingProgressData>> {
+    return this.request<ReadingProgressData>(`/reading-progress/${comicId}`);
+  }
+
+  /**
+   * Fire-and-forget page-read telemetry. Uses `fetch(..., { keepalive })` so it
+   * survives navigation without blocking the reader.
+   */
+  sendReadEvents(comicId: string, events: ReadEventInput[]) {
+    if (typeof window === 'undefined' || events.length === 0) return;
+    const url = `${API_URL}/analytics/read-events`;
+    void fetch(url, {
+      method: 'POST',
+      headers: this.buildHeaders({}),
+      body: JSON.stringify({ comicId, events }),
+      keepalive: true,
+    }).catch(() => undefined);
   }
 
   // Returns featured comics list
@@ -434,10 +528,47 @@ class ApiClient {
   }
 
   /**
+   * Update subscriber (name / preferences)
+   */
+  async updateSubscriber(id: string, data: { name?: string; preferences?: PreferenceType }) {
+    return this.request(`/subscribers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /**
+   * Resend verification email to a subscriber
+   */
+  async resendSubscriberVerification(id: string) {
+    return this.request(`/subscribers/${id}/resend-verification`, {
+      method: 'POST',
+    });
+  }
+
+  /**
+   * Unsubscribe a subscriber (admin)
+   */
+  async unsubscribeSubscriber(id: string) {
+    return this.request(`/subscribers/${id}/unsubscribe`, {
+      method: 'POST',
+    });
+  }
+
+  /**
+   * Resubscribe a subscriber (admin)
+   */
+  async resubscribeSubscriber(id: string) {
+    return this.request(`/subscribers/${id}/resubscribe`, {
+      method: 'POST',
+    });
+  }
+
+  /**
    * Delete subscriber
    */
   async deleteSubscriber(id: string) {
-    return this.request(`/admin/subscribers/${id}`, {
+    return this.request(`/subscribers/${id}`, {
       method: 'DELETE'
     });
   }
@@ -483,6 +614,8 @@ class ApiClient {
   async logout() {
     try {
       await this.request('/users/logout', { method: 'POST' });
+    } catch {
+      // Logout is best-effort; local session is cleared regardless.
     } finally {
       this.clearAuthTokens();
       this.clearCurrentUser();
@@ -909,7 +1042,8 @@ class ApiClient {
 
   private setAuthToken(token: string) {
     this.token = token;
-    
+    this.syncAuthHeader();
+
     if (typeof window !== 'undefined') {
       localStorage.setItem('auth_token', token);
     }
@@ -917,10 +1051,13 @@ class ApiClient {
 
   private clearAuthTokens() {
     this.token = null;
-    
+    this.syncAuthHeader();
+
     if (typeof window !== 'undefined') {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
+      // Legacy/duplicate key used by the admin UI
+      localStorage.removeItem('admin_token');
     }
   }
 

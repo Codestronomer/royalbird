@@ -88,26 +88,8 @@ export default function LikeBookmarkButtons({
     setIsMounted(true);
   }, []);
 
-  // Track view on component mount
-  useEffect(() => {
-    const trackView = async () => {
-      const sessionKey = `viewed_${postId}`;
-      const hasViewedInSession = sessionStorage.getItem(sessionKey);
-
-      // Only increment if they haven't viewed it in this specific tab session
-      if (!hasViewedInSession) {
-        try {
-          await api.incrementBlogViews(postId);
-          sessionStorage.setItem(sessionKey, 'true');
-          setViews((prev) => prev + 1);
-        } catch (error) {
-          console.error('Failed to track view:', error);
-        }
-      }
-    };
-
-    void trackView();
-  }, [postId]);
+  // NOTE: Views are incremented server-side when the blog post is fetched
+  // (`GET /blogs/:slug`), so we intentionally do NOT increment again here.
 
   // Check like status and initialize user ID on mount
   useEffect(() => {

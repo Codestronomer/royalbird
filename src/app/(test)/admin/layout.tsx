@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { api } from '~/lib/api';
 import type { User } from '~/types/user';
 
 const navigation = [
@@ -38,22 +39,39 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   useEffect(() => {
-    // Check if user is admin (in real app, verify token)
-    const token = localStorage.getItem('admin_token');
-    if (!token) {
-      router.push('/admin/login');
-    } else {
-      // Fetch user details
-      const userData: string | null = localStorage.getItem('user_data');
-      if (userData) {
-        setUser(JSON.parse(userData) as User);
-      }
+    const redirectToLogin = () => router.replace('/admin/login');
+
+    // Require an authenticated session and an admin role.
+    if (!api.isAuthenticated()) {
+      redirectToLogin();
+      return;
     }
+
+    const userData = localStorage.getItem('user_data');
+    if (!userData) {
+      redirectToLogin();
+      return;
+    }
+
+    let parsed: User | null = null;
+    try {
+      parsed = JSON.parse(userData) as User;
+    } catch {
+      parsed = null;
+    }
+
+    if (parsed?.role !== 'admin') {
+      void api.logout().finally(redirectToLogin);
+      return;
+    }
+
+    setUser(parsed);
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem('admin_token');
-    router.push('/admin/login');
+    void api.logout().finally(() => {
+      router.replace('/admin/login');
+    });
   };
 
   return (

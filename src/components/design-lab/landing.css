@@ -1,0 +1,260 @@
+/* ============================================================================
+   Ink & Panel — full landing page preview (Direction A).
+   Scoped to `.lab-a` by inheritance of the lab tokens; artwork is never altered.
+   ============================================================================ */
+
+.ink-hero {
+  padding: 72px 0;
+}
+
+.ink-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.ink-kicker {
+  color: var(--accent);
+  margin: 0 0 18px;
+}
+
+.ink-h1 {
+  font-size: clamp(48px, 8vw, 104px);
+  line-height: 0.92;
+  margin: 0 0 20px;
+}
+
+.ink-h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  margin: 0;
+}
+
+.ink-lede {
+  font-size: 20px;
+  line-height: 1.55;
+  max-width: 46ch;
+  color: var(--muted);
+  margin: 0 0 28px;
+}
+
+.ink-meta {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+.ink-hero-art {
+  position: relative;
+}
+
+.ink-cover {
+  box-shadow: 10px 10px 0 var(--brand-violet);
+}
+
+.ink-cover-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+}
+
+.ink-hero-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+/* ---- Sections ------------------------------------------------------------ */
+
+.ink-section {
+  padding: 72px 0;
+  border-top: var(--border-width) solid var(--ink);
+}
+
+.ink-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.ink-more {
+  color: var(--brand-crimson);
+}
+.ink-more:hover {
+  text-decoration: underline;
+}
+
+.ink-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.ink-card {
+  display: block;
+}
+
+/* ---- What we publish ----------------------------------------------------- */
+
+.ink-props {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-top: 8px;
+}
+.ink-prop {
+  border-top: var(--border-width) solid var(--ink);
+  padding-top: 16px;
+}
+.ink-prop-num {
+  color: var(--accent);
+}
+.ink-prop-title {
+  font-size: 26px;
+  margin: 10px 0 8px;
+}
+.ink-prop-body {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ---- Journal ------------------------------------------------------------- */
+
+.ink-journal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.ink-journal-item {
+  border-top: var(--border-width) solid var(--ink);
+  padding-top: 16px;
+  display: block;
+}
+.ink-journal-item:hover .ink-journal-title {
+  color: var(--brand-crimson);
+}
+.ink-journal-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+  margin: 8px 0 10px;
+}
+.ink-journal-desc {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ---- Newsletter ---------------------------------------------------------- */
+
+.ink-newsletter {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 48px;
+  align-items: center;
+}
+.ink-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.ink-form-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ink-input {
+  flex: 1 1 240px;
+  padding: 14px 16px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.ink-input::placeholder {
+  color: var(--muted);
+}
+.ink-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ink-form-msg {
+  margin-top: 12px;
+}
+.ink-form-msg.is-ok {
+  color: var(--brand-violet);
+}
+.ink-form-msg.is-error {
+  color: var(--accent);
+}
+
+/* ---- Footer -------------------------------------------------------------- */
+
+.ink-footer {
+  border-top: var(--border-width) solid var(--ink);
+  padding: 48px 0 64px;
+}
+.ink-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.ink-footer-note {
+  color: var(--muted);
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+.ink-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.ink-footer-nav a:hover {
+  color: var(--brand-crimson);
+}
+.ink-footer-lab {
+  color: var(--muted);
+  text-align: right;
+}
+.ink-footer-lab a {
+  color: var(--brand-crimson);
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .ink-hero,
+  .ink-section {
+    padding: 48px 0;
+  }
+  .ink-hero-grid,
+  .ink-newsletter,
+  .ink-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .ink-grid,
+  .ink-props,
+  .ink-journal {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ink-footer-lab {
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .ink-grid,
+  .ink-props,
+  .ink-journal {
+    grid-template-columns: 1fr;
+  }
+  .ink-hero-art {
+    max-width: 320px;
+  }
+}

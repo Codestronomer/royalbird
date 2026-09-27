@@ -1,5 +1,5 @@
 export interface PreferenceType {
-  comic: boolean
+  comics: boolean
   blog: boolean
   announcements: boolean
   weeklyDigest: boolean

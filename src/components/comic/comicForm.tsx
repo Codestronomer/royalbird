@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Save, Upload, BookOpen,
@@ -28,6 +28,14 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
   const [newGenreName, setNewGenreName] = useState('');
   const [newGenreColor, setNewGenreColor] = useState('#4F46E5');
   const [comicId, setComicId] = useState('')
+  const [pdfUploading, setPdfUploading] = useState(false)
+  const [processing, setProcessing] = useState<{
+    processingStatus?: string;
+    pagesProcessed?: number;
+    pagesTotal?: number;
+    processingError?: string;
+  } | null>(null)
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const [formData, setFormData] = useState<Comic>({
     title: '',
@@ -48,6 +56,8 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
     colorist: '',
     letterer: '',
     issueNumber: 1,
+    series: '',
+    seriesTitle: '',
     genres: [], 
     tags: [],
     scheduledAt: '',
@@ -127,6 +137,61 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
         setIsCreatingGenre(false);
       }
     } catch (error) { toast.error('Failed to create genre'); }
+  };
+
+  const startPolling = useCallback(() => {
+    if (!comicId) return;
+    if (pollRef.current) clearInterval(pollRef.current);
+
+    const tick = async () => {
+      try {
+        const response = (await api.getComicProcessing(comicId)) as unknown as {
+          success: boolean;
+          data: {
+            processingStatus?: string;
+            pagesProcessed?: number;
+            pagesTotal?: number;
+            processingError?: string;
+          };
+        };
+        if (response.success) {
+          setProcessing(response.data);
+          if (['completed', 'failed'].includes(response.data.processingStatus ?? '')) {
+            if (pollRef.current) clearInterval(pollRef.current);
+          }
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    };
+
+    pollRef.current = setInterval(() => {
+      void tick();
+    }, 3000);
+  }, [comicId]);
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
+
+  const handlePdfUpload = async (file: File) => {
+    if (!comicId) {
+      toast.error('Save the comic first, then upload a PDF');
+      return;
+    }
+    try {
+      setPdfUploading(true);
+      await api.uploadComicPdf(comicId, file);
+      toast.success('PDF uploaded — page extraction queued');
+      setProcessing({ processingStatus: 'pending', pagesProcessed: 0, pagesTotal: 0 });
+      startPolling();
+    } catch (error) {
+      toast.error((error as Error)?.message ?? 'PDF upload failed');
+    } finally {
+      setPdfUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -239,6 +304,20 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
             <div className="grid grid-cols-2 gap-4">
               <input type="number" placeholder="Issue #" value={formData.issueNumber} onChange={(e) => setFormData(prev => ({ ...prev, issueNumber: parseInt(e.target.value) }))} className="px-4 py-2 border rounded-lg" />
               <input type="number" placeholder="Total Pages" value={formData.totalPages} onChange={(e) => setFormData(prev => ({ ...prev, totalPages: parseInt(e.target.value) }))} className="px-4 py-2 border rounded-lg" />
+              <input
+                type="text"
+                placeholder="Series slug (links issues, e.g. neo-accra)"
+                value={formData.series ?? ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, series: e.target.value }))}
+                className="px-4 py-2 border rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Series title (display name)"
+                value={formData.seriesTitle ?? ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, seriesTitle: e.target.value }))}
+                className="px-4 py-2 border rounded-lg"
+              />
               <input 
                 type="text" 
                 placeholder="Read Time (e.g. 5 mins)" 
@@ -248,6 +327,46 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
               />
             </div>
             <input type="text" placeholder="PDF URL" value={formData.pdfUrl} onChange={(e) => setFormData(prev => ({ ...prev, pdfUrl: e.target.value }))} className="w-full px-4 py-2 border rounded-lg" />
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <label
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
+                  comicId && !pdfUploading
+                    ? 'bg-blue-600 text-white cursor-pointer'
+                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                }`}
+              >
+                {pdfUploading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Upload className="w-4 h-4" />
+                )}
+                {pdfUploading ? 'Uploading…' : 'Upload PDF & extract pages'}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="hidden"
+                  disabled={!comicId || pdfUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handlePdfUpload(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {!comicId && (
+                <span className="text-xs text-gray-500">Save the comic first to upload a PDF.</span>
+              )}
+              {processing && (
+                <span className="text-xs text-gray-600">
+                  Pages: {processing.processingStatus}
+                  {processing.pagesTotal
+                    ? ` (${processing.pagesProcessed ?? 0}/${processing.pagesTotal})`
+                    : ''}
+                  {processing.processingError ? ` — ${processing.processingError}` : ''}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

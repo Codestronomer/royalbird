@@ -39,6 +39,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# generated pdfjs assets (copied from node_modules on predev/prebuild)
+/public/pdfjs
+
 # typescript
 *.tsbuildinfo
 

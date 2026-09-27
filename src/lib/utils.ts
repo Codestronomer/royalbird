@@ -1,14 +1,9 @@
 import { clsx, type ClassValue } from "clsx"
-import type { MDXComponents } from "mdx/types";
-import { compileMDX } from "next-mdx-remote/rsc";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import rehypeKatex from "rehype-katex";
-import rehypeSlug from "rehype-slug";
-import remarkGfm from "remark-gfm";
 import { twMerge } from "tailwind-merge"
-import type { ApiBlogPostResponse, BlogMetadata, BlogPost } from "~/types/blog";
+import type { ApiBlogPostResponse, BlogPost } from "~/types/blog";
 import type { ApiComicResponse, Comic } from "~/types/comics";
-import { mdxComponents } from "./mdx-components";
+// NOTE: MDX compilation lives in `~/lib/mdx.tsx` (server-only) to avoid pulling
+// `next-mdx-remote/rsc` into client bundles.
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -264,7 +259,8 @@ export const transformPost = (apiPost: ApiBlogPostResponse): BlogPost => ({
   date: apiPost.publishedAt ? formatDate(apiPost.publishedAt) : '',
   tags: apiPost.tags ?? [],
   featured: apiPost.featured ?? false,
-  content: parseMdxContent(apiPost.content ?? ''),
+  // Raw source only; compile on the server via `renderBlogContent` before rendering.
+  content: apiPost.content ?? '',
   rawContent: apiPost.content ?? '',
   readingTime: apiPost.readingTime ?? 5,
   wordCount: apiPost.content?.split(/\s+/).length ?? 0,
@@ -282,31 +278,6 @@ export const transformPost = (apiPost: ApiBlogPostResponse): BlogPost => ({
   createdAt: apiPost.createdAt,
   updatedAt: apiPost.updatedAt,
 });
-
-export async function parseMdxContent(unParsedContent: string): Promise<React.ReactElement | string> {
-  try {
-    const { content: mdxContent } = await compileMDX<BlogMetadata>({
-      source: unParsedContent,
-      options: {
-        parseFrontmatter: true,
-        mdxOptions: {
-          remarkPlugins: [remarkGfm],
-          rehypePlugins: [
-            rehypeSlug,
-            [rehypeAutolinkHeadings, { behavior: 'wrap'}],
-            rehypeKatex,
-          ],
-        },
-      },
-      components: mdxComponents as MDXComponents,
-    });
-    
-    return mdxContent;
-  } catch (error) {
-    console.error(`Error parsing blog content:`, error);
-    return unParsedContent;
-  }
-}
 
 export const transformComic = (apiComic: ApiComicResponse): Comic => {
 
@@ -330,6 +301,8 @@ export const transformComic = (apiComic: ApiComicResponse): Comic => {
     publishedAt: apiComic.publishedAt ?? apiComic.createdAt,
     artist: apiComic.artist ?? 'Unknown Artist',
     writer: apiComic.writer ?? 'Unknown Writer',
+    series: apiComic.series,
+    seriesTitle: apiComic.seriesTitle,
 
     // Optional/Secondary metadata
     rating: apiComic.averageRating,

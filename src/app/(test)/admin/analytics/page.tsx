@@ -333,7 +333,6 @@ export default function AnalyticsPage() {
             title="Total Likes"
             value={overviewData.overview?.totalLikes.toLocaleString()}
             icon={Heart}
-            trend={5.2} // This would come from engagement metrics
             color="pink"
           />
           <StatCard
@@ -347,7 +346,6 @@ export default function AnalyticsPage() {
             title="Engagement Rate"
             value={`${overviewData.trends?.engagementRate?.toFixed(1)}%`}
             icon={Target}
-            trend={1.8} // This would come from engagement metrics
             color="purple"
           />
         </div>
@@ -692,7 +690,7 @@ function StatCard(
   props: {
     title: string; 
     value: string | number;
-    trend: number;
+    trend?: number;
     icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
     color: 'blue' | 'purple' | 'green' | 'pink' | 'orange' | 'indigo';
   }
@@ -714,9 +712,11 @@ function StatCard(
         <div className={`p-3 rounded-lg ${colorClasses[color].split(' ')[0]}`}>
           <Icon className="h-6 w-6" />
         </div>
-        <div className={`text-sm font-medium ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-          {trend >= 0 ? '+' : ''}{trend}%
-        </div>
+        {typeof trend === 'number' && (
+          <div className={`text-sm font-medium ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            {trend >= 0 ? '+' : ''}{trend}%
+          </div>
+        )}
       </div>
       <div className="text-3xl font-bold mb-2">{value}</div>
       <div className="text-sm font-medium opacity-80">{title}</div>

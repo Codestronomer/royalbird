@@ -4,15 +4,20 @@ import Script from "next/script";
 
 import { type Metadata } from "next";
 import { Bangers, Chewy, Comic_Neue, Geist, Inter, Montserrat } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 import Footer from "~/components/footer";
 import BottomNav from "~/components/ui/bottomNav";
 import { ThemeProvider } from "~/hooks/useTheme";
 
-// export const metadata: Metadata = {
-//   title: "Royal Bird Studios",
-//   description: "",
-//   icons: [{ rel: "icon", url: "/favicon.ico" }],
-// };
+export const metadata: Metadata = {
+  title: {
+    default: "Royal Bird Studios",
+    template: "%s | Royal Bird Studios",
+  },
+  description:
+    "African-inspired comics, graphic novels and stories from Royal Bird Studios.",
+  icons: [{ rel: "icon", url: "/favicon.ico" }],
+};
 const montserrat = Montserrat({
   subsets: ["latin"],
   weight: "400",
@@ -35,6 +40,7 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col gap-4">
         <ThemeProvider>
+          <Toaster position="top-right" />
           {/* <TopNav /> */}
           <BottomNav />
           {children}

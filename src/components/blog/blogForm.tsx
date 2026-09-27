@@ -34,17 +34,21 @@ import dynamic from 'next/dynamic';
 import type { ApiBlogPostResponse, BlogCategory, BlogFormData } from '~/types/blog';
 import type { User } from '~/types/user';
 import type { ApiResponse } from '~/types/api';
-import { debounce, formatDate, parseMdxContent } from '~/lib/utils';
+import { debounce, formatDate } from '~/lib/utils';
 import Image from 'next/image';
-import { text } from 'stream/consumers';
 import * as commands from '@uiw/react-md-editor/commands';
 import rehypeSanitize from 'rehype-sanitize';
-import type { Q } from 'node_modules/better-auth/dist/index-COnelCGa.mjs';
 import LoadingSpinner from '../ui/loadingSpinner';
 
 // Dynamically import markdown editor to avoid SSR issues
 const MDEditor = dynamic(
   () => import('@uiw/react-md-editor'),
+  { ssr: false }
+);
+
+// Client-safe, sanitized markdown preview (no server-only MDX compiler needed)
+const MDEditorMarkdown = dynamic(
+  () => import('@uiw/react-md-editor').then((mod) => mod.default.Markdown),
   { ssr: false }
 );
 
@@ -149,7 +153,7 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
   });
   const [tagInput, setTagInput] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [previewContent, setPreviewContent] = useState<React.ReactNode | undefined>(undefined);
+  const [previewContent, setPreviewContent] = useState<string>('');
 
   // Load blog data if editing
   useEffect(() => {
@@ -164,7 +168,7 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
       const user: User = JSON.parse(userData) as User;
       setFormData(prev => ({
         ...prev,
-        author: `${user.firstName ?? ''} ${user.lastName}`
+        author: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()
       }));
     }
   }, [blogSlug, action]);
@@ -182,26 +186,17 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
     []
   );
 
-  const debounceParseContent = useMemo(
-    () => 
-      debounce(async (content: string) => {
-        const parsedContent = await parseMdxContent(content);
-        setPreviewContent(parsedContent || '');
-      }, 1000),
-    []
-  );
-
   const handleContentChange = useCallback((content: string | undefined) => {
     const newContent = content ?? '';
 
     setFormData(prev => {
-      const words = Math.ceil(newContent.split(/\s+/).filter(Boolean).length / 200);
-      const readingTime = Math.ceil(words/ 200);
+      const words = newContent.split(/\s+/).filter(Boolean).length;
+      const readingTime = Math.max(1, Math.ceil(words / 200));
 
       return { ...prev, content: newContent, readingTime };
     })
 
-    debounceParseContent(newContent);
+    setPreviewContent(newContent);
   }, [])
 
   const onTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -316,7 +311,11 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
       if (action === 'new') {
         response = await api.createBlogPost(submitData);
       } else {
-        response = await api.updateBlogPost(blogId ?? '', submitData);
+        if (!blogId) {
+          toast.error('Cannot update: missing blog id');
+          return;
+        }
+        response = await api.updateBlogPost(blogId, submitData);
       }
       
       if (response.success) {
@@ -370,7 +369,7 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
       // In real app, upload to your server
       // For demo, create object URL
       const imageUrl = URL.createObjectURL(file);
-      setFormData(prev => ({ ...prev, featuredImage: imageUrl }));
+      setFormData(prev => ({ ...prev, image: imageUrl }));
       
       toast.success('Image uploaded successfully');
     } catch (error) {
@@ -558,10 +557,11 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
                   /* Preview Mode */
                   <div className="prose prose-blue max-w-none min-h-[400px] p-4 border border-gray-200 rounded-lg">
                     <h1 className="text-3xl font-bold mb-4">{formData.title}</h1>
-                    <div 
-                      className="text-gray-700"
-                    >
-                      {previewContent}
+                    <div className="text-gray-700" data-color-mode="light">
+                      <MDEditorMarkdown
+                        source={previewContent}
+                        rehypePlugins={[[rehypeSanitize]]}
+                      />
                     </div>
                   </div>
                 )}
@@ -755,7 +755,7 @@ export default function BlogForm({ action, blogSlug }: BlogFormProps) {
                     <div className="flex gap-2 mt-3">
                       <button
                         type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, featuredImage: '' }))}
+                        onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
                         className="flex-1 px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium"
                       >
                         Remove

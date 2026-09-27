@@ -39,7 +39,7 @@ export default function SubscribersManagement() {
         setSubscribers(response.data as Subscriber[]);
       }
       const statResponse = await api.getSubscriberStats()
-      if (response.success) {
+      if (statResponse.success) {
         setSubscriberStats(statResponse.data);
       }
     } catch (error) {
@@ -51,17 +51,24 @@ export default function SubscribersManagement() {
   };
 
   const handleExport = () => {
-    // Export subscribers to CSV
-    const csvContent = subscribers.map(sub => 
-      [sub.email, sub.name, sub.isVerified, sub.createdAt].join(',')
-    ).join('\n');
-    
-    const blob = new Blob([`Email,Name,Verified,Subscribed,Joined\n${csvContent}`], { type: 'text/csv' });
+    const escapeCsv = (value: string | number | boolean | Date | null | undefined): string => {
+      const str = value === null || value === undefined ? '' : String(value);
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+
+    const header = ['Email', 'Name', 'Verified', 'Subscribed', 'Joined'];
+    const rows = subscribers.map((sub) =>
+      [sub.email, sub.name ?? '', sub.isVerified, sub.isSubscribed ?? true, sub.createdAt].map(escapeCsv)
+    );
+    const csvContent = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'subscribers.csv';
     a.click();
+    window.URL.revokeObjectURL(url);
   };
 
   const filteredSubscribers = subscribers.filter(sub => {
@@ -70,7 +77,7 @@ export default function SubscribersManagement() {
     }
     if (filterVerified === 'verified' && !sub.isVerified) return false;
     if (filterVerified === 'unverified' && sub.isVerified) return false;
-    // if (filterVerified === 'unsubscribed' && sub.isSubscribed) return false;
+    if (filterVerified === 'unsubscribed' && sub.isSubscribed !== false) return false;
     return true;
   });
 
@@ -208,7 +215,7 @@ export default function SubscribersManagement() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex flex-wrap gap-1">
-                      {subscriber.preferences?.comic && (
+                      {subscriber.preferences?.comics && (
                         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                           Comics
                         </span>

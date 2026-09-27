@@ -22,31 +22,17 @@ interface UseDeviceDetectionReturn {
  * Updates on resize and orientation change
  */
 export function useDeviceDetection(): UseDeviceDetectionReturn {
-  const [deviceInfo, setDeviceInfo] = useState<UseDeviceDetectionReturn>(() => {
-    if (typeof window === 'undefined') {
-      return {
-        deviceType: 'desktop',
-        isMobile: false,
-        isTablet: false,
-        isDesktop: true,
-        isTouchDevice: false,
-        isHighDpi: false,
-        viewportWidth: 1920,
-        viewportHeight: 1080,
-      }
-    }
-
-    const info = getDeviceInfo()
-    return {
-      deviceType: info.type,
-      isMobile: info.type === 'mobile',
-      isTablet: info.type === 'tablet',
-      isDesktop: info.type === 'desktop',
-      isTouchDevice: info.isTouchDevice,
-      isHighDpi: info.isHighDpi,
-      viewportWidth: info.width,
-      viewportHeight: info.height,
-    }
+  // Always start with deterministic SSR-safe defaults so the server and the
+  // client's first render match; real values are applied in the effect below.
+  const [deviceInfo, setDeviceInfo] = useState<UseDeviceDetectionReturn>({
+    deviceType: 'desktop',
+    isMobile: false,
+    isTablet: false,
+    isDesktop: true,
+    isTouchDevice: false,
+    isHighDpi: false,
+    viewportWidth: 1920,
+    viewportHeight: 1080,
   })
 
   useEffect(() => {
@@ -63,6 +49,9 @@ export function useDeviceDetection(): UseDeviceDetectionReturn {
         viewportHeight: info.height,
       })
     }
+
+    // Sync once on mount (client only) then on resize/orientation change.
+    handleResize()
 
     window.addEventListener('resize', handleResize)
     window.addEventListener('orientationchange', handleResize)

@@ -2,7 +2,7 @@
 'use client'
 
 import { Share2, Twitter, Facebook, Linkedin, Link as LinkIcon, Check } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface ShareButtonsProps {
   url: string
@@ -13,9 +13,13 @@ interface ShareButtonsProps {
 export default function ShareButtons({ url, title, vertical = false }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false)
   const [isMounted, setIsMounted] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
   }, []);
 
   const fullUrl = typeof window !== 'undefined' ? `${window.location.origin}${url}` : ''
@@ -27,9 +31,14 @@ export default function ShareButtons({ url, title, vertical = false }: ShareButt
   }
 
   const copyToClipboard = async () => {
-    await navigator.clipboard.writeText(fullUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    try {
+      await navigator.clipboard.writeText(fullUrl)
+      setCopied(true)
+      if (copyTimer.current) clearTimeout(copyTimer.current)
+      copyTimer.current = setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard may be unavailable (insecure context / denied permission).
+    }
   }
 
   return (

@@ -211,22 +211,28 @@
   background-color: rgba(255, 255, 255, 0.02) !important; 
 }
 
-/* Footer background to match the updated theme */
-.dark footer {
+/* Footer background to match the updated theme.
+   Scoped to the app footer (.app-footer) so it does not leak into
+   self-themed surfaces such as the design-lab pages. */
+.dark footer.app-footer {
   background: linear-gradient(180deg, var(--card), rgba(18, 19, 20, 0.9)) !important;
   color: var(--muted-foreground) !important;
 }
 
-.dark footer p, .dark footer span, .dark footer a { 
-  color: var(--muted-foreground) !important; 
+.dark footer.app-footer p,
+.dark footer.app-footer span,
+.dark footer.app-footer a {
+  color: var(--muted-foreground) !important;
 }
 
-.dark footer .text-slate-700, .dark footer .text-slate-600, .dark footer .text-slate-800 { 
-  color: var(--muted-foreground) !important; 
+.dark footer.app-footer .text-slate-700,
+.dark footer.app-footer .text-slate-600,
+.dark footer.app-footer .text-slate-800 {
+  color: var(--muted-foreground) !important;
 }
 
-.dark footer .border-t { 
-  border-color: var(--sidebar-border) !important; 
+.dark footer.app-footer .border-t {
+  border-color: var(--sidebar-border) !important;
 }
 
 .dark .group.bg-slate-100 { 

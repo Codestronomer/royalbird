@@ -75,7 +75,7 @@ export default function Footer() {
 
   return (
     <footer
-      className={`py-12 relative transition-all duration-500 ${
+      className={`app-footer py-12 relative transition-all duration-500 ${
         theme === 'dark'
           ? 'bg-[var(--card)]'  // Changed to use CSS custom property
           : 'bg-gradient-to-b from-white to-gray-50/90'

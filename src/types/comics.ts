@@ -38,6 +38,8 @@ export interface Comic {
   language?: string
   issueNumber?: number
   totalIssues?: number
+  series?: string
+  seriesTitle?: string
   genres: ApiGenre[]
   ageRating?: string
   totalPages?: number
@@ -106,6 +108,8 @@ export interface ApiComicResponse {
   artist?: string;
   colorist?: string;
   letterer?: string;
+  series?: string;
+  seriesTitle?: string;
   
   // Relations (Note: These might be IDs or populated objects)
   genres: ApiGenre[];
@@ -148,6 +152,75 @@ export interface ApiTag {
   type: 'genre' | 'theme' | 'character' | 'setting' | 'style' | 'audience' | 'format';
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ComicIssue {
+  id: string;
+  slug: string;
+  title: string;
+  coverImage?: string;
+  issueNumber?: number;
+  status?: 'draft' | 'published' | 'scheduled' | 'archived';
+  publishedAt?: string;
+  totalPages?: number;
+  isCurrent?: boolean;
+}
+
+export interface ComicIssuesResponse {
+  series: string | null;
+  seriesTitle: string;
+  issues: ComicIssue[];
+}
+
+export interface ReaderPage {
+  pageNumber: number;
+  thumb?: string;
+  medium?: string;
+  high?: string;
+  high2x?: string;
+  width?: number;
+  height?: number;
+  isDoubleSpread?: boolean;
+  altText?: string;
+}
+
+export interface ReaderManifestComic {
+  id: string;
+  slug: string;
+  title: string;
+  issueNumber?: number;
+  series?: string;
+  seriesTitle?: string;
+  readingDirection: 'ltr' | 'rtl';
+  contentType: string;
+  isFree: boolean;
+  price?: number;
+  currency?: string;
+  pageCount: number;
+  previewPageCount: number;
+  processingStatus?: 'idle' | 'pending' | 'processing' | 'completed' | 'failed';
+  pdfUrl?: string;
+}
+
+export interface ReaderManifest {
+  comic: ReaderManifestComic;
+  locked: boolean;
+  pageCount: number;
+  pages: ReaderPage[];
+}
+
+export interface ReadingProgressData {
+  comic: string;
+  lastPage: number;
+  percent: number;
+  completed: boolean;
+  updatedAt?: string;
+}
+
+export interface ReadEventInput {
+  page: number;
+  dwellMs?: number;
+  completed?: boolean;
 }
 
 export type CreateComicType = Omit<Comic, 'genres'> & {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { 
   ChevronLeft, 
@@ -21,15 +22,23 @@ import {
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 
-// Set up PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// Self-hosted PDF.js worker (copied to /public/pdfjs on predev/prebuild)
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+
+// PDF.js document options: self-hosted cmaps/fonts, no eval.
+const PDF_DOCUMENT_OPTIONS = {
+  cMapUrl: '/pdfjs/cmaps/',
+  cMapPacked: true,
+  standardFontDataUrl: '/pdfjs/standard_fonts/',
+  isEvalSupported: false,
+};
 
 // Types
 type ViewMode = 'single' | 'double' | 'continuous';
-type ScrollDirection = 'vertical' | 'horizontal';
 
 interface ComicMetadata {
   id?: string;
+  slug?: string;
   title?: string;
   issueNumber?: string;
   publisher?: string;
@@ -80,7 +89,6 @@ export default function PdfComicReader({
   const [rotation, setRotation] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<ViewMode>('single');
-  const [scrollDirection, setScrollDirection] = useState<ScrollDirection>('vertical');
   
   // UI state
   const [showControls, setShowControls] = useState<boolean>(true);
@@ -88,11 +96,12 @@ export default function PdfComicReader({
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [bookmarks, setBookmarks] = useState<number[]>([]);
   const [isScrollingDown, setIsScrollingDown] = useState<boolean>(false);
-  const [lastScrollY, setLastScrollY] = useState<number>(0);
+  const [loadProgress, setLoadProgress] = useState<number>(0);
   
   // Loading state
   const [loadedPages, setLoadedPages] = useState<number[]>([]);
   const [isLoadingChunk, setIsLoadingChunk] = useState<boolean>(false);
+  const [containerWidth, setContainerWidth] = useState<number>(0);
   
   // Touch/swipe state
   const [touchStart, setTouchStart] = useState<TouchPosition | null>(null);
@@ -100,12 +109,14 @@ export default function PdfComicReader({
   const [isLongPressing, setIsLongPressing] = useState<boolean>(false);
   
   // Refs
+  const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
   const controlTimeoutRef = useRef<number | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const pageObserverRef = useRef<IntersectionObserver | null>(null);
   const pageElementsRef = useRef<Map<number, HTMLDivElement>>(new Map());
+  const lastScrollYRef = useRef<number>(0);
   
   // Auto-hide controls with proper cleanup
   const resetControlTimeout = useCallback(() => {
@@ -126,15 +137,18 @@ export default function PdfComicReader({
     }, CONTROL_HIDE_DELAY);
   }, [showThumbnails, showSettings, isLongPressing]);
   
-  // Calculate optimal zoom for mobile
-  const getOptimalZoom = useCallback((): number => {
-    return 1.0;
-  }, []);
-  
-  // Reset zoom when device or view mode changes
+  // Track container width so continuous mode re-fits on resize/rotation.
   useEffect(() => {
-    setScale(getOptimalZoom());
-  }, [getOptimalZoom]);
+    const element = viewerRef.current;
+    if (!element) return;
+
+    const update = () => setContainerWidth(element.clientWidth);
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   
   // Calculate visible pages for continuous mode with lazy loading
   const visiblePages = useMemo(() => {
@@ -210,15 +224,13 @@ export default function PdfComicReader({
     }, 100);
   }, [numPages, loadedPages, isLoadingChunk, viewMode]);
   
-  // Calculate page width for continuous mode
+  // Calculate page width for continuous mode (recomputed on resize).
   const pageWidth = useMemo(() => {
-    if (viewMode === 'continuous' && containerRef.current) {
-      const containerWidth = containerRef.current.clientWidth;
-      const optimalWidth = containerWidth * 0.95;
-      return Math.min(optimalWidth, 1000) * scale;
+    if (viewMode === 'continuous' && containerWidth > 0) {
+      return Math.min(containerWidth * 0.95, 1000) * scale;
     }
     return undefined;
-  }, [viewMode, scale]);
+  }, [viewMode, scale, containerWidth]);
   
   // Reading progress calculation
   const readingProgress = useMemo(() => 
@@ -338,35 +350,34 @@ export default function PdfComicReader({
     };
   }, [viewMode, currentPage, loadedPages.length, numPages, loadMorePages, resetControlTimeout, onPageChange]);
   
-  // Scroll handler for continuous mode
+  // Scroll handler for continuous mode. Scroll bookkeeping is kept in a ref so
+  // scrolling does not trigger a React re-render on every tick.
   const handleScroll = useCallback(() => {
     if (!viewerRef.current || viewMode !== 'continuous') return;
-    
+
     const currentScrollY = viewerRef.current.scrollTop;
-    
-    // Detect scroll direction
-    if (currentScrollY > lastScrollY && currentScrollY > 100) {
-      // Scrolling down - hide controls
-      setIsScrollingDown(true);
-      setShowControls(false);
-    } else if (currentScrollY < lastScrollY) {
-      // Scrolling up - show controls
+    const previousScrollY = lastScrollYRef.current;
+
+    if (currentScrollY > previousScrollY && currentScrollY > 100) {
+      setIsScrollingDown((prev) => (prev ? prev : true));
+      setShowControls((prev) => (prev ? false : prev));
+    } else if (currentScrollY < previousScrollY) {
       setIsScrollingDown(false);
       setShowControls(true);
       resetControlTimeout();
     }
-    
-    setLastScrollY(currentScrollY);
-    
+
+    lastScrollYRef.current = currentScrollY;
+
     // Load more pages logic
     const element = viewerRef.current;
     const scrollBottom = element.scrollTop + element.clientHeight;
     const scrollHeight = element.scrollHeight;
-    
+
     if (scrollHeight - scrollBottom < SCROLL_LOAD_THRESHOLD && !isLoadingChunk) {
       loadMorePages();
     }
-  }, [viewMode, isLoadingChunk, loadMorePages, lastScrollY, resetControlTimeout]);
+  }, [viewMode, isLoadingChunk, loadMorePages, resetControlTimeout]);
   
   // Zoom controls
   const handleZoomIn = useCallback(() => {
@@ -380,9 +391,9 @@ export default function PdfComicReader({
   }, [resetControlTimeout]);
   
   const handleZoomReset = useCallback(() => {
-    setScale(getOptimalZoom());
+    setScale(1.0);
     resetControlTimeout();
-  }, [getOptimalZoom, resetControlTimeout]);
+  }, [resetControlTimeout]);
   
   // Rotation
   const handleRotate = useCallback(() => {
@@ -639,10 +650,14 @@ export default function PdfComicReader({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
   
-  // Handle escape key for closing
+  // Close the reader by returning to the comic detail page.
   const handleClose = useCallback(() => {
-    window.history.back();
-  }, []);
+    if (comic?.slug) {
+      router.push(`/comics/${comic.slug}`);
+    } else {
+      router.back();
+    }
+  }, [router, comic?.slug]);
 
   // Ref callback for page elements
   const setPageElementRef = useCallback((pageNumber: number) => (element: HTMLDivElement | null) => {
@@ -797,13 +812,6 @@ export default function PdfComicReader({
               {viewMode === 'continuous' && <Menu className="w-5 h-5" />}
             </button>
 
-            <button
-              onClick={() => setScrollDirection(prev => prev === 'vertical' ? 'horizontal' : 'vertical')}
-              className="hidden lg:block p-2 hover:bg-gray-800/50 rounded-lg transition text-gray-300 hover:text-white"
-              aria-label="Scroll direction"
-            >
-              {scrollDirection === 'vertical' ? <ArrowDown className="w-5 h-5" /> : <ArrowRight className="w-5 h-5" />}
-            </button>
           </div>
         </div>
       </div>
@@ -820,13 +828,19 @@ export default function PdfComicReader({
         `}>
           <Document
             file={pdfUrl}
+            options={PDF_DOCUMENT_OPTIONS}
             onLoadSuccess={onDocumentLoadSuccess}
             onLoadError={onDocumentLoadError}
+            onLoadProgress={({ loaded, total }) =>
+              setLoadProgress(total ? Math.round((loaded / total) * 100) : 0)
+            }
             loading={
               <div className="flex items-center justify-center h-full">
                 <div className="text-center">
                   <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                  <p className="text-gray-400">Loading comic...</p>
+                  <p className="text-gray-400">
+                    Loading comic{loadProgress > 0 ? `… ${loadProgress}%` : '...'}
+                  </p>
                 </div>
               </div>
             }

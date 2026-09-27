@@ -23,6 +23,7 @@ import { api } from '~/lib/api'
 import type { ApiResponse } from '~/types/api'
 import type { ApiBlogPostResponse, BlogPost } from '~/types/blog'
 import { transformPost } from '~/lib/utils'
+import { renderBlogContent } from '~/lib/mdx'
 import LikeBookmarkButtons from '~/components/blog/likeBookmarksButton'
 
 interface BlogPostPageProps {
@@ -33,12 +34,20 @@ interface BlogPostPageProps {
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const response: ApiResponse<ApiBlogPostResponse> = await api.getBlogPost(slug);
-  const post = response.success ? transformPost(response.data) : null;
-  
+
+  let post: BlogPost | null = null;
+  try {
+    const response: ApiResponse<ApiBlogPostResponse> = await api.getBlogPost(slug);
+    post = response.success ? transformPost(response.data) : null;
+  } catch {
+    post = null;
+  }
+
   if (!post) {
     notFound()
   }
+
+  const renderedContent = await renderBlogContent(post.rawContent);
 
   return (
     <main>
@@ -136,7 +145,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <div className="flex items-center gap-2">
                     <Eye className="w-5 h-5 text-white" />
                     <span className="font-semibold text-white">
-                      {Math.floor(Math.random() * 5000) + 1000} views
+                      {(post.views ?? 0).toLocaleString()} views
                     </span>
                   </div>
                 </div>
@@ -221,7 +230,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                           prose-li:flex prose-li:items-start prose-li:gap-3
                           prose-li:before:content-['✦'] prose-li:before:text-blue-500 prose-li:before:font-bold"
               >
-                {post.content}
+                {renderedContent}
               </div>
 
               {/* Tags */}

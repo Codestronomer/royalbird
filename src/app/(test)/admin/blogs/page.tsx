@@ -57,7 +57,7 @@ export default function BlogsManagement() {
       
       if (response.success) {
         setBlogs(response.data.map(transformPost));
-        setTotalPages(response.pagination?.pages || 1);
+        setTotalPages(response.pagination?.pages ?? 1);
         setTotalPosts(response.pagination?.total ?? 0);
       }
     } catch (error) {

@@ -1,15 +1,17 @@
 export interface ApiResponse<T> {
-  success: boolean,
-  count: number;
-  total: number;
-  pagination: {
-    page: number;
-    limit: number;
-    pages: number;
-    total: number;
-  };
+  success: boolean;
   data: T;
   message?: string;
+  // Present on some (but not all) collection endpoints.
+  count?: number;
+  total?: number;
+  unread?: number;
+  pagination?: {
+    page: number;
+    limit: number;
+    pages?: number;
+    total?: number;
+  };
 }
 
 export interface ApiStatsResponse {

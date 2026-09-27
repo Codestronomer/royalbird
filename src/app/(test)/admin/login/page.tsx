@@ -18,14 +18,22 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      // In real app, call login API
       const response = await api.adminLogin(email, password);
-      
-      localStorage.setItem('admin_token', response.data.token);
+
+      if (!response.success || !response.data?.user) {
+        throw new Error('Invalid credentials');
+      }
+
+      if (response.data.user.role !== 'admin') {
+        await api.logout();
+        toast.error('This account does not have admin access.');
+        return;
+      }
+
       toast.success('Login successful!');
-      router.push('/admin');
+      router.replace('/admin');
     } catch (error) {
-      toast.error('Invalid credentials');
+      toast.error((error as Error)?.message ?? 'Invalid credentials');
     } finally {
       setLoading(false);
     }

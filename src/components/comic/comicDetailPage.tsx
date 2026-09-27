@@ -22,13 +22,15 @@ import { Button } from '~/components/ui/button'
 import { Badge } from '~/components/ui/badge'
 import ShareButtons from '~/components/blog/shareButtons'
 import { useTheme } from '~/hooks/useTheme'
-import type { ApiGenre, Comic } from '~/types/comics'
+import { api } from '~/lib/api'
+import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
 
 interface ComicDetailModalProps {
   comic: Comic
   isOpen: boolean
   onClose: () => void
   onNavigate?: (direction: 'prev' | 'next') => void
+  onSelectIssue?: (slug: string) => void
   hasPrevious?: boolean
   hasNext?: boolean
 }
@@ -38,6 +40,7 @@ export default function ComicDetailModal({
   isOpen,
   onClose,
   onNavigate,
+  onSelectIssue,
   hasPrevious = false,
   hasNext = false
 }: ComicDetailModalProps) {
@@ -46,7 +49,36 @@ export default function ComicDetailModal({
   const [isLiked, setIsLiked] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [readProgress, setReadProgress] = useState(0)
+  const [issues, setIssues] = useState<ComicIssue[]>([])
+  const [seriesTitle, setSeriesTitle] = useState<string>('')
+  const [issuesLoading, setIssuesLoading] = useState(false)
   const { theme } = useTheme()
+
+  // Load sibling issues whenever the modal opens for a different comic
+  useEffect(() => {
+    if (!isOpen || !comic?.slug) return
+
+    let cancelled = false
+    setIssuesLoading(true)
+
+    api
+      .getComicIssues(comic.slug)
+      .then((response) => {
+        if (cancelled || !response.success) return
+        setIssues(response.data.issues ?? [])
+        setSeriesTitle(response.data.seriesTitle ?? comic.title)
+      })
+      .catch((error) => {
+        console.error('Failed to load comic issues:', error)
+      })
+      .finally(() => {
+        if (!cancelled) setIssuesLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, comic?.slug, comic?.title])
 
   // Close on escape key
   useEffect(() => {
@@ -125,7 +157,7 @@ export default function ComicDetailModal({
           {/* Close Button */}
           <button
             onClick={onClose}
-            className={`absolute top-6 right-6 z-50 w-10 h-10 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} hover:${theme === 'dark' ? 'bg-[var(--card)]' : 'bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
+            className={`absolute top-6 right-6 z-50 w-10 h-10 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} ${theme === 'dark' ? 'hover:bg-[var(--card)]' : 'hover:bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -137,7 +169,7 @@ export default function ComicDetailModal({
               {hasPrevious && (
                 <button
                   onClick={() => handleNavigation('prev')}
-                  className={`absolute left-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} hover:${theme === 'dark' ? 'bg-[var(--card)]' : 'bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
+                  className={`absolute left-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} ${theme === 'dark' ? 'hover:bg-[var(--card)]' : 'hover:bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
                   aria-label="Previous comic"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -147,7 +179,7 @@ export default function ComicDetailModal({
               {hasNext && (
                 <button
                   onClick={() => handleNavigation('next')}
-                  className={`absolute right-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} hover:${theme === 'dark' ? 'bg-[var(--card)]' : 'bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
+                  className={`absolute right-6 top-1/2 -translate-y-1/2 z-50 w-12 h-12 ${theme === 'dark' ? 'bg-[var(--card)]/90' : 'bg-white/90'} backdrop-blur-sm rounded-full flex items-center justify-center ${theme === 'dark' ? 'text-[var(--foreground)]' : 'text-slate-800'} ${theme === 'dark' ? 'hover:bg-[var(--card)]' : 'hover:bg-white'} hover:scale-110 transition-all duration-300 shadow-lg`}
                   aria-label="Next comic"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -313,9 +345,69 @@ export default function ComicDetailModal({
                     </div>
                   </div>
 
+                  {/* Issues in this series */}
+                  {issues.length > 1 && (
+                    <div className="mb-8">
+                      <div className="flex items-center justify-between mb-3">
+                        <h3 className={`text-lg font-bold ${textColor}`}>
+                          Issues{seriesTitle ? ` in ${seriesTitle}` : ''}
+                        </h3>
+                        <span className={`text-sm ${textMutedColor}`}>
+                          {issues.length} issue{issues.length !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      <div className="flex gap-3 overflow-x-auto pb-2">
+                        {issues.map((issue) => (
+                          <button
+                            key={issue.id}
+                            type="button"
+                            disabled={issue.isCurrent}
+                            onClick={() => onSelectIssue?.(issue.slug)}
+                            className={`shrink-0 w-28 text-left rounded-xl overflow-hidden border transition-all ${
+                              issue.isCurrent
+                                ? 'border-blue-500 ring-2 ring-blue-500/40 cursor-default'
+                                : 'border-slate-200 hover:border-blue-400 hover:shadow-md'
+                            }`}
+                          >
+                            <div className="relative h-36 bg-slate-100">
+                              {issue.coverImage ? (
+                                <Image
+                                  src={issue.coverImage}
+                                  alt={issue.title}
+                                  fill
+                                  className="object-cover"
+                                  sizes="112px"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                  <BookOpen className="w-6 h-6" />
+                                </div>
+                              )}
+                              {typeof issue.issueNumber === 'number' && (
+                                <span className="absolute top-1 left-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                  #{issue.issueNumber}
+                                </span>
+                              )}
+                              {issue.isCurrent && (
+                                <span className="absolute bottom-1 left-1 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                  Current
+                                </span>
+                              )}
+                            </div>
+                            <div className="p-2">
+                              <p className={`text-xs font-semibold line-clamp-2 ${textColor}`}>
+                                {issue.title}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Action Buttons */}
                   <div className="flex flex-col sm:flex-row gap-4 mt-auto">
-                    <Link href={`/comics/${comic.slug}`}>
+                    <Link href={`/comics/${comic.slug}/read`}>
                       <Button
                         size="lg"
                         className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
