@@ -1,13 +1,14 @@
-// "use client"
 import "~/styles/globals.css";
+import "~/components/design-lab/lab.css";
+import "~/components/design-lab/landing-v2.css";
+import "~/styles/ink.css";
 import Script from "next/script";
 
 import { type Metadata } from "next";
-import { Bangers, Chewy, Comic_Neue, Geist, Inter, Montserrat } from "next/font/google";
 import { Toaster } from "react-hot-toast";
-import Footer from "~/components/footer";
-import BottomNav from "~/components/ui/bottomNav";
+import { inkFontVariables } from "~/lib/fonts";
 import { ThemeProvider } from "~/hooks/useTheme";
+import InkShell from "~/components/ink/ink-shell";
 
 export const metadata: Metadata = {
   title: {
@@ -18,34 +19,25 @@ export const metadata: Metadata = {
     "African-inspired comics, graphic novels and stories from Royal Bird Studios.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-montserrat",
-});
-
-const chewy = Chewy({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-chewy",
-})
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${chewy.className}`} suppressHydrationWarning>
+    <html lang="en" className={inkFontVariables} suppressHydrationWarning>
       <head>
-        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `(function(){try{const t=localStorage.getItem('theme'); if(t==='dark'){document.documentElement.classList.add('dark')}else if(!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark')} }catch(e){}})()` }} />
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+          }}
+        />
       </head>
-      <body className="flex flex-col gap-4">
+      <body>
         <ThemeProvider>
           <Toaster position="top-right" />
-          {/* <TopNav /> */}
-          <BottomNav />
-          {children}
-          {/* Footer */}
-          <Footer />
+          <InkShell>{children}</InkShell>
         </ThemeProvider>
       </body>
     </html>

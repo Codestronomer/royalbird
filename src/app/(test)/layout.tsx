@@ -20,7 +20,7 @@ export default function RootLayout({
           id="theme-init" 
           strategy="beforeInteractive" 
           dangerouslySetInnerHTML={{ 
-            __html: `(function(){try{const t=localStorage.getItem('theme'); if(t==='dark'){document.documentElement.classList.add('dark')}else if(!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark')} }catch(e){}})()` 
+            __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()` 
           }} 
         />
       </head>

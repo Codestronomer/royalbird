@@ -16,28 +16,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    // Determine initial preference: localStorage -> system -> light
+    // Light is the default (white base). Dark is used only when explicitly
+    // chosen by the visitor — the OS preference is intentionally ignored.
     const stored = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
-    if (stored === "dark" || stored === "light") {
-      setThemeState(stored);
-      document.documentElement.classList.toggle("dark", stored === "dark");
-    } else if (typeof window !== "undefined" && window.matchMedia) {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setThemeState(prefersDark ? "dark" : "light");
-      document.documentElement.classList.toggle("dark", prefersDark);
-    }
-
-    // Listen for system changes and respect explicit stored preference only
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const handleChange = (e: MediaQueryListEvent) => {
-      const storedNow = localStorage.getItem("theme");
-      if (storedNow !== "dark" && storedNow !== "light") {
-        setThemeState(e.matches ? "dark" : "light");
-        document.documentElement.classList.toggle("dark", e.matches);
-      }
-    };
-    mq?.addEventListener("change", handleChange);
-    return () => mq?.removeEventListener("change", handleChange);
+    const initial: Theme = stored === "dark" ? "dark" : "light";
+    setThemeState(initial);
+    document.documentElement.classList.toggle("dark", initial === "dark");
   }, []);
 
   const setTheme = (t: Theme) => {
