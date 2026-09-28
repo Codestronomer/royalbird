@@ -279,10 +279,27 @@ export const transformPost = (apiPost: ApiBlogPostResponse): BlogPost => ({
   updatedAt: apiPost.updatedAt,
 });
 
+/**
+ * Normalises a Mongo id that may arrive as a string, an `{$oid}` wrapper, or a
+ * BSON Buffer-shaped object (some endpoints return the latter), into a hex string.
+ */
+const toIdString = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'bigint') return value.toString();
+  if (value && typeof value === 'object') {
+    const candidate = value as { $oid?: string; buffer?: { data?: number[] } };
+    if (typeof candidate.$oid === 'string') return candidate.$oid;
+    if (Array.isArray(candidate.buffer?.data)) {
+      return candidate.buffer.data.map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+  }
+  return '';
+};
+
 export const transformComic = (apiComic: ApiComicResponse): Comic => {
 
   return {
-    id: apiComic._id ? apiComic._id.toString() : '',
+    id: toIdString(apiComic._id),
     slug: apiComic.slug,
     title: apiComic.title,
     description: apiComic.description,
