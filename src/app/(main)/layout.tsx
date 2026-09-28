@@ -1,6 +1,6 @@
 import "~/styles/globals.css";
-import "~/components/design-lab/lab.css";
-import "~/components/design-lab/landing-v2.css";
+import "~/styles/lab.css";
+import "~/styles/landing-v2.css";
 import "~/styles/ink.css";
 import Script from "next/script";
 

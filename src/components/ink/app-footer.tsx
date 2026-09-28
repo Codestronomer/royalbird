@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, Mail, MapPin, Phone, X } from 'lucide-react';
 import { SiInstagram, SiTiktok, SiYoutube } from '@icons-pack/react-simple-icons';
 import SiLinkedin from '~/components/icons/linkedin';
-import BrandLogo from '~/components/design-lab/brand-logo';
+import BrandLogo from '~/components/brand/logo';
 import { useTheme } from '~/hooks/useTheme';
 import { api } from '~/lib/api';
 
@@ -37,7 +37,7 @@ const EXPLORE = [
   { href: '/comics', label: 'Comics' },
   { href: '/blog', label: 'Journal' },
   { href: '/about', label: 'About' },
-  { href: '/design-lab', label: 'Design Lab' },
+  { href: '/about#contact', label: 'Contact' },
 ];
 
 const LEGAL = [
@@ -210,7 +210,7 @@ export default function AppFooter() {
             for storytelling enthusiasts
           </span>
           <span className="v2-footer-lab">
-            Ink &amp; Panel · <Link href="/design-lab">Design Lab</Link>
+            Original comics from Abuja, Nigeria
           </span>
         </div>
       </div>

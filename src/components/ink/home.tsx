@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import ArtSlideshow from '~/components/design-lab/art-slideshow';
-import { FEATURED_ART } from '~/components/design-lab/featured-art';
+import ArtSlideshow from '~/components/ink/art-slideshow';
+import { FEATURED_ART } from '~/components/ink/featured-art';
 import type { Comic } from '~/types/comics';
 import type { BlogPost } from '~/types/blog';
 

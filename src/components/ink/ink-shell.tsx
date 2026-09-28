@@ -5,8 +5,8 @@ import AppNav from './app-nav';
 import AppFooter from './app-footer';
 
 /**
- * App shell for the public site: applies the Ink & Panel design root
- * (white base, light/dark via `data-scheme`) and mounts the shared nav/footer.
+ * Public site shell: applies the site design root (white base, light/dark via
+ * `data-scheme`) and mounts the shared nav/footer.
  */
 export default function InkShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme();

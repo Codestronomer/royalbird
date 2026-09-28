@@ -5,8 +5,8 @@ import { api } from '~/lib/api';
 import { transformComic, transformPost } from '~/lib/utils';
 import type { Comic } from '~/types/comics';
 import type { BlogPost } from '~/types/blog';
-import '~/components/design-lab/lab.css';
-import '~/components/design-lab/landing-v2.css';
+import '~/styles/lab.css';
+import '~/styles/landing-v2.css';
 
 export const metadata: Metadata = {
   title: 'Ink & Panel — Landing variant v2',

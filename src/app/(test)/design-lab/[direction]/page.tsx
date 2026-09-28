@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { allFontVariables } from '~/components/design-lab/fonts';
 import { DIRECTIONS, isLabDirection } from '~/components/design-lab/lab-data';
 import DesignLabDirection from '~/components/design-lab/direction-client';
-import '~/components/design-lab/lab.css';
+import '~/styles/lab.css';
 
 export const metadata: Metadata = {
   title: 'Design Lab',

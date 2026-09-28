@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import BrandLogo from './brand-logo';
+import BrandLogo from '~/components/brand/logo';
 import type { Comic } from '~/types/comics';
 import type { LabDirectionMeta } from './lab-data';
 

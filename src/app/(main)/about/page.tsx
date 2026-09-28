@@ -120,7 +120,7 @@ export default function AboutPage() {
       </section>
 
       {/* Contact */}
-      <section className="ink-contact">
+      <section className="ink-contact" id="contact">
         <div className="lab-shell">
           <h2>Let&apos;s create</h2>
           <p>Ready to birth new worlds together? Let&apos;s make magic happen.</p>

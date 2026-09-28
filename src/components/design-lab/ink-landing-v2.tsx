@@ -18,9 +18,9 @@ import { SiInstagram, SiTiktok, SiYoutube } from '@icons-pack/react-simple-icons
 import SiLinkedin from '~/components/icons/linkedin';
 import { api } from '~/lib/api';
 import { transformComic, transformPost } from '~/lib/utils';
-import ArtSlideshow from './art-slideshow';
-import BrandLogo from './brand-logo';
-import { FEATURED_ART } from './featured-art';
+import ArtSlideshow from '~/components/ink/art-slideshow';
+import BrandLogo from '~/components/brand/logo';
+import { FEATURED_ART } from '~/components/ink/featured-art';
 import type { Comic } from '~/types/comics';
 import type { BlogPost } from '~/types/blog';
 

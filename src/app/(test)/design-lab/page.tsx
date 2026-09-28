@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { allFontVariables } from '~/components/design-lab/fonts';
 import { DIRECTIONS, DIRECTION_LIST } from '~/components/design-lab/lab-data';
-import '~/components/design-lab/lab.css';
+import '~/styles/lab.css';
 
 export const metadata: Metadata = {
   title: 'Design Lab',

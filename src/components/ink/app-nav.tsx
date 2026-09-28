@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import BrandLogo from '~/components/design-lab/brand-logo';
+import BrandLogo from '~/components/brand/logo';
 import { useTheme } from '~/hooks/useTheme';
 
 const NAV_LINKS = [

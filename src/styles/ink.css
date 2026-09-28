@@ -1,7 +1,7 @@
 /* ============================================================================
-   Ink & Panel — app-level surface.
-   The design tokens + component classes live in `components/design-lab/lab.css`
-   and `landing-v2.css`; this file only adds what the promoted app needs on top.
+   App-level surface.
+   Design tokens + component classes live in `styles/lab.css` and
+   `styles/landing-v2.css`; this file only adds what the app needs on top.
    ============================================================================ */
 
 /* Print dot texture across the app shell (white base by default). */
