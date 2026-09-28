@@ -1,0 +1,207 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowLeft, BookOpen, Play, Star } from 'lucide-react'
+import ComicActions from '~/components/comic/comicActions'
+import ShareButtons from '~/components/blog/shareButtons'
+import { api } from '~/lib/api'
+import { transformComic } from '~/lib/utils'
+import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
+
+interface ComicDetailPageProps {
+  params: Promise<{ slug: string }>
+}
+
+async function loadComic(slug: string): Promise<Comic | null> {
+  try {
+    const response = await api.getComic(slug)
+    return response.success ? transformComic(response.data) : null
+  } catch {
+    return null
+  }
+}
+
+export async function generateMetadata({ params }: ComicDetailPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const comic = await loadComic(slug)
+  if (!comic) return { title: 'Comic not found' }
+
+  const title = comic.issueNumber != null ? `${comic.title} — Issue ${comic.issueNumber}` : comic.title
+  const description = comic.description?.slice(0, 200)
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: comic.coverImage ? [{ url: comic.coverImage }] : undefined,
+    },
+    alternates: { canonical: `/comics/${comic.slug}` },
+  }
+}
+
+export default async function ComicDetailPage({ params }: ComicDetailPageProps) {
+  const { slug } = await params
+  const comic = await loadComic(slug)
+  if (!comic) notFound()
+
+  let issues: ComicIssue[] = []
+  let seriesTitle = comic.seriesTitle ?? ''
+  try {
+    const res = await api.getComicIssues(comic.slug)
+    if (res.success) {
+      issues = res.data.issues ?? []
+      seriesTitle = res.data.seriesTitle ?? seriesTitle
+    }
+  } catch {
+    issues = []
+  }
+
+  const published = comic.publishedAt
+    ? new Date(comic.publishedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+    : '—'
+
+  return (
+    <main id="main-content">
+      <div className="lab-shell" style={{ paddingTop: '1.75rem' }}>
+        <Link href="/comics" className="ink-breadcrumb">
+          <ArrowLeft size={13} /> The library
+        </Link>
+      </div>
+
+      <section className="v2-section" style={{ paddingTop: '1.5rem' }}>
+        <div className="lab-shell">
+          <div className="ink-detail-frame">
+            <div className="ink-detail-grid">
+              <div className="ink-detail-cover">
+                <Image
+                  src={comic.coverImage}
+                  alt={comic.title}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                  priority
+                />
+              </div>
+
+              <div className="ink-detail-body">
+                <div className="ink-meta-row">
+                  <span className="ink-badge ink-badge--accent">{comic.availability}</span>
+                  {comic.featured && <span className="ink-badge">Featured</span>}
+                  {comic.genres[0] && <span className="ink-tag">{comic.genres[0].name}</span>}
+                </div>
+
+                <h1 className="ink-detail-title">{comic.title}</h1>
+                <p className="ink-desc">{comic.description}</p>
+
+                <div className="ink-meta-row">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Star
+                      key={i}
+                      size={15}
+                      fill="currentColor"
+                      className={`ink-star${i < Math.floor(comic.rating ?? 0) ? '' : ' is-off'}`}
+                    />
+                  ))}
+                  <span className="ink-tag">{comic.rating ?? 0}/5</span>
+                </div>
+
+                <div className="ink-meta-grid">
+                  <div>
+                    <p className="ink-meta-label">Pages</p>
+                    <p className="ink-meta-value">{comic.totalPages ?? '—'}</p>
+                  </div>
+                  <div>
+                    <p className="ink-meta-label">Read time</p>
+                    <p className="ink-meta-value">{comic.readTime ?? '—'}</p>
+                  </div>
+                  <div>
+                    <p className="ink-meta-label">Published</p>
+                    <p className="ink-meta-value">{published}</p>
+                  </div>
+                  <div>
+                    <p className="ink-meta-label">Readers</p>
+                    <p className="ink-meta-value">{comic.readers?.toLocaleString() ?? 0}+</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="ink-section-label">Genres &amp; tags</p>
+                  <div className="ink-meta-row">
+                    {comic.genres.map((genre: ApiGenre) => (
+                      <span key={genre.id ?? genre._id} className="ink-badge">
+                        #{genre.name}
+                      </span>
+                    ))}
+                    {comic.tags?.map((tag) => (
+                      <span key={tag} className="ink-tag">
+                        #{tag}
+                      </span>
+                    ))}
+                    {comic.ageRating && (
+                      <span className="ink-badge ink-badge--accent">
+                        {comic.ageRating === 'ALL' ? 'All ages' : comic.ageRating}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="ink-detail-actions">
+                  <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
+                    <Play size={16} /> Read
+                  </Link>
+                  <ComicActions
+                    comicId={comic.id}
+                    comicSlug={comic.slug}
+                    initialLikes={comic.likes ?? 0}
+                  />
+                  <ShareButtons url={`/comics/${comic.slug}`} title={comic.title} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {issues.length > 1 && (
+        <section className="v2-section" style={{ paddingTop: 0 }}>
+          <div className="lab-shell">
+            <div className="v2-section-head">
+              <h2 className="lab-display v2-h2">
+                Issues{seriesTitle ? ` in ${seriesTitle}` : ''}
+              </h2>
+              <span className="lab-mono">{issues.length} issues</span>
+            </div>
+            <div className="ink-issues">
+              {issues.map((issue) => (
+                <Link
+                  key={issue.id}
+                  href={`/comics/${issue.slug}`}
+                  className={`ink-issue${issue.isCurrent ? ' is-current' : ''}`}
+                  aria-current={issue.isCurrent ? 'page' : undefined}
+                >
+                  <div className="ink-issue-media">
+                    {issue.coverImage ? (
+                      <Image src={issue.coverImage} alt={issue.title} fill sizes="112px" />
+                    ) : (
+                      <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
+                        <BookOpen size={20} />
+                      </div>
+                    )}
+                    {typeof issue.issueNumber === 'number' && (
+                      <span className="ink-issue-tag">№ {issue.issueNumber}</span>
+                    )}
+                  </div>
+                  <div className="ink-issue-body">
+                    <p className="ink-issue-title">{issue.title}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  )
+}

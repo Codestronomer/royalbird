@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
+import Link from 'next/link'
 import { Search, Star, ChevronDown, ArrowRight, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -199,12 +200,7 @@ export default function ComicsPage() {
               </div>
               <div className="ink-featured">
                 {featured.slice(0, 2).map((comic) => (
-                  <button
-                    key={comic.id}
-                    type="button"
-                    onClick={() => openModal(comic)}
-                    className="ink-feature"
-                  >
+                  <article key={comic.id} className="ink-feature">
                     <div className="ink-feature-media">
                       <Image src={comic.coverImage} alt={comic.title} fill sizes="(max-width: 900px) 100vw, 30vw" />
                     </div>
@@ -214,17 +210,29 @@ export default function ComicsPage() {
                           <span className="ink-badge ink-badge--accent">Featured</span>
                           <span className="ink-tag">{comic.genres[0]?.name ?? 'Story'}</span>
                         </div>
-                        <h3 className="ink-feature-title">{comic.title}</h3>
+                        <h3 className="ink-feature-title">
+                          <Link href={`/comics/${comic.slug}`} className="ink-card-link">
+                            {comic.title}
+                          </Link>
+                        </h3>
                         <p className="ink-card-desc">{comic.description}</p>
                       </div>
                       <div className="ink-card-foot">
                         <span className="ink-tag">{comic.totalPages} pages</span>
                         <span className="ink-read">
-                          Read preview <ArrowRight size={14} />
+                          Read <ArrowRight size={14} />
                         </span>
                       </div>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      className="ink-feature-quick"
+                      onClick={() => openModal(comic)}
+                      aria-label={`Quick look: ${comic.title}`}
+                    >
+                      Quick look
+                    </button>
+                  </article>
                 ))}
               </div>
             </div>
@@ -246,12 +254,7 @@ export default function ComicsPage() {
             ) : (
               <div className="ink-cards">
                 {comics.map((comic) => (
-                  <button
-                    key={comic.id}
-                    type="button"
-                    onClick={() => openModal(comic)}
-                    className="ink-card"
-                  >
+                  <article key={comic.id} className="ink-card">
                     <div className="ink-card-media">
                       <Image src={comic.coverImage} alt={comic.title} fill sizes="(max-width: 560px) 100vw, 25vw" />
                     </div>
@@ -262,7 +265,11 @@ export default function ComicsPage() {
                           <Star size={12} /> {comic.rating}
                         </span>
                       </div>
-                      <h3 className="ink-card-title">{comic.title}</h3>
+                      <h3 className="ink-card-title">
+                        <Link href={`/comics/${comic.slug}`} className="ink-card-link">
+                          {comic.title}
+                        </Link>
+                      </h3>
                       <p className="ink-card-desc">{comic.description}</p>
                       <div className="ink-card-foot">
                         <span className="ink-tag">№ {comic.issueNumber ?? '—'}</span>
@@ -271,7 +278,15 @@ export default function ComicsPage() {
                         </span>
                       </div>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      className="ink-card-quick"
+                      onClick={() => openModal(comic)}
+                      aria-label={`Quick look: ${comic.title}`}
+                    >
+                      Quick look
+                    </button>
+                  </article>
                 ))}
               </div>
             )}

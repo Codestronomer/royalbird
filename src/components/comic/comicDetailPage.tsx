@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { X, ChevronLeft, ChevronRight, Play, Heart, Bookmark, Star, BookOpen } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Play, Star, BookOpen, ArrowRight } from 'lucide-react'
 import ShareButtons from '~/components/blog/shareButtons'
+import ComicActions from '~/components/comic/comicActions'
 import { api } from '~/lib/api'
 import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
 
@@ -27,8 +28,6 @@ export default function ComicDetailModal({
   hasPrevious = false,
   hasNext = false,
 }: ComicDetailModalProps) {
-  const [isLiked, setIsLiked] = useState(false)
-  const [isBookmarked, setIsBookmarked] = useState(false)
   const [issues, setIssues] = useState<ComicIssue[]>([])
   const [seriesTitle, setSeriesTitle] = useState<string>('')
 
@@ -207,25 +206,16 @@ export default function ComicDetailModal({
                 <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
                   <Play size={16} /> Read
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setIsLiked(!isLiked)}
-                  className={`ink-icon-btn${isLiked ? ' is-on' : ''}`}
-                  aria-label="Like"
-                  aria-pressed={isLiked}
-                >
-                  <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsBookmarked(!isBookmarked)}
-                  className={`ink-icon-btn${isBookmarked ? ' is-on' : ''}`}
-                  aria-label="Bookmark"
-                  aria-pressed={isBookmarked}
-                >
-                  <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
-                </button>
+                <ComicActions
+                  comicId={comic.id}
+                  comicSlug={comic.slug}
+                  initialLikes={comic.likes ?? 0}
+                  variant="compact"
+                />
                 <ShareButtons url={`/comics/${comic.slug}`} title={comic.title} />
+                <Link href={`/comics/${comic.slug}`} className="ink-read" style={{ marginLeft: 'auto' }}>
+                  View full page <ArrowRight size={14} />
+                </Link>
               </div>
             </div>
           </div>
