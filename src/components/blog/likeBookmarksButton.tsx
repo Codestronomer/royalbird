@@ -246,109 +246,71 @@ export default function LikeBookmarkButtons({
 
   if (!isMounted) {
     return (
-      <div className="flex gap-4 opacity-50">
-        <div className="h-10 w-24 bg-white/10 rounded-full animate-pulse" />
+      <div className="flex gap-3 opacity-60">
+        <div className="ink-badge" style={{ width: '6rem', height: '2.5rem' }} />
       </div>
     );
   }
 
   if (variant === 'sidebar') {
     return (
-      <div className="flex flex-col items-center gap-4">
-        {/* Sidebar Like Button */}
-        <div className="bg-white rounded-2xl p-4 shadow-2xl border border-slate-200">
-          <button 
-            onClick={handleToggleLike}
-            disabled={likeLoading}
-            className="group flex flex-col items-center p-2 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
-          >
-            {likeLoading ? (
-              <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
-            ) : (
-              <Heart 
-                className={`w-6 h-6 transition-colors ${
-                  isLiked ? 'fill-current text-red-500' : 'text-slate-600'
-                } group-hover:text-red-500 mb-1`} 
-              />
-            )}
-            {/* <span className="text-xs font-semibold text-slate-600">{likes}</span> */}
-          </button>
-        </div>
+      <div className="flex flex-col items-center gap-3">
+        <button
+          onClick={handleToggleLike}
+          disabled={likeLoading}
+          className={`ink-icon-btn${isLiked ? ' is-on' : ''}`}
+          aria-label={isLiked ? 'Unlike this post' : 'Like this post'}
+        >
+          {likeLoading ? (
+            <Loader2 className="w-5 h-5 ink-spin" />
+          ) : (
+            <Heart size={18} fill={isLiked ? 'currentColor' : 'none'} />
+          )}
+        </button>
 
-        {/* The Share Buttons are handled in the Page.tsx, 
-            so we put the Bookmark Button here */}
-        <div className="bg-white rounded-2xl p-4 shadow-2xl border border-slate-200">
-          <button 
-            onClick={handleBookmark}
-            className="group p-2 hover:bg-blue-50 rounded-xl transition-colors"
-            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
-          >
-            <Bookmark 
-              className={`w-6 h-6 transition-colors ${
-                isBookmarked ? 'fill-current text-blue-600' : 'text-slate-600'
-              } group-hover:text-blue-600`} 
-            />
-          </button>
-        </div>
+        <button
+          onClick={handleBookmark}
+          className={`ink-icon-btn${isBookmarked ? ' is-on' : ''}`}
+          aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
+        >
+          <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 md:gap-4">
-      {/* Views Counter */}
-      <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-sm text-white">
-        <span className="font-semibold">{views.toLocaleString()}</span>
-        <span className="text-white/70">views</span>
-      </div>
-      
-      {/* Like Button */}
-      <button 
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="ink-badge">{views.toLocaleString()} views</span>
+
+      <button
         onClick={handleToggleLike}
         disabled={likeLoading}
-        className={`group flex items-center gap-2 px-5 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 active:scale-95 border ${
-          isLiked
-          ? 'bg-red-500 text-white border-red-500 shadow-lg shadow-red-500/25'
-          : 'bg-gradient-to-r from-blue-500/90 to-purple-600/90 text-white border-white/30 hover:shadow-lg hover:shadow-blue-500/25'
-        } disabled:opacity-70 disabled:cursor-not-allowed`}
+        className={`lab-btn ${isLiked ? 'lab-btn-accent' : 'lab-btn-ghost'} disabled:opacity-70`}
         aria-label={isLiked ? 'Unlike this post' : 'Like this post'}
       >
         {likeLoading ? (
-          <Loader2 className="w-5 h-5 animate-spin" />
+          <Loader2 className="w-4 h-4 ink-spin" />
         ) : (
-          <Heart className={`w-5 h-5 transition-transform ${isLiked ? 'fill-current animate-pulse' : 'group-hover:scale-110'}`} />
+          <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} />
         )}
-        
-        {showLikes && (
-          <span className="font-bold">
+        {showLikes ? (
+          <span>
             {likes.toLocaleString()} {likes === 1 ? 'Like' : 'Likes'}
           </span>
-        )}
-        
-        {!showLikes && isLiked && (
-          <span className="font-bold">Liked</span>
-        )}
-        
-        {!showLikes && !isLiked && (
-          <span className="font-bold">Like</span>
+        ) : (
+          <span>{isLiked ? 'Liked' : 'Like'}</span>
         )}
       </button>
-      
-      {/* Bookmark Button */}
+
       {showBookmark && (
-        <button 
+        <button
           onClick={handleBookmark}
-          className={`group flex items-center gap-2 px-5 py-3 rounded-full font-semibold transition-all duration-300 border ${
-            isBookmarked 
-            ? 'bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-500/25' 
-            : 'bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 hover:shadow-lg hover:shadow-blue-500/25'
-          }`}
+          className={`lab-btn ${isBookmarked ? 'lab-btn-accent' : 'lab-btn-ghost'}`}
           aria-label={isBookmarked ? 'Remove from bookmarks' : 'Save to bookmarks'}
         >
-          <Bookmark className={`w-5 h-5 transition-transform ${isBookmarked ? 'fill-current animate-bounce' : 'group-hover:scale-110'}`} />
-          <span className="font-bold">
-            {isBookmarked ? 'Saved' : 'Save'}
-          </span>
+          <Bookmark size={16} fill={isBookmarked ? 'currentColor' : 'none'} />
+          <span>{isBookmarked ? 'Saved' : 'Save'}</span>
         </button>
       )}
     </div>
