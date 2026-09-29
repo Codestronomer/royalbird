@@ -49,6 +49,34 @@
   animation: ink-spin 0.9s linear infinite;
 }
 
+/* ---- Visible keyboard focus ---- */
+.ink-card:has(.ink-card-link:focus-visible),
+.ink-feature:has(.ink-card-link:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ink-card-link:focus-visible,
+.ink-chip:focus-visible,
+.ink-loadmore:focus-visible,
+.ink-icon-btn:focus-visible,
+.ink-share-btn:focus-visible,
+.ink-modal-close:focus-visible,
+.ink-modal-nav:focus-visible,
+.ink-issue:focus-visible,
+.ink-clear:focus-visible,
+.ink-toc-link:focus-visible,
+.ink-card-quick:focus-visible,
+.ink-feature-quick:focus-visible,
+.ink-breadcrumb:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ink-input:focus-visible,
+.ink-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* ---- Compact page hero ---- */
 .ink-page-hero {
   padding: 4.5rem 0 2.5rem;
@@ -73,7 +101,6 @@
   background: color-mix(in srgb, var(--paper) 90%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border-top: 2px solid var(--rule);
   border-bottom: 2px solid var(--rule);
 }
 .ink-toolbar-inner {

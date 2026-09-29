@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import type { Comic } from '~/types/comics'
 
 interface UseComicModalReturn {
@@ -14,25 +14,15 @@ interface UseComicModalReturn {
 export function useComicModal(): UseComicModalReturn {
   const [selectedComic, setSelectedComic] = useState<Comic | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (closeTimer.current) clearTimeout(closeTimer.current)
-    }
-  }, [])
 
   const openModal = useCallback((comic: Comic) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current)
     setSelectedComic(comic)
     setIsModalOpen(true)
   }, [])
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false)
-    // Small delay before clearing comic to allow animation
-    if (closeTimer.current) clearTimeout(closeTimer.current)
-    closeTimer.current = setTimeout(() => setSelectedComic(null), 300)
+    setSelectedComic(null)
   }, [])
 
   const navigateToComic = useCallback((direction: 'prev' | 'next', comicList: Comic[]) => {

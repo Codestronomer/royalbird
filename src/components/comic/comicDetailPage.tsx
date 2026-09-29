@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Play, Star, BookOpen, ArrowRight } from 'lucide-react'
@@ -30,6 +30,9 @@ export default function ComicDetailModal({
 }: ComicDetailModalProps) {
   const [issues, setIssues] = useState<ComicIssue[]>([])
   const [seriesTitle, setSeriesTitle] = useState<string>('')
+
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!isOpen || !comic?.slug) return
@@ -68,6 +71,48 @@ export default function ComicDetailModal({
     }
   }, [isOpen, onClose])
 
+  // Move focus into the dialog on open, trap Tab, and restore focus on close.
+  useEffect(() => {
+    if (!isOpen) return
+    const node = dialogRef.current
+    if (!node) return
+
+    restoreFocusRef.current = document.activeElement as HTMLElement | null
+
+    const focusable = () =>
+      Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null)
+
+    focusable()[0]?.focus()
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const els = focusable()
+      if (els.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const first = els[0]!
+      const last = els[els.length - 1]!
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    node.addEventListener('keydown', onKeyDown)
+    return () => {
+      node.removeEventListener('keydown', onKeyDown)
+      restoreFocusRef.current?.focus?.()
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const published = comic.publishedAt
@@ -79,7 +124,14 @@ export default function ComicDetailModal({
       <div className="ink-modal-backdrop" onClick={onClose} />
 
       <div className="ink-modal-wrap">
-        <div className="ink-modal" role="dialog" aria-modal="true" aria-label={comic.title}>
+        <div
+          ref={dialogRef}
+          className="ink-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={comic.title}
+          tabIndex={-1}
+        >
           <button type="button" onClick={onClose} className="ink-modal-close" aria-label="Close">
             <X size={18} />
           </button>
