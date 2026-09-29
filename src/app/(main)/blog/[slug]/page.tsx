@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import ShareButtons from '~/components/blog/shareButtons'
 import TableOfContents from '~/components/blog/tableOfContents'
 import TocMobile from '~/components/blog/tocMobile'
-import LikeBookmarkButtons from '~/components/blog/likeBookmarksButton'
+import ContentActions from '~/components/content/contentActions'
 import { api } from '~/lib/api'
 import type { ApiResponse } from '~/types/api'
 import type { ApiBlogPostResponse, BlogPost } from '~/types/blog'
@@ -60,9 +60,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           <div className="lab-cta-row" style={{ marginTop: '1.5rem' }}>
-            <LikeBookmarkButtons
-              postId={post.id}
-              postSlug={post.slug}
+            <ContentActions
+              contentType="blog"
+              contentId={post.id}
+              slug={post.slug}
               initialLikes={post.likes ?? 0}
               initialViews={post.views ?? 0}
               showLikes

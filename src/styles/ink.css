@@ -632,10 +632,13 @@
   width: 2.2rem;
   border: 0;
   background: transparent;
+  background-color: transparent;
   color: #fff;
   text-align: center;
   font: inherit;
   outline: none;
+  -webkit-appearance: none;
+  appearance: none;
   -moz-appearance: textfield;
 }
 .ink-reader-pager input::-webkit-outer-spin-button,
@@ -1506,8 +1509,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
 }
 
-/* Cover follows the 3:4 artwork instead of a fixed min-height. */
-.ink-detail-cover {
+/* Cover/media follow the 3:4 artwork instead of fixed min-heights. */
+.ink-detail-cover,
+.ink-feature-media {
   min-height: 0;
   aspect-ratio: 3 / 4;
 }
@@ -1549,6 +1553,15 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     padding: 0.5rem;
+  }
+  /* Search + sort fill the row instead of forcing a 12rem minimum. */
+  .ink-fields,
+  .ink-field,
+  .ink-field form,
+  .ink-input,
+  .ink-select {
+    width: 100%;
+    min-width: 0;
   }
 }
 

@@ -659,17 +659,11 @@
 
 /* ============================================================================
    The host app ships `!important` dark-theme rules on bare elements
-   (`.dark footer`, `.dark input`, `.dark a:hover`) that otherwise leak into the
-   design lab, which manages its own colour scheme via `data-scheme`.
-   Re-assert the lab's own tokens with higher specificity.
+   (`.dark footer`, `.dark a:hover`) that otherwise leak into the app.
+   Those input overrides are now scoped in globals.css to exclude `.ink-app *`,
+   so inputs own their own tokens (`.ink-input`, `.v2-input`, reader pager).
+   Re-assert the remaining link colours with higher specificity.
    ============================================================================ */
-.lab.lab-a input,
-.lab.lab-a textarea,
-.lab.lab-a select {
-  background-color: transparent !important;
-  color: var(--ink) !important;
-  border-color: var(--rule) !important;
-}
 .lab.lab-a a:hover {
   color: var(--brand-crimson) !important;
 }

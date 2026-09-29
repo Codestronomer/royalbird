@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Play, Star, BookOpen, ArrowRight } from 'lucide-react'
 import ShareButtons from '~/components/blog/shareButtons'
-import ComicActions from '~/components/comic/comicActions'
+import ContentActions from '~/components/content/contentActions'
 import { api } from '~/lib/api'
 import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
 
@@ -258,9 +258,10 @@ export default function ComicDetailModal({
                 <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
                   <Play size={16} /> Read
                 </Link>
-                <ComicActions
-                  comicId={comic.id}
-                  comicSlug={comic.slug}
+                <ContentActions
+                  contentType="comic"
+                  contentId={comic.id}
+                  slug={comic.slug}
                   initialLikes={comic.likes ?? 0}
                   variant="compact"
                 />

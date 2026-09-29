@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen, Play, Star } from 'lucide-react'
-import ComicActions from '~/components/comic/comicActions'
+import ContentActions from '~/components/content/contentActions'
 import ShareButtons from '~/components/blog/shareButtons'
 import { api } from '~/lib/api'
 import { transformComic } from '~/lib/utils'
@@ -156,9 +156,10 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
                     <Play size={16} /> Read{title.issueCount > 1 && comic.issueNumber != null ? ` issue ${comic.issueNumber}` : ''}
                   </Link>
-                  <ComicActions
-                    comicId={comic.id}
-                    comicSlug={comic.slug}
+                  <ContentActions
+                    contentType="comic"
+                    contentId={comic.id}
+                    slug={comic.slug}
                     initialLikes={comic.likes ?? 0}
                   />
                   <ShareButtons url={`/comics/${title.slug}`} title={title.seriesTitle} />

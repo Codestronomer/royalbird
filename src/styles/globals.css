@@ -251,10 +251,10 @@
   background-image: linear-gradient(135deg, var(--primary), var(--accent)) !important; 
 }
 
-.dark input, .dark textarea, .dark select { 
-  background-color: var(--input) !important; 
-  color: var(--foreground) !important; 
-  border-color: var(--border) !important; 
+.dark :where(input, textarea, select):not(.ink-app *) {
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
 /* Cards and panels */
