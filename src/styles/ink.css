@@ -507,6 +507,205 @@
   margin: 0;
 }
 
+/* ============================================================================
+   Reader (immersive). Keeps a near-black reading canvas with on-brand chrome.
+   ============================================================================ */
+.ink-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #0c0b0a;
+  color: #ede7da;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ink-reader.is-hidden-cursor {
+  cursor: none;
+}
+.ink-reader-bar {
+  position: relative;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0));
+  transition: opacity var(--dur), transform var(--dur);
+}
+.ink-reader-bar.is-bottom {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0));
+}
+.ink-reader-bar.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.ink-reader-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.75rem;
+}
+.ink-reader-title {
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ink-reader-sub {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ink-reader-group {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.ink-reader-btn {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  background: transparent;
+  color: #c9c2b6;
+  cursor: pointer;
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.ink-reader-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ink-reader-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ink-reader-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ink-reader-btn.is-on {
+  color: var(--accent);
+}
+.ink-reader-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.3rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #c9c2b6;
+}
+.ink-reader-pager input {
+  width: 2.2rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  font: inherit;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.ink-reader-pager input::-webkit-outer-spin-button,
+.ink-reader-pager input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ink-reader-canvas {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  background: #0c0b0a;
+  touch-action: pan-y;
+}
+.ink-reader-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 10;
+}
+.ink-reader-zone.is-prev {
+  left: 0;
+  cursor: w-resize;
+}
+.ink-reader-zone.is-next {
+  right: 0;
+  cursor: e-resize;
+}
+.ink-reader-zone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.ink-reader-progress {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ink-reader-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--dur-fast) linear;
+}
+.ink-reader-progress-label {
+  text-align: center;
+  padding: 0.35rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.ink-reader-thumbs {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  width: 15rem;
+  overflow-y: auto;
+  background: rgba(9, 8, 7, 0.97);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ink-reader-thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+.ink-reader-thumb.is-current {
+  border-color: var(--accent);
+}
+.ink-reader-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.82rem;
+  padding: 0.5rem 1rem;
+}
+.ink-reader-focus {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 2rem;
+  background: #0c0b0a;
+  color: #ede7da;
+}
+
 /* ---- Article layout ---- */
 .ink-article-grid {
   display: grid;

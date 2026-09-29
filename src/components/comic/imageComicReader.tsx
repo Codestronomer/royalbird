@@ -34,6 +34,7 @@ interface ImageComicReaderProps {
 
 const CONTROL_HIDE_DELAY = 3000;
 const PREFETCH_COUNT = 2;
+const SWIPE_THRESHOLD = 45;
 
 const srcSetFor = (page: ReaderPage): string | undefined => {
   const entries: string[] = [];
@@ -68,14 +69,29 @@ export default function ImageComicReader({
   const viewerRef = useRef<HTMLDivElement>(null);
   const controlTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const zoomRef = useRef<ReactZoomPanPinchRef | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const pageCount = pages.length || manifest.pageCount || 1;
   const readingProgress = pageCount > 0 ? (currentPage / pageCount) * 100 : 0;
 
-  const resetControlTimeout = useCallback(() => {
-    setShowControls(true);
+  const scheduleHide = useCallback(() => {
     if (controlTimeoutRef.current) clearTimeout(controlTimeoutRef.current);
     controlTimeoutRef.current = setTimeout(() => setShowControls(false), CONTROL_HIDE_DELAY);
+  }, []);
+
+  const resetControlTimeout = useCallback(() => {
+    setShowControls(true);
+    scheduleHide();
+  }, [scheduleHide]);
+
+  const toggleControls = useCallback(() => {
+    setShowControls((prev) => {
+      const next = !prev;
+      if (controlTimeoutRef.current) clearTimeout(controlTimeoutRef.current);
+      if (next) controlTimeoutRef.current = setTimeout(() => setShowControls(false), CONTROL_HIDE_DELAY);
+      return next;
+    });
   }, []);
 
   // Track width for virtualization/estimation.
@@ -125,6 +141,8 @@ export default function ImageComicReader({
     enabled: viewMode === 'continuous',
   });
 
+  const isSpreadAt = useCallback((page: number) => pages[page - 1]?.isDoubleSpread === true, [pages]);
+
   const goToPage = useCallback(
     (page: number) => {
       const next = Math.max(1, Math.min(page, pageCount));
@@ -138,12 +156,14 @@ export default function ImageComicReader({
   );
 
   const goPrev = useCallback(() => {
-    goToPage(currentPage - (viewMode === 'double' ? 2 : 1));
-  }, [currentPage, goToPage, viewMode]);
+    const step = viewMode === 'double' ? (isSpreadAt(currentPage - 1) ? 1 : 2) : 1;
+    goToPage(currentPage - step);
+  }, [currentPage, goToPage, viewMode, isSpreadAt]);
 
   const goNext = useCallback(() => {
-    goToPage(currentPage + (viewMode === 'double' ? 2 : 1));
-  }, [currentPage, goToPage, viewMode]);
+    const step = viewMode === 'double' ? (isSpreadAt(currentPage) ? 1 : 2) : 1;
+    goToPage(currentPage + step);
+  }, [currentPage, goToPage, viewMode, isSpreadAt]);
 
   const cycleViewMode = useCallback(() => {
     setViewMode((prev) => (prev === 'single' ? 'double' : prev === 'double' ? 'continuous' : 'single'));
@@ -202,6 +222,10 @@ export default function ImageComicReader({
         case 'M':
           setShowThumbnails((v) => !v);
           break;
+        case 'c':
+        case 'C':
+          toggleControls();
+          break;
         case 'Escape':
           if (showThumbnails) setShowThumbnails(false);
           else if (isFullscreen) void toggleFullscreen();
@@ -212,7 +236,19 @@ export default function ImageComicReader({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goPrev, goNext, goToPage, pageCount, isRtl, toggleFullscreen, cycleViewMode, showThumbnails, isFullscreen, resetControlTimeout]);
+  }, [
+    goPrev,
+    goNext,
+    goToPage,
+    pageCount,
+    isRtl,
+    toggleFullscreen,
+    cycleViewMode,
+    showThumbnails,
+    isFullscreen,
+    resetControlTimeout,
+    toggleControls,
+  ]);
 
   // Update current page while scrolling in continuous mode.
   const handleScroll = useCallback(() => {
@@ -229,6 +265,59 @@ export default function ImageComicReader({
     }
   }, [viewMode, virtualizer]);
 
+  // Touch: horizontal swipe navigates, a tap toggles the controls.
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      const touch = e.changedTouches[0];
+      if (!start || !touch) return;
+
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (absX > SWIPE_THRESHOLD && absX > absY) {
+        if (viewMode !== 'continuous') {
+          suppressClickRef.current = true;
+          window.setTimeout(() => (suppressClickRef.current = false), 400);
+          if (dx < 0) {
+            if (isRtl) goPrev();
+            else goNext();
+          } else if (isRtl) {
+            goNext();
+          } else {
+            goPrev();
+          }
+        }
+      } else if (absX < 12 && absY < 12) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => (suppressClickRef.current = false), 400);
+        toggleControls();
+      }
+    },
+    [viewMode, isRtl, goPrev, goNext, toggleControls]
+  );
+
+  const handleZone = useCallback(
+    (direction: 'prev' | 'next') => {
+      if (suppressClickRef.current) {
+        suppressClickRef.current = false;
+        return;
+      }
+      if (direction === 'prev') goPrev();
+      else goNext();
+    },
+    [goPrev, goNext]
+  );
+
   const close = useCallback(() => {
     if (onClose) onClose();
     else if (manifest.comic.slug) window.location.href = `/comics/${manifest.comic.slug}`;
@@ -237,6 +326,8 @@ export default function ImageComicReader({
   const pagedPages = useMemo(() => {
     if (viewMode === 'single') return [pages[currentPage - 1]].filter(Boolean) as ReaderPage[];
     const first = pages[currentPage - 1];
+    if (!first) return [];
+    if (first.isDoubleSpread) return [first];
     const second = pages[currentPage];
     const pair = [first, second].filter(Boolean) as ReaderPage[];
     return isRtl ? [...pair].reverse() : pair;
@@ -244,15 +335,17 @@ export default function ImageComicReader({
 
   if (pages.length === 0) {
     return (
-      <div className="fixed inset-0 z-50 bg-black flex items-center justify-center text-center p-8">
+      <div className="ink-reader ink-reader-focus">
         <div>
-          <p className="text-white text-lg mb-2">This comic isn&apos;t ready to read yet.</p>
-          <p className="text-gray-400 mb-6">
+          <p style={{ fontSize: '1.05rem', marginBottom: '.5rem' }}>
+            This comic isn&apos;t ready to read yet.
+          </p>
+          <p className="ink-reader-sub" style={{ display: 'block', marginBottom: '1.5rem' }}>
             {manifest.comic.processingStatus === 'failed'
               ? 'Page processing failed. Please try again later.'
               : 'Pages are still being prepared. Check back shortly.'}
           </p>
-          <button onClick={close} className="px-6 py-2 bg-blue-600 text-white rounded-lg">
+          <button type="button" onClick={close} className="lab-btn lab-btn-accent">
             Close
           </button>
         </div>
@@ -263,40 +356,35 @@ export default function ImageComicReader({
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 bg-black flex flex-col select-none"
+      className={`ink-reader${showControls ? '' : ' is-hidden-cursor'}`}
       onMouseMove={resetControlTimeout}
     >
       {/* Top bar */}
-      <div
-        className={`controls-overlay bg-gradient-to-b from-black/95 to-transparent transition-all duration-300 px-3 py-2 ${
-          showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2 max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 min-w-0">
-            <button onClick={close} aria-label="Close" className="p-2 text-gray-300 hover:text-white">
-              <X className="w-5 h-5" />
+      <div className={`ink-reader-bar${showControls ? '' : ' is-hidden'}`}>
+        <div className="ink-reader-bar-inner">
+          <div className="ink-reader-group" style={{ minWidth: 0 }}>
+            <button type="button" onClick={close} aria-label="Close reader" className="ink-reader-btn">
+              <X size={18} />
             </button>
-            <div className="min-w-0 hidden sm:block">
-              <h1 className="text-white font-semibold truncate">
-                {manifest.comic.title}
-              </h1>
+            <div style={{ minWidth: 0 }} className="hidden sm:block">
+              <h1 className="ink-reader-title">{manifest.comic.title}</h1>
               {typeof manifest.comic.issueNumber === 'number' && (
-                <p className="text-gray-400 text-xs">Issue #{manifest.comic.issueNumber}</p>
+                <span className="ink-reader-sub">Issue {manifest.comic.issueNumber}</span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="ink-reader-group">
             <button
+              type="button"
               onClick={isRtl ? goNext : goPrev}
               disabled={currentPage <= 1}
               aria-label="Previous page"
-              className="p-2 text-white disabled:opacity-30 hover:bg-gray-800/50 rounded-lg"
+              className="ink-reader-btn"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft size={18} />
             </button>
-            <div className="flex items-center gap-1 bg-gray-900/60 rounded-lg px-2 py-1">
+            <div className="ink-reader-pager">
               <input
                 type="number"
                 value={currentPage}
@@ -307,61 +395,68 @@ export default function ImageComicReader({
                   if (value === '') return;
                   goToPage(parseInt(value, 10) || 1);
                 }}
-                className="w-10 bg-transparent text-white text-center text-sm focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                aria-label="Page number"
               />
-              <span className="text-gray-400 text-sm">/ {pageCount}</span>
+              <span>/ {pageCount}</span>
             </div>
             <button
+              type="button"
               onClick={isRtl ? goPrev : goNext}
               disabled={currentPage >= pageCount}
               aria-label="Next page"
-              className="p-2 text-white disabled:opacity-30 hover:bg-gray-800/50 rounded-lg"
+              className="ink-reader-btn"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight size={18} />
             </button>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="ink-reader-group">
             {viewMode !== 'continuous' && (
               <>
                 <button
+                  type="button"
                   onClick={() => zoomRef.current?.zoomOut()}
                   aria-label="Zoom out"
-                  className="p-2 text-gray-300 hover:text-white"
+                  className="ink-reader-btn"
                 >
-                  <ZoomOut className="w-5 h-5" />
+                  <ZoomOut size={18} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => zoomRef.current?.zoomIn()}
                   aria-label="Zoom in"
-                  className="p-2 text-gray-300 hover:text-white"
+                  className="ink-reader-btn"
                 >
-                  <ZoomIn className="w-5 h-5" />
+                  <ZoomIn size={18} />
                 </button>
               </>
             )}
             <button
+              type="button"
               onClick={cycleViewMode}
-              aria-label="View mode"
-              className="p-2 text-gray-300 hover:text-white"
+              aria-label={`View mode: ${viewMode}`}
+              className="ink-reader-btn"
             >
-              {viewMode === 'single' && <BookOpen className="w-5 h-5" />}
-              {viewMode === 'double' && <Columns className="w-5 h-5" />}
-              {viewMode === 'continuous' && <Menu className="w-5 h-5" />}
+              {viewMode === 'single' && <BookOpen size={18} />}
+              {viewMode === 'double' && <Columns size={18} />}
+              {viewMode === 'continuous' && <Menu size={18} />}
             </button>
             <button
+              type="button"
               onClick={() => setShowThumbnails((v) => !v)}
               aria-label="Thumbnails"
-              className={`p-2 rounded-lg ${showThumbnails ? 'text-blue-500' : 'text-gray-300 hover:text-white'}`}
+              aria-pressed={showThumbnails}
+              className={`ink-reader-btn${showThumbnails ? ' is-on' : ''}`}
             >
-              <Grid className="w-5 h-5" />
+              <Grid size={18} />
             </button>
             <button
+              type="button"
               onClick={toggleFullscreen}
               aria-label="Fullscreen"
-              className="p-2 text-gray-300 hover:text-white"
+              className="ink-reader-btn"
             >
-              {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+              {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
             </button>
           </div>
         </div>
@@ -369,13 +464,13 @@ export default function ImageComicReader({
 
       {/* Paywall banner */}
       {manifest.locked && (
-        <div className="bg-amber-500/90 text-black text-sm px-4 py-2 flex items-center justify-center gap-2">
-          <Lock className="w-4 h-4" />
+        <div className="ink-reader-lock">
+          <Lock size={16} />
           Preview only — purchase to read all {manifest.comic.pageCount} pages.
           {typeof manifest.comic.price === 'number' && (
-            <span className="font-bold">
+            <strong>
               {manifest.comic.currency ?? 'USD'} {manifest.comic.price}
-            </span>
+            </strong>
           )}
         </div>
       )}
@@ -383,8 +478,10 @@ export default function ImageComicReader({
       {/* Viewer */}
       <div
         ref={viewerRef}
-        className="flex-1 overflow-auto bg-gray-950"
+        className="ink-reader-canvas"
         onScroll={handleScroll}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
         {viewMode === 'continuous' ? (
           <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
@@ -413,7 +510,7 @@ export default function ImageComicReader({
                     alt={page.altText ?? `Page ${page.pageNumber}`}
                     loading={Math.abs(item.index - (currentPage - 1)) <= 1 ? 'eager' : 'lazy'}
                     decoding="async"
-                    className="mx-auto max-w-[1000px] w-[95%] h-auto"
+                    style={{ margin: '0 auto', maxWidth: 1000, width: '95%', height: 'auto', display: 'block' }}
                   />
                 </div>
               );
@@ -431,7 +528,7 @@ export default function ImageComicReader({
               wrapperClass="!w-full !h-full"
               contentClass="!w-full !h-full flex items-center justify-center"
             >
-              <div className={`flex items-center justify-center h-full gap-2 p-4 ${viewMode === 'double' ? '' : ''}`}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, padding: 16 }}>
                 {pagedPages.map((page) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -441,7 +538,7 @@ export default function ImageComicReader({
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     alt={page.altText ?? `Page ${page.pageNumber}`}
                     decoding="async"
-                    className="max-h-full max-w-full object-contain shadow-2xl"
+                    style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
                   />
                 ))}
               </div>
@@ -454,46 +551,67 @@ export default function ImageComicReader({
       {viewMode !== 'continuous' && (
         <>
           <button
+            type="button"
             aria-label="Previous page"
-            onClick={isRtl ? goNext : goPrev}
-            className="absolute left-0 top-0 bottom-0 w-1/5 cursor-w-resize focus:outline-none"
+            onClick={() => handleZone('prev')}
+            className="ink-reader-zone is-prev"
           />
           <button
+            type="button"
             aria-label="Next page"
-            onClick={isRtl ? goPrev : goNext}
-            className="absolute right-0 top-0 bottom-0 w-1/5 cursor-e-resize focus:outline-none"
+            onClick={() => handleZone('next')}
+            className="ink-reader-zone is-next"
           />
         </>
       )}
 
       {/* Thumbnails */}
       {showThumbnails && (
-        <div className="absolute left-0 top-0 bottom-0 w-52 sm:w-64 bg-black/95 border-r border-gray-800 overflow-y-auto z-50">
-          <div className="p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-white font-semibold text-sm">Pages</h3>
-              <button onClick={() => setShowThumbnails(false)} aria-label="Close thumbnails">
-                <X className="w-4 h-4 text-gray-400" />
+        <div className="ink-reader-thumbs">
+          <div style={{ padding: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <span className="ink-reader-sub">Pages</span>
+              <button
+                type="button"
+                onClick={() => setShowThumbnails(false)}
+                aria-label="Close thumbnails"
+                className="ink-reader-btn"
+              >
+                <X size={16} />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               {pages.map((page) => (
                 <button
+                  type="button"
                   key={page.pageNumber}
                   onClick={() => {
                     goToPage(page.pageNumber);
                     setShowThumbnails(false);
                   }}
-                  className={`relative aspect-[3/4] rounded overflow-hidden border-2 bg-gray-800 ${
-                    currentPage === page.pageNumber ? 'border-blue-500' : 'border-transparent'
-                  }`}
+                  className={`ink-reader-thumb${currentPage === page.pageNumber ? ' is-current' : ''}`}
                   aria-label={`Go to page ${page.pageNumber}`}
+                  aria-current={currentPage === page.pageNumber}
                 >
                   {page.thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={page.thumb} alt="" className="w-full h-full object-cover" loading="lazy" />
+                    <img
+                      src={page.thumb}
+                      alt=""
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
                   ) : (
-                    <span className="absolute inset-0 flex items-center justify-center text-gray-400 text-xs">
+                    <span
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        display: 'grid',
+                        placeItems: 'center',
+                        color: 'rgba(255,255,255,.5)',
+                        fontSize: '.75rem',
+                      }}
+                    >
                       {page.pageNumber}
                     </span>
                   )}
@@ -505,17 +623,11 @@ export default function ImageComicReader({
       )}
 
       {/* Bottom progress */}
-      <div
-        className={`controls-overlay transition-all duration-300 ${
-          showControls ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="h-1 w-full bg-gray-800/60">
-          <div className="h-full bg-blue-600 transition-all" style={{ width: `${readingProgress}%` }} />
+      <div className={`ink-reader-bar is-bottom${showControls ? '' : ' is-hidden'}`}>
+        <div className="ink-reader-progress">
+          <span style={{ width: `${readingProgress}%` }} />
         </div>
-        <div className="bg-black/90 px-4 py-2 text-center text-xs text-gray-400">
-          {Math.round(readingProgress)}% complete
-        </div>
+        <div className="ink-reader-progress-label">{Math.round(readingProgress)}% complete</div>
       </div>
     </div>
   );

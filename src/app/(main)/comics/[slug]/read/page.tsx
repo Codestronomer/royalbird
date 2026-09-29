@@ -43,24 +43,23 @@ export default function ComicReadPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center text-center px-6">
-        <p className="text-lg text-slate-700 mb-6">{error}</p>
-        <button
-          onClick={close}
-          className="px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold"
-        >
-          Back to comics
-        </button>
+      <main className="ink-reader-focus">
+        <div>
+          <p style={{ fontSize: '1.05rem', marginBottom: '1.5rem' }}>{error}</p>
+          <button onClick={close} className="lab-btn lab-btn-accent">
+            Back to comics
+          </button>
+        </div>
       </main>
     );
   }
 
   if (!manifest) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-black">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-gray-400">Preparing your reader…</p>
+      <main className="ink-reader-focus">
+        <div style={{ textAlign: 'center' }}>
+          <Loader2 className="ink-spin" style={{ width: 28, height: 28, margin: '0 auto .75rem' }} />
+          <p className="ink-reader-sub">Preparing your reader…</p>
         </div>
       </main>
     );
@@ -96,16 +95,20 @@ export default function ComicReadPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 bg-black">
-      <p className="text-white text-lg mb-2">This comic isn&apos;t ready to read yet.</p>
-      <p className="text-gray-400 mb-6">
-        {manifest.comic.processingStatus === 'failed'
-          ? 'Page processing failed. Please try again later.'
-          : 'Pages are still being prepared. Check back shortly.'}
-      </p>
-      <button onClick={close} className="px-6 py-3 rounded-full bg-blue-600 text-white font-bold">
-        Back to comics
-      </button>
+    <main className="ink-reader-focus">
+      <div>
+        <p style={{ fontSize: '1.05rem', marginBottom: '.5rem' }}>
+          This comic isn&apos;t ready to read yet.
+        </p>
+        <p className="ink-reader-sub" style={{ display: 'block', marginBottom: '1.5rem' }}>
+          {manifest.comic.processingStatus === 'failed'
+            ? 'Page processing failed. Please try again later.'
+            : 'Pages are still being prepared. Check back shortly.'}
+        </p>
+        <button onClick={close} className="lab-btn lab-btn-accent">
+          Back to comics
+        </button>
+      </div>
     </main>
   );
 }
