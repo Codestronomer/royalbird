@@ -6,11 +6,11 @@
 .lab {
   --paper: #ffffff;
   --ink: #111111;
-  --muted: #5b6470;
-  --accent: #e4572e;
+  --ink-muted: #5b6470;
+  --ink-accent: #e4572e;
   --c1: #5b6470;
   --c2: #f2f0eb;
-  --radius: 0px;
+  --ink-radius: 0px;
   --border-width: 1px;
   --font-display: var(--font-public-sans);
   --font-body: var(--font-public-sans);
@@ -21,6 +21,25 @@
   --dur-fast: 140ms;
   --dur: 280ms;
   --dur-slow: 600ms;
+
+  /* spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 96px;
+
+  /* icon scale */
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+
+  /* component border width (matches the Ink rule) */
+  --border-card: 2px;
 
   min-height: 100dvh;
   background: var(--paper);
@@ -52,8 +71,8 @@
 .lab-a {
   --paper: #f3efe6;
   --ink: #15130f;
-  --muted: #57514a; /* darkened for contrast on paper */
-  --accent: #be123c; /* crimson — contrast-safe for text/controls */
+  --ink-muted: #57514a; /* darkened for contrast on paper */
+  --ink-accent: #be123c; /* crimson — contrast-safe for text/controls */
   --brand-violet: #5d27a5;
   --brand-crimson: #be123c;
   --brand-indigo: #2c15b7;
@@ -62,7 +81,7 @@
   --grain: rgba(21, 19, 15, 0.1);
   --rule: var(--ink);
   --hairline: rgba(21, 19, 15, 0.14);
-  --radius: 2px;
+  --ink-radius: 2px;
   --border-width: 2px;
   --font-display: var(--font-anton);
   --font-body: var(--font-newsreader);
@@ -78,8 +97,8 @@
 .lab-a[data-scheme='dark'] {
   --paper: #141210;
   --ink: #ede7da;
-  --muted: #a8a295;
-  --accent: #f43f5e;
+  --ink-muted: #a8a295;
+  --ink-accent: #f43f5e;
   --brand-violet: #a78bfa;
   --brand-crimson: #f43f5e;
   --brand-indigo: #818cf8;
@@ -96,12 +115,12 @@
 .lab-b {
   --paper: #0b0e14;
   --ink: #f5f1e6;
-  --muted: #9aa0b5;
-  --accent: #f2b705;
+  --ink-muted: #9aa0b5;
+  --ink-accent: #f2b705;
   --c1: #12b886;
   --c2: #d2542c;
   --c3: #3b4cca;
-  --radius: 18px;
+  --ink-radius: 18px;
   --border-width: 1px;
   --font-display: var(--font-space-grotesk);
   --font-body: var(--font-epilogue);
@@ -112,11 +131,11 @@
 .lab-c {
   --paper: #ffffff;
   --ink: #111111;
-  --muted: #5b6470;
-  --accent: #e4572e;
+  --ink-muted: #5b6470;
+  --ink-accent: #e4572e;
   --c1: #111111;
   --c2: #f2f0eb;
-  --radius: 0px;
+  --ink-radius: 0px;
   --border-width: 1px;
   --font-display: var(--font-archivo);
   --font-body: var(--font-public-sans);
@@ -147,7 +166,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
-  border-radius: var(--radius);
+  border-radius: var(--ink-radius);
   border: var(--border-width) solid var(--ink);
   background: var(--ink);
   color: var(--paper);
@@ -164,7 +183,7 @@
   transform: scale(0.98);
 }
 .lab-btn:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink-accent);
   outline-offset: 2px;
 }
 .lab-btn-ghost {
@@ -173,8 +192,8 @@
   border: var(--border-width) solid var(--ink);
 }
 .lab-btn-accent {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink-accent);
+  border-color: var(--ink-accent);
   color: #fff;
 }
 
@@ -182,7 +201,7 @@
 .lab-registration {
   height: 6px;
   width: 100%;
-  background: var(--accent);
+  background: var(--ink-accent);
 }
 .lab-a[data-treatment='signature'] .lab-registration {
   background: var(--brand-gradient);
@@ -215,7 +234,7 @@
   color: var(--paper);
 }
 .lab-toggle button:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink-accent);
   outline-offset: -3px;
 }
 
@@ -245,7 +264,7 @@
   position: relative;
 }
 .lab-navlinks a:hover {
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .lab-tag {
   border: var(--border-width) solid var(--ink);
@@ -270,7 +289,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 .lab-title {
   font-size: clamp(56px, 9vw, 116px);
@@ -280,7 +299,7 @@
   font-size: 20px;
   line-height: 1.5;
   max-width: 46ch;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin: 0 0 28px;
 }
 .lab-cta-row {
@@ -293,12 +312,12 @@
   flex-wrap: wrap;
   gap: 18px;
   margin-top: 28px;
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .lab-cover {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--ink-radius);
   border: var(--border-width) solid var(--ink);
   aspect-ratio: 3 / 4;
   background: var(--c2);
@@ -334,7 +353,7 @@
 }
 .lab-card {
   border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--ink-radius);
   overflow: hidden;
   background: var(--paper);
   transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
@@ -362,7 +381,7 @@
   margin: 0 0 6px;
 }
 .lab-card-tag {
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
 /* ---- Issue header -------------------------------------------------------- */
@@ -385,7 +404,7 @@
 .lab-reader {
   background: #000;
   color: #fff;
-  border-radius: var(--radius);
+  border-radius: var(--ink-radius);
   border: var(--border-width) solid var(--ink);
   overflow: hidden;
 }
@@ -420,7 +439,7 @@
   display: block;
   height: 100%;
   width: 42%;
-  background: var(--accent);
+  background: var(--ink-accent);
 }
 .lab-reader-controls {
   display: flex;
@@ -451,18 +470,18 @@
   display: block;
   height: 34px;
   border: 1px solid var(--ink);
-  border-radius: var(--radius);
+  border-radius: var(--ink-radius);
 }
 .lab-swatch small {
   display: block;
   margin-top: 4px;
   font-size: 10px;
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .lab-list {
   margin: 8px 0 0;
   padding-left: 18px;
-  color: var(--muted);
+  color: var(--ink-muted);
   line-height: 1.7;
   font-size: 14px;
 }
@@ -570,7 +589,7 @@
   box-shadow: 0 0 0 1px rgba(242, 183, 5, 0.4), 0 10px 40px rgba(242, 183, 5, 0.25);
 }
 .lab-b .lab-title {
-  background: linear-gradient(100deg, var(--ink), var(--accent));
+  background: linear-gradient(100deg, var(--ink), var(--ink-accent));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -602,7 +621,7 @@
 }
 .lab-c .lab-meta .lab-mono,
 .lab-c .lab-card-tag {
-  color: var(--accent);
+  color: var(--ink-accent);
 }
 
 /* ---- Responsive ---------------------------------------------------------- */

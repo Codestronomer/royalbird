@@ -154,10 +154,12 @@
   border-color: var(--border) !important; 
 }
 
-.dark input, .dark textarea, .dark .bg-gray-50 { 
-  background-color: var(--input) !important; 
-  color: var(--foreground) !important; 
-  border-color: var(--border) !important; 
+/* Scoped to exclude the Ink app surface, whose fields carry their own tokens.
+   Admin/(test) pages (outside .ink-app) keep the legacy dark input styling. */
+.dark :where(input, textarea, .bg-gray-50):not(.ink-app *) {
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
 /* Homepage-specific background gradients to match footer */
