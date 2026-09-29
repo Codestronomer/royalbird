@@ -1461,3 +1461,110 @@
 .ink-cta .lab-btn-ghost:hover {
   border-color: var(--paper);
 }
+
+/* ============================================================================
+   Surface fixes & responsive (audit)
+   ============================================================================ */
+
+/* No double rule between the sticky toolbar and the following section. */
+.ink-toolbar + .v2-section {
+  border-top: 0;
+}
+
+/* Flush section (detail hero): drop the top rule, tighten top padding. */
+.v2-section.ink-section--flush {
+  border-top: 0;
+  padding-top: var(--space-5);
+}
+
+/* Cards use the 2px Ink rule, matching the other surfaces. */
+.ink-card {
+  border: var(--border-card) solid var(--rule);
+}
+
+/* Square corner language for controls (prints/panels), replacing pills. */
+.ink-chip,
+.ink-badge,
+.ink-input,
+.ink-select {
+  border-radius: var(--ink-radius);
+}
+
+/* Comfortable hit areas. */
+.ink-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+}
+.ink-field .ink-input {
+  padding-right: 2.3rem;
+}
+
+/* Featured grid stays balanced when only one title is featured. */
+.ink-featured {
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+}
+
+/* Cover follows the 3:4 artwork instead of a fixed min-height. */
+.ink-detail-cover {
+  min-height: 0;
+  aspect-ratio: 3 / 4;
+}
+.ink-issue-media {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+/* Detail body pins the action row to the bottom of the frame. */
+.ink-detail-actions {
+  margin-top: auto;
+}
+
+/* Icon buttons reach a 44px target. */
+.ink-modal-close,
+.ink-modal-nav,
+.ink-reader-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* Decorative surfaces with enough contrast to read. */
+.ink-skel {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.ink-star.is-off {
+  color: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+/* Reader: fluid thumbnails, no control overflow on small screens. */
+.ink-reader-thumbs {
+  width: min(15rem, 70vw);
+}
+@media (max-width: 639px) {
+  .ink-reader-zoom {
+    display: none;
+  }
+  .ink-reader-bar-inner {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem;
+  }
+}
+
+/* Respect reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ink-card,
+  .ink-feature,
+  .ink-card-quick,
+  .ink-feature-quick {
+    transition: none;
+  }
+  .ink-card:hover,
+  .ink-feature:hover {
+    transform: none;
+  }
+  .ink-spin {
+    animation: none;
+  }
+}

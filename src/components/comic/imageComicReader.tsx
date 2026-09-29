@@ -417,7 +417,7 @@ export default function ImageComicReader({
                   type="button"
                   onClick={() => zoomRef.current?.zoomOut()}
                   aria-label="Zoom out"
-                  className="ink-reader-btn"
+                  className="ink-reader-btn ink-reader-zoom"
                 >
                   <ZoomOut size={18} />
                 </button>
@@ -425,7 +425,7 @@ export default function ImageComicReader({
                   type="button"
                   onClick={() => zoomRef.current?.zoomIn()}
                   aria-label="Zoom in"
-                  className="ink-reader-btn"
+                  className="ink-reader-btn ink-reader-zoom"
                 >
                   <ZoomIn size={18} />
                 </button>

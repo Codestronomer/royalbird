@@ -3,24 +3,21 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Search, Star, ChevronDown, ArrowRight, Loader2, X } from 'lucide-react'
+import { Search, ChevronDown, ArrowRight, Loader2, X } from 'lucide-react'
 import Image from 'next/image'
 
+import ComicCard from '~/components/comic/comicCard'
 import ComicDetailModal from '~/components/comic/comicDetailPage'
 import { useComicModal } from '~/hooks/useComicModal'
 import { api } from '~/lib/api'
-import type { ApiGenre, Comic } from '~/types/comics'
+import type { ApiGenre, ComicTitle } from '~/types/comics'
 import { transformComic } from '~/lib/utils'
 import toast from 'react-hot-toast'
 
 const sortOptions = [
-  { label: 'Newest First', value: '-createdAt' },
-  { label: 'Most Popular', value: '-views' },
-  { label: 'Highest Rated', value: '-averageRating' },
+  { label: 'Newest First', value: '-publishedAt' },
   { label: 'A to Z', value: 'title' },
 ]
-
-const PAGE_SIZE = 12
 
 function ComicsBrowser() {
   const searchParams = useSearchParams()
@@ -29,35 +26,19 @@ function ComicsBrowser() {
 
   const q = searchParams.get('q') ?? ''
   const genre = searchParams.get('genre') ?? ''
-  const sort = searchParams.get('sort') ?? '-createdAt'
+  const sort = searchParams.get('sort') ?? '-publishedAt'
 
-  const { selectedComic, isModalOpen, openModal, closeModal, navigateToComic } = useComicModal()
+  const { selectedComic, isModalOpen, openModal, closeModal } = useComicModal()
 
   const [searchInput, setSearchInput] = useState(q)
-  const [comics, setComics] = useState<Comic[]>([])
-  const [featured, setFeatured] = useState<Comic[]>([])
+  const [titles, setTitles] = useState<ComicTitle[]>([])
+  const [featured, setFeatured] = useState<ComicTitle[]>([])
   const [genres, setGenres] = useState<ApiGenre[]>([])
-  const [page, setPage] = useState(1)
-  const [total, setTotal] = useState(0)
-  const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const buildParams = useCallback(
-    (p: number): Record<string, string> => ({
-      page: String(p),
-      limit: String(PAGE_SIZE),
-      sort,
-      status: 'published',
-      ...(genre ? { genre } : {}),
-      ...(q ? { search: q } : {}),
-    }),
-    [genre, q, sort]
-  )
 
   const updateParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -72,7 +53,6 @@ function ComicsBrowser() {
     [pathname, router, searchParams]
   )
 
-  // Keep the search box in sync with the URL (e.g. back/forward).
   useEffect(() => {
     setSearchInput(q)
   }, [q])
@@ -83,7 +63,7 @@ function ComicsBrowser() {
     }
   }, [])
 
-  // Load genres (only those with comics) and the featured set once.
+  // Genres (only those with comics) and featured titles, once.
   useEffect(() => {
     api
       .getComicGenres()
@@ -93,30 +73,32 @@ function ComicsBrowser() {
       .catch(console.error)
 
     api
-      .getFeaturedComics()
+      .getComicTitles({ featured: 'true' })
       .then((res) => {
-        if (res.success) setFeatured(res.data.map(transformComic))
+        if (res.success) setFeatured(res.data)
       })
       .catch(console.error)
   }, [])
 
-  // Initial / filtered load.
+  // Filtered title list.
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError(null)
 
     api
-      .getComics(buildParams(1))
+      .getComicTitles({
+        ...(genre ? { genre } : {}),
+        ...(q ? { search: q } : {}),
+        sort,
+      })
       .then((res) => {
         if (cancelled) return
         if (!res.success) {
           setError('We could not load the library.')
           return
         }
-        setComics(res.data.map(transformComic))
-        setTotal(res.pagination?.total ?? res.data.length)
-        setHasMore(1 < (res.pagination?.pages ?? 1))
+        setTitles(res.data)
       })
       .catch(() => {
         if (!cancelled) setError('We could not load the library.')
@@ -128,39 +110,13 @@ function ComicsBrowser() {
     return () => {
       cancelled = true
     }
-  }, [buildParams, reloadKey])
-
-  // Load more.
-  useEffect(() => {
-    if (page === 1) return
-    let cancelled = false
-    setLoadingMore(true)
-
-    api
-      .getComics(buildParams(page))
-      .then((res) => {
-        if (cancelled || !res.success) return
-        setComics((prev) => [...prev, ...res.data.map(transformComic)])
-        setHasMore(page < (res.pagination?.pages ?? page))
-      })
-      .catch(() => {
-        if (!cancelled) toast.error('Failed to load more comics')
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingMore(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [page, buildParams])
+  }, [genre, q, sort, reloadKey])
 
   const handleSearchChange = (value: string) => {
     setSearchInput(value)
     if (searchTimer.current) clearTimeout(searchTimer.current)
     searchTimer.current = setTimeout(() => {
       updateParams({ q: value.trim() || undefined })
-      setPage(1)
     }, 300)
   }
 
@@ -168,33 +124,30 @@ function ComicsBrowser() {
     e.preventDefault()
     if (searchTimer.current) clearTimeout(searchTimer.current)
     updateParams({ q: searchInput.trim() || undefined })
-    setPage(1)
   }
 
   const clearSearch = () => {
     setSearchInput('')
     if (searchTimer.current) clearTimeout(searchTimer.current)
     updateParams({ q: undefined })
-    setPage(1)
   }
 
   const selectGenre = (slug: string) => {
     updateParams({ genre: slug || undefined })
-    setPage(1)
   }
 
-  const handleSelectIssue = async (slug: string) => {
+  const handleQuickLook = async (slug: string) => {
     try {
       const response = await api.getComic(slug)
       if (response.success) openModal(transformComic(response.data))
     } catch {
-      toast.error('Failed to open issue')
+      toast.error('Failed to open title')
     }
   }
 
   const showFeatured = featured.length > 0 && !q && !genre && !loading
-  const featuredIds = new Set(showFeatured ? featured.map((c) => c.id) : [])
-  const grid = comics.filter((c) => !featuredIds.has(c.id))
+  // Titles appear in both the featured highlight and the full list.
+  const grid = titles
 
   return (
     <main id="main-content">
@@ -243,8 +196,8 @@ function ComicsBrowser() {
                   type="text"
                   value={searchInput}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search comics…"
-                  aria-label="Search comics"
+                  placeholder="Search titles…"
+                  aria-label="Search titles"
                   className="ink-input"
                 />
                 {searchInput && (
@@ -262,11 +215,8 @@ function ComicsBrowser() {
             <div className="ink-field ink-field--select">
               <select
                 value={sort}
-                onChange={(e) => {
-                  updateParams({ sort: e.target.value })
-                  setPage(1)
-                }}
-                aria-label="Sort comics"
+                onChange={(e) => updateParams({ sort: e.target.value })}
+                aria-label="Sort titles"
                 className="ink-select"
               >
                 {sortOptions.map((opt) => (
@@ -286,38 +236,44 @@ function ComicsBrowser() {
         <section className="v2-section">
           <div className="lab-shell">
             <div className="v2-section-head">
-              <h2 className="lab-display v2-h2">Featured series</h2>
-              <Link href="/comics?sort=-averageRating" className="v2-link">
-                Top rated
+              <h2 className="lab-display v2-h2">Featured titles</h2>
+              <Link href="/comics?sort=-publishedAt" className="v2-link">
+                Latest
               </Link>
             </div>
             <div className="ink-featured">
-              {featured.slice(0, 2).map((comic) => (
-                <article key={comic.id} className="ink-feature">
+              {featured.slice(0, 2).map((title) => (
+                <article key={title.id} className="ink-feature">
                   <div className="ink-feature-media">
                     <Image
-                      src={comic.coverImage}
-                      alt={comic.title}
+                      src={title.coverImage}
+                      alt={title.seriesTitle}
                       fill
-                      sizes="(max-width: 900px) 100vw, 30vw"
+                      sizes="(min-width: 900px) 47vw, 100vw"
                     />
                   </div>
                   <div className="ink-feature-body">
                     <div>
                       <div className="ink-meta-row">
                         <span className="ink-badge ink-badge--accent">Featured</span>
-                        <span className="ink-tag">{comic.genres[0]?.name ?? 'Story'}</span>
+                        <span className="ink-tag">{title.genres[0]?.name ?? 'Comic'}</span>
                       </div>
                       <h3 className="ink-feature-title">
-                        <Link href={`/comics/${comic.slug}`} className="ink-card-link">
-                          {comic.title}
+                        <Link href={`/comics/${title.slug}`} className="ink-card-link">
+                          {title.seriesTitle}
                         </Link>
                       </h3>
-                      <p className="ink-card-desc">{comic.description}</p>
+                      <p className="ink-card-desc">
+                        {title.issueCount === 1
+                          ? '1 issue available'
+                          : `${title.issueCount} issues available`}
+                      </p>
                     </div>
                     <div className="ink-card-foot">
-                      <span className="ink-tag">{comic.totalPages} pages</span>
-                      <span className="ink-read">
+                      <span className="ink-tag">
+                        {title.latestIssueNumber ? `Latest · Issue ${title.latestIssueNumber}` : ''}
+                      </span>
+                      <span className="ink-read" aria-hidden="true">
                         Read <ArrowRight size={14} />
                       </span>
                     </div>
@@ -325,8 +281,8 @@ function ComicsBrowser() {
                   <button
                     type="button"
                     className="ink-feature-quick"
-                    onClick={() => openModal(comic)}
-                    aria-label={`Quick look: ${comic.title}`}
+                    onClick={() => handleQuickLook(title.slug)}
+                    aria-label={`Quick look: ${title.seriesTitle}`}
                   >
                     Quick look
                   </button>
@@ -337,14 +293,14 @@ function ComicsBrowser() {
         </section>
       )}
 
-      {/* All comics */}
+      {/* All titles */}
       <section className="v2-section" id="comics">
         <div className="lab-shell">
           <div className="v2-section-head">
-            <h2 className="lab-display v2-h2">{q ? 'Results' : 'All comics'}</h2>
+            <h2 className="lab-display v2-h2">{q ? 'Results' : 'All titles'}</h2>
             {!loading && !error && grid.length > 0 && (
               <span className="lab-mono">
-                {grid.length} of {total}
+                {grid.length} title{grid.length === 1 ? '' : 's'}
               </span>
             )}
           </div>
@@ -374,67 +330,17 @@ function ComicsBrowser() {
               </button>
             </div>
           ) : grid.length === 0 ? (
-            <p className="v2-lede">No comics match your filters.</p>
+            <p className="v2-lede">No titles match your filters.</p>
           ) : (
             <div className="ink-cards">
-              {grid.map((comic) => (
-                <article key={comic.id} className="ink-card">
-                  <div className="ink-card-media">
-                    <Image
-                      src={comic.coverImage}
-                      alt={comic.title}
-                      fill
-                      sizes="(max-width: 560px) 100vw, 25vw"
-                    />
-                  </div>
-                  <div className="ink-card-body">
-                    <div className="ink-meta-row">
-                      <span className="ink-tag">{comic.genres[0]?.name ?? comic.availability}</span>
-                      <span
-                        className="ink-tag"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                      >
-                        <Star size={12} /> {comic.rating}
-                      </span>
-                    </div>
-                    <h3 className="ink-card-title">
-                      <Link href={`/comics/${comic.slug}`} className="ink-card-link">
-                        {comic.title}
-                      </Link>
-                    </h3>
-                    <p className="ink-card-desc">{comic.description}</p>
-                    <div className="ink-card-foot">
-                      <span className="ink-tag">№ {comic.issueNumber ?? '—'}</span>
-                      <span className="ink-read">
-                        Read <ArrowRight size={14} />
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="ink-card-quick"
-                    onClick={() => openModal(comic)}
-                    aria-label={`Quick look: ${comic.title}`}
-                  >
-                    Quick look
-                  </button>
-                </article>
+              {grid.map((title, index) => (
+                <ComicCard
+                  key={title.id}
+                  title={title}
+                  priority={index === 0}
+                  onQuickLook={handleQuickLook}
+                />
               ))}
-            </div>
-          )}
-
-          {!loading && !error && hasMore && (
-            <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-              <button
-                type="button"
-                onClick={() => setPage((prev) => prev + 1)}
-                disabled={loadingMore}
-                className="ink-loadmore"
-              >
-                {loadingMore ? <Loader2 size={16} className="ink-spin" /> : null}
-                {loadingMore ? 'Loading…' : 'Load more comics'}
-                {!loadingMore && <ArrowRight size={16} />}
-              </button>
             </div>
           )}
         </div>
@@ -449,8 +355,8 @@ function ComicsBrowser() {
             next adventure?
           </h2>
           <p>
-            Join readers discovering the best in African-inspired digital comics. New issues and
-            series added regularly.
+            Join readers discovering the best in African-inspired digital comics. New titles and
+            issues added regularly.
           </p>
           <div className="lab-cta-row">
             <button
@@ -472,15 +378,7 @@ function ComicsBrowser() {
       </section>
 
       {selectedComic && (
-        <ComicDetailModal
-          comic={selectedComic}
-          isOpen={isModalOpen}
-          onClose={closeModal}
-          onNavigate={(direction) => navigateToComic(direction, comics)}
-          onSelectIssue={handleSelectIssue}
-          hasPrevious={comics.findIndex((c) => c.id === selectedComic.id) > 0}
-          hasNext={comics.findIndex((c) => c.id === selectedComic.id) < comics.length - 1}
-        />
+        <ComicDetailModal comic={selectedComic} isOpen={isModalOpen} onClose={closeModal} />
       )}
     </main>
   )

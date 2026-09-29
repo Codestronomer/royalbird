@@ -2,7 +2,7 @@ import type { ApiResponse, ApiStatsResponse } from "~/types/api";
 import type { ApiBlogPostResponse, BlogCategory, BlogPost, LikeResponse, LikeStatusResponse, unlikeResponse, ViewResponse } from "~/types/blog";
 import type { ApiSubscriberResponse, PreferenceType, SubscriberStats } from "~/types/subscriber";
 import { v4 as uuidv4 } from 'uuid';
-import type { ApiComicResponse, ApiGenre, ApiTag, ComicIssuesResponse, CreateComicType, ReadEventInput, ReaderManifest, ReadingProgressData } from "~/types/comics";
+import type { ApiComicResponse, ApiGenre, ApiTag, ComicIssuesResponse, ComicTitle, ComicTitleDetail, CreateComicType, ReadEventInput, ReaderManifest, ReadingProgressData } from "~/types/comics";
 import type { AuthResponse, EmailChangeDto, PasswordChangeDto, User, UserLoginDto, UserRegistrationDto, UserUpdateDto } from "~/types/user";
 import type { ApiDashboardOverviewResponse, ApiRealtimeResponse, AudienceInsights, ContentPerformance, EngagementMetricsResponse } from "~/types/analytics";
 
@@ -192,6 +192,17 @@ class ApiClient {
   getComics(params?: Record<string, string>): Promise<ApiResponse<ApiComicResponse[]>> {
     const queryString = params ? `?${new URLSearchParams(params)}` : '';
     return this.request<ApiComicResponse[]>(`/comics${queryString}`);
+  }
+
+  // Returns titles (series) grouped from published comics
+  getComicTitles(params?: Record<string, string>): Promise<ApiResponse<ComicTitle[]>> {
+    const queryString = params ? `?${new URLSearchParams(params)}` : '';
+    return this.request<ComicTitle[]>(`/comics/titles${queryString}`);
+  }
+
+  // Returns a single title with its issues (accepts a title slug or any issue slug)
+  getComicTitle(slug: string): Promise<ApiResponse<ComicTitleDetail>> {
+    return this.request<ComicTitleDetail>(`/comics/titles/${slug}`);
   }
 
   // Returns a single detailed comic

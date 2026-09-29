@@ -226,3 +226,32 @@ export interface ReadEventInput {
 export type CreateComicType = Omit<Comic, 'genres'> & {
   genres: string[];
 }
+
+/** A title (series) with its issues grouped — the library's unit of content. */
+export interface ComicTitle {
+  id: string;
+  slug: string; // primary (lowest issue number) issue slug → the title URL
+  series: string;
+  seriesTitle: string;
+  title: string;
+  coverImage: string;
+  issueCount: number;
+  latestIssueNumber: number | null;
+  genres: ApiGenre[];
+  featured: boolean;
+  publishedAt?: string | null;
+  issueSlugs?: string[];
+}
+
+/** A single title plus its ordered issues — the detail page's payload. */
+export interface ComicTitleDetail {
+  id: string;
+  slug: string;
+  series: string;
+  seriesTitle: string;
+  coverImage: string;
+  issueCount: number;
+  latestIssueNumber: number | null;
+  genres: ApiGenre[];
+  issues: ComicIssue[];
+}

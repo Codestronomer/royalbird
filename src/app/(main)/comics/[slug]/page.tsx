@@ -7,13 +7,22 @@ import ComicActions from '~/components/comic/comicActions'
 import ShareButtons from '~/components/blog/shareButtons'
 import { api } from '~/lib/api'
 import { transformComic } from '~/lib/utils'
-import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
+import type { ApiGenre, Comic, ComicTitleDetail } from '~/types/comics'
 
 interface ComicDetailPageProps {
   params: Promise<{ slug: string }>
 }
 
-async function loadComic(slug: string): Promise<Comic | null> {
+async function loadTitle(slug: string): Promise<ComicTitleDetail | null> {
+  try {
+    const response = await api.getComicTitle(slug)
+    return response.success ? response.data : null
+  } catch {
+    return null
+  }
+}
+
+async function loadIssue(slug: string): Promise<Comic | null> {
   try {
     const response = await api.getComic(slug)
     return response.success ? transformComic(response.data) : null
@@ -24,40 +33,31 @@ async function loadComic(slug: string): Promise<Comic | null> {
 
 export async function generateMetadata({ params }: ComicDetailPageProps): Promise<Metadata> {
   const { slug } = await params
-  const comic = await loadComic(slug)
-  if (!comic) return { title: 'Comic not found' }
+  const title = await loadTitle(slug)
+  if (!title) return { title: 'Comic not found' }
 
-  const title = comic.issueNumber != null ? `${comic.title} — Issue ${comic.issueNumber}` : comic.title
-  const description = comic.description?.slice(0, 200)
+  const issue = title.issues.find((i) => i.slug === slug)
+  const label = issue?.issueNumber != null ? `${title.seriesTitle} — Issue ${issue.issueNumber}` : title.seriesTitle
 
   return {
-    title,
-    description,
+    title: label,
+    description: `${title.seriesTitle} — ${title.issueCount} issue${title.issueCount === 1 ? '' : 's'} from Royal Bird Studios.`,
     openGraph: {
-      title,
-      description,
-      images: comic.coverImage ? [{ url: comic.coverImage }] : undefined,
+      title: label,
+      images: title.coverImage ? [{ url: title.coverImage }] : undefined,
     },
-    alternates: { canonical: `/comics/${comic.slug}` },
+    alternates: { canonical: `/comics/${title.slug}` },
   }
 }
 
 export default async function ComicDetailPage({ params }: ComicDetailPageProps) {
   const { slug } = await params
-  const comic = await loadComic(slug)
-  if (!comic) notFound()
+  const title = await loadTitle(slug)
+  if (!title) notFound()
 
-  let issues: ComicIssue[] = []
-  let seriesTitle = comic.seriesTitle ?? ''
-  try {
-    const res = await api.getComicIssues(comic.slug)
-    if (res.success) {
-      issues = res.data.issues ?? []
-      seriesTitle = res.data.seriesTitle ?? seriesTitle
-    }
-  } catch {
-    issues = []
-  }
+  const selectedMeta = title.issues.find((i) => i.slug === slug) ?? title.issues[0]
+  const comic = await loadIssue(selectedMeta?.slug ?? title.slug)
+  if (!comic) notFound()
 
   const published = comic.publishedAt
     ? new Date(comic.publishedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
@@ -71,14 +71,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
         </Link>
       </div>
 
-      <section className="v2-section" style={{ paddingTop: '1.5rem' }}>
+      <section className="v2-section ink-section--flush">
         <div className="lab-shell">
           <div className="ink-detail-frame">
             <div className="ink-detail-grid">
               <div className="ink-detail-cover">
                 <Image
                   src={comic.coverImage}
-                  alt={comic.title}
+                  alt={title.seriesTitle}
                   fill
                   sizes="(max-width: 900px) 100vw, 40vw"
                   priority
@@ -90,9 +90,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   <span className="ink-badge ink-badge--accent">{comic.availability}</span>
                   {comic.featured && <span className="ink-badge">Featured</span>}
                   {comic.genres[0] && <span className="ink-tag">{comic.genres[0].name}</span>}
+                  {title.issueCount > 1 && selectedMeta?.issueNumber != null && (
+                    <span className="ink-tag">
+                      Issue {selectedMeta.issueNumber} of {title.issueCount}
+                    </span>
+                  )}
                 </div>
 
-                <h1 className="ink-detail-title">{comic.title}</h1>
+                <h1 className="ink-detail-title">{title.seriesTitle}</h1>
                 <p className="ink-desc">{comic.description}</p>
 
                 <div className="ink-meta-row">
@@ -121,8 +126,8 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                     <p className="ink-meta-value">{published}</p>
                   </div>
                   <div>
-                    <p className="ink-meta-label">Readers</p>
-                    <p className="ink-meta-value">{comic.readers?.toLocaleString() ?? 0}+</p>
+                    <p className="ink-meta-label">Issues</p>
+                    <p className="ink-meta-value">{title.issueCount}</p>
                   </div>
                 </div>
 
@@ -149,14 +154,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
 
                 <div className="ink-detail-actions">
                   <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
-                    <Play size={16} /> Read
+                    <Play size={16} /> Read{title.issueCount > 1 && comic.issueNumber != null ? ` issue ${comic.issueNumber}` : ''}
                   </Link>
                   <ComicActions
                     comicId={comic.id}
                     comicSlug={comic.slug}
                     initialLikes={comic.likes ?? 0}
                   />
-                  <ShareButtons url={`/comics/${comic.slug}`} title={comic.title} />
+                  <ShareButtons url={`/comics/${title.slug}`} title={title.seriesTitle} />
                 </div>
               </div>
             </div>
@@ -164,17 +169,17 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
         </div>
       </section>
 
-      {issues.length > 1 && (
-        <section className="v2-section" style={{ paddingTop: 0 }}>
+      {title.issues.length > 1 && (
+        <section className="v2-section">
           <div className="lab-shell">
             <div className="v2-section-head">
-              <h2 className="lab-display v2-h2">
-                Issues{seriesTitle ? ` in ${seriesTitle}` : ''}
-              </h2>
-              <span className="lab-mono">{issues.length} issues</span>
+              <h2 className="lab-display v2-h2">Issues</h2>
+              <span className="lab-mono">
+                {title.issues.length} issue{title.issues.length === 1 ? '' : 's'}
+              </span>
             </div>
             <div className="ink-issues">
-              {issues.map((issue) => (
+              {title.issues.map((issue) => (
                 <Link
                   key={issue.id}
                   href={`/comics/${issue.slug}`}
@@ -194,7 +199,9 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                     )}
                   </div>
                   <div className="ink-issue-body">
-                    <p className="ink-issue-title">{issue.title}</p>
+                    <p className="ink-issue-title">
+                      {typeof issue.issueNumber === 'number' ? `Issue ${issue.issueNumber}` : issue.title}
+                    </p>
                   </div>
                 </Link>
               ))}
