@@ -58,6 +58,11 @@ export interface Comic {
   updatedAt?: string;
   publishedAt?: string
   scheduledAt?: string;
+
+  // PDF ingestion status (surfaced on the detail page)
+  processingStatus?: 'idle' | 'pending' | 'processing' | 'completed' | 'failed';
+  pagesTotal?: number;
+  pagesProcessed?: number;
 }
 
 
@@ -116,6 +121,12 @@ export interface ApiComicResponse {
   tags: string[];
   chapters: string[];
   
+  // PDF ingestion
+  processingStatus?: 'idle' | 'pending' | 'processing' | 'completed' | 'failed';
+  processingError?: string;
+  pagesTotal?: number;
+  pagesProcessed?: number;
+
   // Timestamps
   publishedAt?: string;
   scheduledAt?: string;
@@ -199,6 +210,8 @@ export interface ReaderManifestComic {
   pageCount: number;
   previewPageCount: number;
   processingStatus?: 'idle' | 'pending' | 'processing' | 'completed' | 'failed';
+  pagesTotal?: number;
+  pagesProcessed?: number;
   pdfUrl?: string;
 }
 
@@ -206,6 +219,8 @@ export interface ReaderManifest {
   comic: ReaderManifestComic;
   locked: boolean;
   pageCount: number;
+  pagesTotal?: number;
+  pagesProcessed?: number;
   pages: ReaderPage[];
 }
 

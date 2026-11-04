@@ -255,8 +255,9 @@ class ApiClient {
     });
   }
 
-  getReadingProgress(comicId: string): Promise<ApiResponse<ReadingProgressData>> {
-    return this.request<ReadingProgressData>(`/reading-progress/${comicId}`);
+  // No stored progress yet returns `data: null` — not an error.
+  getReadingProgress(comicId: string): Promise<ApiResponse<ReadingProgressData | null>> {
+    return this.request<ReadingProgressData | null>(`/reading-progress/${comicId}`);
   }
 
   /**

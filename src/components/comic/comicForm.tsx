@@ -194,6 +194,18 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
     }
   };
 
+  const handleReprocess = async () => {
+    if (!comicId) return;
+    try {
+      await api.reprocessComic(comicId);
+      toast.success('Reprocessing queued');
+      setProcessing({ processingStatus: 'pending', pagesProcessed: 0, pagesTotal: 0 });
+      startPolling();
+    } catch {
+      toast.error('Failed to queue reprocessing');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.genres.length === 0) return toast.error('Select at least one genre');
@@ -328,44 +340,96 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
             </div>
             <input type="text" placeholder="PDF URL" value={formData.pdfUrl} onChange={(e) => setFormData(prev => ({ ...prev, pdfUrl: e.target.value }))} className="w-full px-4 py-2 border rounded-lg" />
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <label
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
-                  comicId && !pdfUploading
-                    ? 'bg-blue-600 text-white cursor-pointer'
-                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                }`}
-              >
-                {pdfUploading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Upload className="w-4 h-4" />
-                )}
-                {pdfUploading ? 'Uploading…' : 'Upload PDF & extract pages'}
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  className="hidden"
-                  disabled={!comicId || pdfUploading}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handlePdfUpload(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-              {!comicId && (
-                <span className="text-xs text-gray-500">Save the comic first to upload a PDF.</span>
-              )}
-              {processing && (
-                <span className="text-xs text-gray-600">
-                  Pages: {processing.processingStatus}
-                  {processing.pagesTotal
-                    ? ` (${processing.pagesProcessed ?? 0}/${processing.pagesTotal})`
-                    : ''}
-                  {processing.processingError ? ` — ${processing.processingError}` : ''}
-                </span>
-              )}
+            <div className="flex flex-col gap-3 pt-2">
+              {(() => {
+                const isProcessing =
+                  processing?.processingStatus === 'pending' ||
+                  processing?.processingStatus === 'processing';
+                const percent =
+                  processing?.pagesTotal && processing.pagesTotal > 0
+                    ? Math.min(
+                        100,
+                        Math.round(((processing.pagesProcessed ?? 0) / processing.pagesTotal) * 100)
+                      )
+                    : 0;
+
+                return (
+                  <>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold ${
+                          comicId && !pdfUploading && !isProcessing
+                            ? 'bg-blue-600 text-white cursor-pointer'
+                            : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                        }`}
+                      >
+                        {pdfUploading || isProcessing ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Upload className="w-4 h-4" />
+                        )}
+                        {pdfUploading
+                          ? 'Uploading…'
+                          : isProcessing
+                            ? 'Extracting pages…'
+                            : 'Upload PDF & extract pages'}
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          className="hidden"
+                          disabled={!comicId || pdfUploading || isProcessing}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void handlePdfUpload(file);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {!comicId && (
+                        <span className="text-xs text-gray-500">
+                          Save the comic first to upload a PDF.
+                        </span>
+                      )}
+                      {processing && (
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                          <span className="font-semibold uppercase tracking-wide">
+                            {processing.processingStatus}
+                          </span>
+                          {processing.pagesTotal ? (
+                            <span>
+                              {processing.pagesProcessed ?? 0}/{processing.pagesTotal} pages
+                            </span>
+                          ) : null}
+                          {comicId &&
+                            (processing.processingStatus === 'completed' ||
+                              processing.processingStatus === 'failed') && (
+                              <button
+                                type="button"
+                                onClick={handleReprocess}
+                                className="text-blue-600 font-semibold hover:underline"
+                              >
+                                Reprocess
+                              </button>
+                            )}
+                        </div>
+                      )}
+                    </div>
+
+                    {processing?.pagesTotal ? (
+                      <div className="h-1.5 w-full max-w-md bg-gray-200 rounded overflow-hidden">
+                        <div
+                          className="h-full bg-blue-600 transition-all"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </div>
+                    ) : null}
+
+                    {processing?.processingError ? (
+                      <p className="text-xs text-red-600">{processing.processingError}</p>
+                    ) : null}
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>

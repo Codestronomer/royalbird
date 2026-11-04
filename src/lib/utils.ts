@@ -336,5 +336,10 @@ export const transformComic = (apiComic: ApiComicResponse): Comic => {
     
     // Preview pages
     previewPages: apiComic.previewImages ?? [],
+
+    // PDF ingestion status
+    processingStatus: apiComic.processingStatus,
+    pagesTotal: apiComic.pagesTotal,
+    pagesProcessed: apiComic.pagesProcessed,
   };
 };
