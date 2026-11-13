@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import CoverImage from '~/components/comic/coverImage';
 import type { ArtSlide } from './featured-art';
 
 interface ArtSlideshowProps {
@@ -108,9 +108,11 @@ export default function ArtSlideshow({ slides, interval = 6000 }: ArtSlideshowPr
               className={`v2-show-slide${i === index ? ' is-active' : ''}`}
               aria-hidden={i !== index}
             >
-              <Image
+              <CoverImage
                 src={slide.url}
                 alt={slide.title}
+                fallbackTitle={slide.title}
+                tone="dark"
                 fill
                 sizes="(max-width: 560px) 100vw, (max-width: 900px) 100vw, 1100px"
                 quality={80}

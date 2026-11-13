@@ -4,9 +4,9 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Search, ChevronDown, ArrowRight, Loader2, X } from 'lucide-react'
-import Image from 'next/image'
 
 import ComicCard from '~/components/comic/comicCard'
+import CoverImage from '~/components/comic/coverImage'
 import ComicDetailModal from '~/components/comic/comicDetailPage'
 import { useComicModal } from '~/hooks/useComicModal'
 import { api } from '~/lib/api'
@@ -245,9 +245,10 @@ function ComicsBrowser() {
               {featured.slice(0, 2).map((title) => (
                 <article key={title.id} className="ink-feature">
                   <div className="ink-feature-media">
-                    <Image
+                    <CoverImage
                       src={title.coverImage}
                       alt={title.seriesTitle}
+                      fallbackTitle={title.seriesTitle}
                       fill
                       sizes="(min-width: 900px) 47vw, 100vw"
                     />

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Play, Star } from 'lucide-react'
+import { ArrowLeft, BookOpen, Star } from 'lucide-react'
 import ContentActions from '~/components/content/contentActions'
+import CoverImage from '~/components/comic/coverImage'
+import ReadGate from '~/components/comic/readGate'
 import ShareButtons from '~/components/blog/shareButtons'
 import { api } from '~/lib/api'
 import { transformComic } from '~/lib/utils'
@@ -76,9 +77,10 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
           <div className="ink-detail-frame">
             <div className="ink-detail-grid">
               <div className="ink-detail-cover">
-                <Image
+                <CoverImage
                   src={comic.coverImage}
                   alt={title.seriesTitle}
+                  fallbackTitle={title.seriesTitle}
                   fill
                   sizes="(max-width: 900px) 100vw, 40vw"
                   priority
@@ -100,17 +102,19 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                 <h1 className="ink-detail-title">{title.seriesTitle}</h1>
                 <p className="ink-desc">{comic.description}</p>
 
-                <div className="ink-meta-row">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star
-                      key={i}
-                      size={15}
-                      fill="currentColor"
-                      className={`ink-star${i < Math.floor(comic.rating ?? 0) ? '' : ' is-off'}`}
-                    />
-                  ))}
-                  <span className="ink-tag">{comic.rating ?? 0}/5</span>
-                </div>
+                {typeof comic.rating === 'number' && comic.rating > 0 && (
+                  <div className="ink-meta-row">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <Star
+                        key={i}
+                        size={15}
+                        fill="currentColor"
+                        className={`ink-star${i < Math.floor(comic.rating ?? 0) ? '' : ' is-off'}`}
+                      />
+                    ))}
+                    <span className="ink-tag">{comic.rating}/5</span>
+                  </div>
+                )}
 
                 <div className="ink-meta-grid">
                   <div>
@@ -153,9 +157,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                 </div>
 
                 <div className="ink-detail-actions">
-                  <Link href={`/comics/${comic.slug}/read`} className="lab-btn lab-btn-accent">
-                    <Play size={16} /> Read{title.issueCount > 1 && comic.issueNumber != null ? ` issue ${comic.issueNumber}` : ''}
-                  </Link>
+                  <ReadGate
+                    slug={comic.slug}
+                    issueNumber={comic.issueNumber}
+                    issueCount={title.issueCount}
+                    initialStatus={comic.processingStatus}
+                    initialTotal={comic.pagesTotal}
+                    initialProcessed={comic.pagesProcessed}
+                  />
                   <ContentActions
                     contentType="comic"
                     contentId={comic.id}
@@ -189,7 +198,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                 >
                   <div className="ink-issue-media">
                     {issue.coverImage ? (
-                      <Image src={issue.coverImage} alt={issue.title} fill sizes="112px" />
+                      <CoverImage src={issue.coverImage} alt={issue.title} fallbackTitle={issue.title} fill sizes="112px" />
                     ) : (
                       <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
                         <BookOpen size={20} />

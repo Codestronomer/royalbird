@@ -1,13 +1,16 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Play, Star, BookOpen, ArrowRight } from 'lucide-react'
 import ShareButtons from '~/components/blog/shareButtons'
 import ContentActions from '~/components/content/contentActions'
+import CoverImage from '~/components/comic/coverImage'
 import { api } from '~/lib/api'
 import type { ApiGenre, Comic, ComicIssue } from '~/types/comics'
+
+// Hide the "Readers" meta cell for negligible counts (would otherwise read "0+").
+const READERS_MIN = 100
 
 interface ComicDetailModalProps {
   comic: Comic
@@ -159,7 +162,7 @@ export default function ComicDetailModal({
 
           <div className="ink-modal-grid">
             <div className="ink-modal-cover">
-              <Image src={comic.coverImage} alt={comic.title} fill sizes="(max-width: 900px) 100vw, 44vw" priority />
+              <CoverImage src={comic.coverImage} alt={comic.title} fallbackTitle={comic.title} fill sizes="(max-width: 900px) 100vw, 44vw" priority />
             </div>
 
             <div className="ink-modal-body">
@@ -172,17 +175,19 @@ export default function ComicDetailModal({
               <h2 className="ink-modal-title">{comic.title}</h2>
               <p className="ink-desc">{comic.description}</p>
 
-              <div className="ink-meta-row">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star
-                    key={i}
-                    size={15}
-                    fill="currentColor"
-                    className={`ink-star${i < Math.floor(comic.rating ?? 0) ? '' : ' is-off'}`}
-                  />
-                ))}
-                <span className="ink-tag">{comic.rating}/5</span>
-              </div>
+              {typeof comic.rating === 'number' && comic.rating > 0 && (
+                <div className="ink-meta-row">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Star
+                      key={i}
+                      size={15}
+                      fill="currentColor"
+                      className={`ink-star${i < Math.floor(comic.rating ?? 0) ? '' : ' is-off'}`}
+                    />
+                  ))}
+                  <span className="ink-tag">{comic.rating}/5</span>
+                </div>
+              )}
 
               <div className="ink-meta-grid">
                 <div>
@@ -197,10 +202,12 @@ export default function ComicDetailModal({
                   <p className="ink-meta-label">Published</p>
                   <p className="ink-meta-value">{published}</p>
                 </div>
-                <div>
-                  <p className="ink-meta-label">Readers</p>
-                  <p className="ink-meta-value">{comic.readers?.toLocaleString() ?? 0}+</p>
-                </div>
+                {typeof comic.readers === 'number' && comic.readers >= READERS_MIN && (
+                  <div>
+                    <p className="ink-meta-label">Readers</p>
+                    <p className="ink-meta-value">{comic.readers.toLocaleString()}+</p>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -235,7 +242,7 @@ export default function ComicDetailModal({
                       >
                         <div className="ink-issue-media">
                           {issue.coverImage ? (
-                            <Image src={issue.coverImage} alt={issue.title} fill sizes="112px" />
+                            <CoverImage src={issue.coverImage} alt={issue.title} fallbackTitle={issue.title} fill sizes="112px" />
                           ) : (
                             <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
                               <BookOpen size={20} />

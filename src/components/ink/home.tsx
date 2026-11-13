@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ArtSlideshow from '~/components/ink/art-slideshow';
+import CoverImage from '~/components/comic/coverImage';
 import { FEATURED_ART } from '~/components/ink/featured-art';
 import type { Comic } from '~/types/comics';
 import type { BlogPost } from '~/types/blog';
@@ -95,18 +96,15 @@ export default function Home({ comics, posts }: HomeProps) {
                     }`}
                     aria-label={`${comic.title}${comic.issueNumber != null ? `, issue ${comic.issueNumber}` : ''}`}
                   >
-                    {comic.coverImage ? (
-                      <Image
-                        src={comic.coverImage}
-                        alt=""
-                        fill
-                        sizes="(max-width: 560px) 60vw, 30vw"
-                        quality={80}
-                        priority={index === 0}
-                      />
-                    ) : (
-                      <div className="v2-cover-empty">Cover art</div>
-                    )}
+                    <CoverImage
+                      src={comic.coverImage}
+                      alt=""
+                      fallbackTitle={comic.title}
+                      fill
+                      sizes="(max-width: 560px) 60vw, 30vw"
+                      quality={80}
+                      priority={index === 0}
+                    />
                   </Link>
                 ))
               )}
@@ -150,21 +148,20 @@ export default function Home({ comics, posts }: HomeProps) {
                   href={`/comics/${comic.slug}/read`}
                   className={`v2-panel${useBento && index === 0 ? ' is-splash' : ''}`}
                 >
-                  {comic.coverImage ? (
-                    <Image
-                      src={comic.coverImage}
-                      alt={comic.title}
-                      fill
-                      sizes={
-                        useBento && index === 0
-                          ? '(max-width: 560px) 100vw, (max-width: 900px) 100vw, 50vw'
-                          : useBento
-                            ? '(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw'
-                            : '(max-width: 560px) 100vw, 50vw'
-                      }
-                      quality={75}
-                    />
-                  ) : null}
+                  <CoverImage
+                    src={comic.coverImage}
+                    alt={comic.title}
+                    fallbackTitle={comic.title}
+                    fill
+                    sizes={
+                      useBento && index === 0
+                        ? '(max-width: 560px) 100vw, (max-width: 900px) 100vw, 50vw'
+                        : useBento
+                          ? '(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw'
+                          : '(max-width: 560px) 100vw, 50vw'
+                    }
+                    quality={75}
+                  />
                   <div className="v2-panel-meta">
                     <div className="v2-panel-meta-main">
                       <span className="v2-folio">№ {comic.issueNumber ?? '—'}</span>

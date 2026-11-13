@@ -13,7 +13,7 @@ export const FEATURED_ART: ArtSlide[] = [
   {
     id: 'royal-bird',
     title: 'Royal Bird Studios',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCirLamEpXG9cToa4EOsCnyL3BVWvR1M0ZUd7e',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCQpQPkkNSHnf78926VZhOJkgbztoGBvpIKa0W',
   },
   {
     id: 'breach-cover',
@@ -23,27 +23,27 @@ export const FEATURED_ART: ArtSlide[] = [
   {
     id: 'breach-1',
     title: 'Breach — Issue #1',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCiL1TlNpXG9cToa4EOsCnyL3BVWvR1M0ZUd7e',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCNXae2LrmyksCi7f4MLRxgTSruQ3hwIcJlj9V',
   },
   {
     id: 'breach-art-a',
     title: 'Breach',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCvujmmuwnr6QhBCf01XYDbMTEa2JVi8HIeFyL',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCD4qzNZU8Mtmdp0oQEKzHZn9Xyv7uc1lFiWA2',
   },
   {
     id: 'breach-art-b',
     title: 'Breach',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCNsk8BormyksCi7f4MLRxgTSruQ3hwIcJlj9V',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCiW5MWgpXG9cToa4EOsCnyL3BVWvR1M0ZUd7e',
   },
   {
     id: 'breach-2',
     title: 'Breach — Issue #2',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCk0hUKGVetT2M4N5FXZRKsny8JVLdw7rCjOS3',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCSsMcSWH2TpkQoJyvDgn93mZwOBP6z7FRjVGi',
   },
   {
     id: 'breach-art-c',
     title: 'Breach',
-    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCOW7ejeydnSvhkqm0O9XUjIeaiTAs1W3LltbM',
+    url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCEYFAHyuzefxVUGrocMK9m61J5LhqkZdFlW2N',
   },
   {
     id: 'swapped',

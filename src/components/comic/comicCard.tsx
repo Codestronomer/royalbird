@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
+import CoverImage from '~/components/comic/coverImage'
 import type { ComicTitle } from '~/types/comics'
 
 interface ComicCardProps {
@@ -15,9 +15,10 @@ export default function ComicCard({ title, priority = false, onQuickLook }: Comi
   return (
     <article className="ink-card">
       <div className="ink-card-media">
-        <Image
+        <CoverImage
           src={title.coverImage}
           alt={title.seriesTitle}
+          fallbackTitle={title.seriesTitle}
           fill
           sizes="(min-width: 1200px) 24vw, (min-width: 900px) 33vw, (min-width: 560px) 50vw, 100vw"
           priority={priority}
