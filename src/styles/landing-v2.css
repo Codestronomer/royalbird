@@ -219,6 +219,7 @@
 }
 .v2-nav-burger {
   display: none;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   place-items: center;
@@ -280,9 +281,18 @@
 }
 .v2-nav-menu-review {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
   padding: 16px 0 22px;
+}
+.v2-nav-menu-label {
+  font-family: var(--font-public-sans);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 /* paper grain lives on the section background only — never over artwork.
@@ -1091,6 +1101,9 @@
 @media (max-width: 900px) {
   .v2-hero {
     padding: 56px 0;
+    /* the fanned stack cards hang past the viewport on narrow screens — clip
+       horizontal overflow so the page never scrolls sideways */
+    overflow-x: clip;
   }
   .v2-section {
     padding: 64px 0;
@@ -1100,7 +1113,9 @@
   }
   .v2-nav-links,
   .v2-nav-review,
-  .v2-nav-divider {
+  .v2-nav-divider,
+  .v2-nav .v2-nav-right .lab-toggle,
+  .v2-nav .v2-nav-cta {
     display: none;
   }
   .v2-nav-burger {

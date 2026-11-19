@@ -19,6 +19,28 @@ export default function AppNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
 
+  // Shared Light/Dark control — rendered in the bar (desktop) and inside the mobile menu.
+  const themeToggle = (
+    <div className="lab-toggle" role="group" aria-label="Colour scheme">
+      <button
+        type="button"
+        data-active={theme === 'light'}
+        aria-pressed={theme === 'light'}
+        onClick={() => setTheme('light')}
+      >
+        Light
+      </button>
+      <button
+        type="button"
+        data-active={theme === 'dark'}
+        aria-pressed={theme === 'dark'}
+        onClick={() => setTheme('dark')}
+      >
+        Dark
+      </button>
+    </div>
+  );
+
   // Close the mobile menu on navigation.
   useEffect(() => {
     setMenuOpen(false);
@@ -81,24 +103,7 @@ export default function AppNav() {
         </div>
 
         <div className="v2-nav-right">
-          <div className="lab-toggle" role="group" aria-label="Colour scheme">
-            <button
-              type="button"
-              data-active={theme === 'light'}
-              aria-pressed={theme === 'light'}
-              onClick={() => setTheme('light')}
-            >
-              Light
-            </button>
-            <button
-              type="button"
-              data-active={theme === 'dark'}
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme('dark')}
-            >
-              Dark
-            </button>
-          </div>
+          {themeToggle}
 
           <span className="v2-nav-divider" aria-hidden="true" />
 
@@ -135,6 +140,10 @@ export default function AppNav() {
                   {link.label}
                 </Link>
               ))}
+            </div>
+            <div className="v2-nav-menu-review">
+              <span className="v2-nav-menu-label">Appearance</span>
+              {themeToggle}
             </div>
           </div>
         </div>
