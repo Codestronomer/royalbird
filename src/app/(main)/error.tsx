@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 
 export default function MainError({
   error,
@@ -14,17 +15,22 @@ export default function MainError({
   }, [error]);
 
   return (
-    <main className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-4xl font-black text-slate-900 mb-4">Something went wrong</h1>
-      <p className="text-slate-600 mb-8">
-        We hit an unexpected error loading this page. Please try again.
-      </p>
-      <button
-        onClick={reset}
-        className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-full font-bold"
-      >
-        Try again
-      </button>
+    <main id="main-content">
+      <header className="ink-page-hero">
+        <div className="lab-shell">
+          <p className="v2-kicker">Error</p>
+          <h1 className="lab-display v2-h2">Something went wrong</h1>
+          <p className="v2-lede">We couldn&apos;t load this page. Please try again.</p>
+          <div className="lab-cta-row">
+            <button type="button" onClick={reset} className="lab-btn lab-btn-accent">
+              Try again
+            </button>
+            <Link href="/" className="lab-btn lab-btn-ghost">
+              Back to the front page
+            </Link>
+          </div>
+        </div>
+      </header>
     </main>
   );
 }

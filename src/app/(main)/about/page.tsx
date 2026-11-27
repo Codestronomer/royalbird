@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, Phone, MapPin, Mail } from 'lucide-react'
+import { SITE_CONTACT } from '~/lib/site'
 
 const values = [
   {
@@ -24,13 +25,6 @@ const values = [
   },
 ]
 
-const studioStats = [
-  { number: '120', label: 'Pages of pure magic' },
-  { number: '15', label: 'Characters breathing life' },
-  { number: '3', label: 'Worlds to explore' },
-  { number: '∞', label: 'Stories yet untold' },
-]
-
 export default function AboutPage() {
   return (
     <main id="main-content">
@@ -53,22 +47,8 @@ export default function AboutPage() {
         </div>
       </header>
 
-      {/* Stats */}
-      <section className="v2-section" style={{ paddingTop: '2.5rem' }}>
-        <div className="lab-shell">
-          <div className="ink-stat-row">
-            {studioStats.map((stat) => (
-              <div key={stat.label} className="ink-stat">
-                <p className="ink-stat-value">{stat.number}</p>
-                <p className="ink-stat-label">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Manifesto */}
-      <section className="v2-section">
+      <section className="v2-section" style={{ paddingTop: '2.5rem' }}>
         <div className="lab-shell">
           <div className="v2-section-head">
             <h2 className="lab-display v2-h2">Our manifesto</h2>
@@ -122,8 +102,8 @@ export default function AboutPage() {
       {/* Contact */}
       <section className="ink-contact" id="contact">
         <div className="lab-shell">
-          <h2>Let&apos;s create</h2>
-          <p>Ready to birth new worlds together? Let&apos;s make magic happen.</p>
+          <h2>Contact the studio</h2>
+          <p>We read everything.</p>
 
           <div className="ink-contact-grid">
             <div>
@@ -131,39 +111,44 @@ export default function AboutPage() {
                 <Phone size={20} />
                 <div>
                   <h3>Call the studio</h3>
-                  <p>0703 821 3288</p>
+                  <p>
+                    <a href={SITE_CONTACT.phoneHref}>{SITE_CONTACT.phoneDisplay}</a>
+                  </p>
                 </div>
               </div>
               <div className="ink-contact-item">
                 <MapPin size={20} />
                 <div>
-                  <h3>Visit our sanctuary</h3>
+                  <h3>Visit the studio</h3>
                   <p>
-                    21 Joseph Waku Street
-                    <br />
-                    3rd Avenue, Gwarinpa
-                    <br />
-                    Abuja, Nigeria
+                    {SITE_CONTACT.addressLines.map((line, index) => (
+                      <span key={line}>
+                        {line}
+                        {index < SITE_CONTACT.addressLines.length - 1 && <br />}
+                      </span>
+                    ))}
                   </p>
                 </div>
               </div>
               <div className="ink-contact-item">
                 <Mail size={20} />
                 <div>
-                  <h3>Send a message</h3>
-                  <p>hello@royalbirdstudios.com</p>
+                  <h3>Email</h3>
+                  <p>
+                    <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>
+                  </p>
                 </div>
               </div>
             </div>
 
-            <form className="ink-contact-form">
-              <input type="text" placeholder="Your full name" aria-label="Your full name" />
-              <input type="email" placeholder="Your email address" aria-label="Your email address" />
-              <textarea placeholder="Tell us about your vision…" rows={4} aria-label="Your message" />
-              <button type="button" className="lab-btn lab-btn-accent">
-                Send a message
-              </button>
-            </form>
+            <div className="ink-contact-form">
+              <p>For licensing, press, collaborations or a hello, write to us.</p>
+              <div>
+                <a href={`mailto:${SITE_CONTACT.email}`} className="lab-btn lab-btn-accent">
+                  Email the studio
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

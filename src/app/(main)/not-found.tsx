@@ -2,17 +2,25 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <main className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-6xl font-black text-slate-900 mb-4">404</h1>
-      <p className="text-lg text-slate-600 mb-8">
-        We couldn&apos;t find the page or story you were looking for.
-      </p>
-      <Link
-        href="/"
-        className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-full font-bold"
-      >
-        Back to Home
-      </Link>
+    <main id="main-content">
+      <header className="ink-page-hero">
+        <div className="lab-shell">
+          <p className="v2-kicker">Error 404</p>
+          <h1 className="lab-display v2-h2">Page not found</h1>
+          <p className="v2-lede">
+            The page you&apos;re looking for isn&apos;t in our catalogue. It may have moved, or
+            the link may be wrong.
+          </p>
+          <div className="lab-cta-row">
+            <Link href="/comics" className="lab-btn lab-btn-accent">
+              Browse the comics
+            </Link>
+            <Link href="/" className="lab-btn lab-btn-ghost">
+              Back to the front page
+            </Link>
+          </div>
+        </div>
+      </header>
     </main>
   );
 }

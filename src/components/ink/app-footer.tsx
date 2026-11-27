@@ -8,6 +8,7 @@ import SiLinkedin from '~/components/icons/linkedin';
 import BrandLogo from '~/components/brand/logo';
 import { useTheme } from '~/hooks/useTheme';
 import { api } from '~/lib/api';
+import { SITE_CONTACT } from '~/lib/site';
 
 const SOCIALS = [
   { name: 'X', url: 'https://x.com/royalbirdcomics?s=21', icon: <X size={18} /> },
@@ -184,15 +185,15 @@ export default function AppFooter() {
             <ul className="v2-footer-contact">
               <li>
                 <Mail className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                <a href="mailto:royalbirdstudios0@gmail.com">royalbirdstudios0@gmail.com</a>
+                <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>
               </li>
               <li>
                 <Phone className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                <a href="tel:+2347038213288">+234 (0703) 821-3288</a>
+                <a href={SITE_CONTACT.phoneHref}>{SITE_CONTACT.phoneDisplay}</a>
               </li>
               <li>
                 <MapPin className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                <span>Abuja, Nigeria</span>
+                <span>{SITE_CONTACT.city}</span>
               </li>
             </ul>
           </div>
