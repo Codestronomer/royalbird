@@ -4,8 +4,15 @@ import { useState } from 'react'
 import { List } from 'lucide-react'
 import TableOfContents from '~/components/blog/tableOfContents'
 
-export default function TocMobile() {
+interface TocMobileProps {
+  /** Server-known flag: pages with fewer than 2 headings never show the button. */
+  hasHeadings?: boolean
+}
+
+export default function TocMobile({ hasHeadings = true }: TocMobileProps) {
   const [open, setOpen] = useState(false)
+
+  if (!hasHeadings) return null
 
   return (
     <div className="ink-toc-fab-wrap">

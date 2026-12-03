@@ -23,6 +23,10 @@ const BOOKMARK_KEY: Record<ContentType, string> = {
   blog: 'bookmarked_posts',
 }
 
+// Don't show counts that read as "zero" to visitors.
+const LIKE_COUNT_MIN = 10
+const VIEWS_BADGE_MIN = 1000
+
 const readBookmarks = (contentType: ContentType): string[] => {
   try {
     return JSON.parse(localStorage.getItem(BOOKMARK_KEY[contentType]) ?? '[]') as string[]
@@ -188,7 +192,11 @@ export default function ContentActions({
         )}
         {showLikes && (
           <span>
-            {likes.toLocaleString()} {likes === 1 ? 'Like' : 'Likes'}
+            {likes >= LIKE_COUNT_MIN
+              ? `${likes.toLocaleString()} ${likes === 1 ? 'Like' : 'Likes'}`
+              : isLiked
+                ? 'Liked'
+                : 'Like'}
           </span>
         )}
       </button>
@@ -204,7 +212,9 @@ export default function ContentActions({
           <span>{isBookmarked ? 'Saved' : 'Save'}</span>
         </button>
       )}
-      {initialViews > 0 && <span className="ink-badge">{initialViews.toLocaleString()} views</span>}
+      {initialViews >= VIEWS_BADGE_MIN && (
+        <span className="ink-badge">{initialViews.toLocaleString()} views</span>
+      )}
     </>
   )
 }

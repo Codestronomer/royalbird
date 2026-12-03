@@ -84,7 +84,7 @@ export default function TableOfContents({ mobile }: TableOfContentsProps) {
 
   return (
     <div className={mobile ? 'ink-toc-mobile' : ''}>
-      {mobile && (
+      {mobile && headings.length >= 2 && (
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
@@ -98,7 +98,7 @@ export default function TableOfContents({ mobile }: TableOfContentsProps) {
         </button>
       )}
 
-      {isOpen && headings.length > 0 && (
+      {isOpen && headings.length >= 2 && (
         <nav className={mobile ? '' : 'ink-toc-nav'}>
           <p className="ink-section-label">Navigation · {headings.length} sections</p>
 
@@ -122,10 +122,6 @@ export default function TableOfContents({ mobile }: TableOfContentsProps) {
             </div>
           )}
         </nav>
-      )}
-
-      {isOpen && headings.length === 0 && !mobile && (
-        <p className="ink-tag">No headings found</p>
       )}
     </div>
   )

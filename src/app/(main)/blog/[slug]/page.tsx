@@ -18,13 +18,33 @@ interface BlogPostPageProps {
   }>
 }
 
+// Markdown ATX headings (#–####) or <h1>–<h4> tags, ignoring fenced code blocks.
+const HEADING_MIN = 2
+
+function countHeadings(content: string): number {
+  let count = 0
+  let inFence = false
+  for (const line of content.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+    if (/^#{1,4}(\s|$)/.test(line)) count += 1
+    else count += (line.match(/<h[1-4][\s>]/gi) ?? []).length
+  }
+  return count
+}
+
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params
 
   let post: BlogPost | null = null
   try {
     const response: ApiResponse<ApiBlogPostResponse> = await api.getBlogPost(slug)
-    post = response.success ? transformPost(response.data) : null
+    // The public page only shows published posts; drafts and archived posts 404.
+    const isPublished = response.success && (response.data.status ?? 'published') === 'published'
+    post = isPublished ? transformPost(response.data) : null
   } catch {
     post = null
   }
@@ -34,6 +54,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const renderedContent = await renderBlogContent(post.rawContent)
+
+  const hasToc = countHeadings(post.rawContent) >= HEADING_MIN
 
   return (
     <main id="main-content">
@@ -59,7 +81,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </span>
           </div>
 
-          <div className="lab-cta-row" style={{ marginTop: '1.5rem' }}>
+          <div className="lab-cta-row" style={{ marginTop: '1.5rem', alignItems: 'center' }}>
             <ContentActions
               contentType="blog"
               contentId={post.id}
@@ -89,10 +111,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Body */}
       <section className="v2-section" style={{ paddingTop: 0 }}>
         <div className="lab-shell">
-          <div className="ink-article-grid">
-            <aside className="hidden lg:block">
-              <TableOfContents />
-            </aside>
+          <div
+            className="ink-article-grid"
+            style={hasToc ? undefined : { display: 'block' }}
+          >
+            {hasToc && (
+              <aside className="hidden lg:block">
+                <TableOfContents />
+              </aside>
+            )}
 
             <article className="ink-prose">
               {renderedContent}
@@ -138,9 +165,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
       </section>
 
-      <div className="lg:hidden">
-        <TocMobile />
-      </div>
+      {hasToc && (
+        <div className="lg:hidden">
+          <TocMobile />
+        </div>
+      )}
     </main>
   )
 }
