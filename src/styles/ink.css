@@ -169,13 +169,22 @@
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   padding: 0.55rem 0.95rem;
   border: 1px solid var(--hairline);
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
   outline: none;
+}
+/* Typed text must not be uppercased; keep the uppercase look for the hint. */
+.ink-input {
+  text-transform: none;
+}
+.ink-input::placeholder {
+  text-transform: uppercase;
+}
+.ink-select {
+  text-transform: uppercase;
 }
 .ink-input {
   padding-left: 2.1rem;
@@ -534,6 +543,56 @@
   margin: 0;
 }
 
+/* ---- Processing notice ---- */
+.ink-processing {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  max-width: 28rem;
+}
+.ink-processing-label {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.ink-processing-bar {
+  width: 100%;
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.ink-processing-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ink-accent);
+  transition: width var(--dur) var(--ease-out);
+}
+.ink-reader-focus .ink-processing-label {
+  color: #ede7da;
+}
+.ink-reader-focus .ink-processing-bar {
+  background: rgba(255, 255, 255, 0.15);
+}
+.ink-processing-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.ink-processing-text {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+}
+.ink-reader-focus .ink-processing-heading {
+  color: #ede7da;
+}
+.ink-reader-focus .ink-processing-text {
+  color: rgba(237, 231, 218, 0.72);
+}
+
 /* ============================================================================
    Reader (immersive). Keeps a near-black reading canvas with on-brand chrome.
    ============================================================================ */
@@ -726,8 +785,13 @@
   font-size: 0.82rem;
   padding: 0.5rem 1rem;
 }
+/* The reader states (loading/error/preparing) are a fixed full-screen surface
+   too, so no site navigation or footer shows around them. */
 .ink-reader-focus {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
   display: grid;
   place-items: center;
   text-align: center;
@@ -736,11 +800,26 @@
   color: #ede7da;
 }
 
+/* Ghost buttons are ink-coloured for light surfaces; on the reader's near-black
+   canvas they need the light ink treatment to stay visible. */
+.ink-reader .lab-btn-ghost,
+.ink-reader-focus .lab-btn-ghost {
+  color: #ede7da;
+  border-color: rgba(237, 231, 218, 0.4);
+}
+.ink-reader .lab-btn-ghost:hover,
+.ink-reader-focus .lab-btn-ghost:hover {
+  color: #fff;
+  border-color: rgba(237, 231, 218, 0.75);
+}
+
 /* ---- Article layout ---- */
 .ink-article-grid {
   display: grid;
   gap: 2.5rem;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): long words, tables or code must not widen the column past
+     the viewport (a plain 1fr track grows to its content's min width). */
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
   .ink-article-grid {
@@ -809,9 +888,14 @@
   margin: 1.5rem 0;
 }
 .ink-prose table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin: 1.5rem 0;
+}
+.ink-prose {
+  overflow-wrap: break-word;
 }
 .ink-prose th,
 .ink-prose td {
@@ -1579,5 +1663,21 @@
   }
   .ink-spin {
     animation: none;
+  }
+}
+
+/* iOS Safari zooms the page when an input under 16px is focused, so these
+   controls get full size on touch devices and small viewports. */
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+  .ink-input,
+  .ink-select {
+    font-size: 16px;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+  .ink-reader-pager input {
+    font-size: 16px;
+    width: 2.6rem;
+    padding: 0;
   }
 }
