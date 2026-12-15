@@ -1,18 +1,23 @@
 'use client';
 
 import { useTheme } from '~/hooks/useTheme';
-import AppNav from '~/components/ink/app-nav';
-import AppFooter from '~/components/ink/app-footer';
+import Masthead, { type LatestRelease } from '~/components/rb/masthead';
+import Colophon from '~/components/rb/colophon';
 
 /**
  * Public site shell. The `.rb` root carries the Edition tokens and the colour
  * scheme (`data-scheme`); every page renders inside it.
  *
- * TEMPORARY BRIDGE: the old nav and footer are still mounted (each inside its
- * own legacy `.lab` wrapper so their styles keep working) until the Masthead
- * and Colophon replace them (direction.md §7.1, §7.14).
+ * The masthead (§7.1) and the colophon (§7.14) are mounted directly — the old
+ * Ink nav and footer are no longer imported.
  */
-export default function RbShell({ children }: { children: React.ReactNode }) {
+export default function RbShell({
+  children,
+  latestRelease,
+}: {
+  children: React.ReactNode;
+  latestRelease: LatestRelease | null;
+}) {
   const { theme } = useTheme();
 
   return (
@@ -20,13 +25,9 @@ export default function RbShell({ children }: { children: React.ReactNode }) {
       <a href="#main-content" className="rb-skip">
         Skip to content
       </a>
-      <div className="lab lab-a v2" data-bg="white" data-scheme={theme} style={{ minHeight: 0 }}>
-        <AppNav />
-      </div>
+      <Masthead latestRelease={latestRelease} />
       <div id="main-content">{children}</div>
-      <div className="lab lab-a v2" data-bg="white" data-scheme={theme} style={{ minHeight: 0 }}>
-        <AppFooter />
-      </div>
+      <Colophon />
     </div>
   );
 }

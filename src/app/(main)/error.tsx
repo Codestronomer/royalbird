@@ -3,6 +3,10 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 
+/**
+ * Route error boundary, rendered inside the site shell (direction.md §7.18).
+ * The shell already provides `#main-content`, so this is a plain section.
+ */
 export default function MainError({
   error,
   reset,
@@ -15,22 +19,20 @@ export default function MainError({
   }, [error]);
 
   return (
-    <main id="main-content">
-      <header className="ink-page-hero">
-        <div className="lab-shell">
-          <p className="v2-kicker">Error</p>
-          <h1 className="lab-display v2-h2">Something went wrong</h1>
-          <p className="v2-lede">We couldn&apos;t load this page. Please try again.</p>
-          <div className="lab-cta-row">
-            <button type="button" onClick={reset} className="lab-btn lab-btn-accent">
-              Try again
-            </button>
-            <Link href="/" className="lab-btn lab-btn-ghost">
-              Back to the front page
-            </Link>
-          </div>
+    <section className="rb-section rb-system">
+      <div className="rb-wrap">
+        <p className="rb-kicker rb-label">Error</p>
+        <h1 className="rb-display-l">Something went wrong</h1>
+        <p className="rb-body-l rb-system__lede">We couldn&apos;t load this page. Please try again.</p>
+        <div className="rb-system__actions">
+          <button type="button" onClick={reset} className="rb-btn rb-btn--primary">
+            Try again
+          </button>
+          <Link href="/" className="rb-btn rb-btn--secondary">
+            Back to the front page
+          </Link>
         </div>
-      </header>
-    </main>
+      </div>
+    </section>
   );
 }

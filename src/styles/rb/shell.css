@@ -1,5 +1,506 @@
 /* ============================================================================
-   Edition — shell styles. Owner: Masthead, menu sheet, colophon, newsletter, error pages, share button.
-   Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
-   tokens.css and the shared primitives from base.css. Prefix every class rb-.
+   Edition — shell styles. Owner: Masthead, menu sheet, colophon, newsletter
+   (The Dispatch), theme toggle, reading rule, system/error pages.
+   Semantic tokens only (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
+   tokens.css; shared primitives from base.css. Every class is prefixed rb-.
    ============================================================================ */
+
+/* ---- masthead (§7.1) -------------------------------------------------------- */
+
+.rb-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--rb-bg);
+  border-bottom: 1px solid var(--rb-fg); /* the masthead rule */
+}
+
+.rb-masthead__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-4);
+  height: var(--rb-bar-h);
+}
+
+/* The light lockup is a JPEG on a near-white ground; multiply it onto the
+   paper (the old lab.css did the same under .lab-a). The dark lockup is a
+   transparent PNG and needs nothing. */
+.rb-masthead .lab-logo:not(.lab-logo--dark) {
+  mix-blend-mode: multiply;
+}
+
+.rb-masthead__logo {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.rb-masthead__logo img {
+  /* Definite height, width from the intrinsic ratio, so the dark lockup
+     (a taller crop) also fits the bar at both heights. */
+  width: auto;
+  height: calc(var(--rb-bar-h) - 12px);
+}
+/* The light-logo file has built-in side whitespace (~29% of its height).
+   Pull it back so the mark, not the image box, sits on the content edge. */
+.rb-masthead__logo .lab-logo:not(.lab-logo--dark) {
+  margin-left: calc((var(--rb-bar-h) - 12px) * -0.29);
+}
+
+.rb-masthead__nav {
+  margin-left: var(--rb-space-6);
+}
+.rb-masthead__nav ul {
+  display: flex;
+  gap: var(--rb-space-6);
+}
+.rb-masthead__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--rb-fg);
+}
+.rb-masthead__link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-masthead__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* Current release: crimson text link, ≥ 1200px, never on the home page. */
+.rb-masthead__release {
+  margin-left: auto;
+  color: var(--rb-accent-text);
+}
+
+/* Menu button: mobile only, ≥ 44 × 44. */
+.rb-masthead__menu-btn {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--rb-fg);
+}
+
+@media (max-width: 1199px) {
+  .rb-masthead__release {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .rb-masthead__nav {
+    display: none;
+  }
+  .rb-masthead__menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* Reading-progress rule (articles only): 2px violet along the bar's bottom edge. */
+.rb-reading-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--rb-numeral);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---- menu sheet (§7.1) ------------------------------------------------------- */
+
+.rb-menu-sheet {
+  position: fixed;
+  inset: var(--rb-bar-h) 0 0 0;
+  z-index: 40;
+  background: var(--rb-bg);
+  overflow-y: auto;
+  animation: rb-sheet-in var(--rb-dur-sheet) var(--rb-ease-drawer) both;
+}
+
+@keyframes rb-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Links stagger 40ms apart; opacity only. */
+.rb-menu-sheet__pages li,
+.rb-menu-sheet__release,
+.rb-menu-sheet__more,
+.rb-menu-sheet__appearance,
+.rb-menu-sheet__social {
+  animation: rb-fade var(--rb-dur-sheet) var(--rb-ease-out) both;
+  animation-delay: calc(60ms + var(--i, 0) * 40ms);
+}
+
+.rb-menu-sheet__inner {
+  display: grid;
+  gap: var(--rb-space-6);
+  padding-block: var(--rb-space-7) var(--rb-space-8);
+}
+
+.rb-menu-sheet__pages ul {
+  display: grid;
+  gap: var(--rb-space-2);
+}
+.rb-menu-sheet__pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  color: var(--rb-fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-menu-sheet__pages a:hover {
+    color: var(--rb-accent-text);
+  }
+}
+
+.rb-menu-sheet__release {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-4);
+}
+.rb-menu-sheet__release .rb-cover {
+  flex: 0 0 auto;
+}
+.rb-menu-sheet__release-text {
+  display: grid;
+  gap: var(--rb-space-2);
+}
+
+.rb-menu-sheet__more {
+  display: grid;
+  gap: var(--rb-space-1);
+}
+.rb-menu-sheet__more-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--rb-fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-menu-sheet__more-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.rb-menu-sheet__appearance {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-3);
+}
+
+.rb-menu-sheet__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-5);
+}
+.rb-menu-sheet__social a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  color: var(--rb-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-menu-sheet__social a:hover {
+    color: var(--rb-fg);
+  }
+}
+
+/* ---- appearance control (theme toggle, shared) -------------------------------- */
+
+.rb-appearance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-2);
+}
+.rb-appearance__btn {
+  min-height: 44px;
+  padding: 0 var(--rb-space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--rb-muted); /* no transition — no animation on the switch */
+}
+.rb-appearance__btn[aria-pressed='true'] {
+  color: var(--rb-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-appearance__btn:hover {
+    color: var(--rb-fg);
+  }
+}
+
+/* ---- the dispatch (§7.13) ------------------------------------------------------ */
+
+/* The band: sunk ground, Oxford rule at its top edge, standard section padding. */
+.rb-dispatch__cols {
+  padding-top: var(--rb-section-y);
+  row-gap: var(--rb-space-6);
+}
+.rb-dispatch__intro {
+  grid-column: 1 / span 5;
+}
+.rb-dispatch__intro h2 {
+  margin-bottom: var(--rb-space-3);
+}
+.rb-dispatch__intro p {
+  max-width: 44ch;
+}
+.rb-dispatch__panel {
+  grid-column: 7 / -1;
+  min-width: 0;
+}
+@media (max-width: 899px) {
+  .rb-dispatch__intro,
+  .rb-dispatch__panel {
+    grid-column: 1 / -1;
+  }
+}
+
+.rb-dispatch__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--rb-space-3);
+}
+.rb-dispatch__field {
+  flex: 1 1 auto;
+  display: grid;
+  gap: var(--rb-space-2);
+  min-width: 0;
+}
+.rb-dispatch__input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--rb-muted);
+  border-radius: 0;
+  background: transparent;
+  color: var(--rb-fg);
+  font-family: var(--rb-font-sans);
+  font-size: 1rem; /* 16px — prevents iOS zoom */
+  line-height: 1.2;
+}
+.rb-dispatch__input:focus-visible {
+  outline: 2px solid var(--rb-fg);
+  outline-offset: 2px;
+  border-color: var(--rb-fg);
+}
+.rb-dispatch__submit {
+  flex: 0 0 auto;
+  min-width: 148px; /* holds the width while the label reads "Subscribing…" */
+}
+.rb-dispatch__error {
+  margin-top: var(--rb-space-2);
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  line-height: 1.5;
+  color: var(--rb-accent-text);
+}
+.rb-dispatch__note {
+  margin-top: var(--rb-space-3);
+}
+.rb-dispatch__note a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-dispatch__note a:hover {
+    color: var(--rb-accent-text);
+  }
+}
+.rb-dispatch__done {
+  padding: var(--rb-space-3) 0;
+}
+.rb-dispatch__done p {
+  font-size: var(--rb-fs-body-l);
+  line-height: 1.4;
+}
+@media (max-width: 599px) {
+  .rb-dispatch__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rb-dispatch__submit {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ---- colophon (§7.14) ---------------------------------------------------------- */
+
+.rb-colophon {
+  padding-block: var(--rb-space-9) var(--rb-space-7);
+}
+.rb-colophon .lab-logo:not(.lab-logo--dark) {
+  mix-blend-mode: multiply;
+}
+
+.rb-colophon__grid {
+  row-gap: var(--rb-space-7);
+}
+.rb-colophon__brand {
+  grid-column: 1 / span 4;
+  display: grid;
+  gap: var(--rb-space-3);
+  align-content: start;
+  justify-items: start;
+}
+.rb-colophon__brand p {
+  max-width: 24ch;
+  color: var(--rb-muted);
+}
+
+.rb-colophon__col {
+  display: grid;
+  align-content: start;
+}
+.rb-colophon__col:nth-child(2) {
+  grid-column: 6 / span 2;
+}
+.rb-colophon__col:nth-child(3) {
+  grid-column: 8 / span 3;
+}
+.rb-colophon__col:nth-child(4) {
+  grid-column: 11 / span 2;
+}
+.rb-colophon__col h2 {
+  margin-bottom: var(--rb-space-2);
+}
+.rb-colophon__col li {
+  display: flex;
+}
+.rb-colophon__col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  color: var(--rb-fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-colophon__col a:hover,
+  .rb-colophon__social a:hover,
+  .rb-colophon__mail:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.rb-colophon__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-1) var(--rb-space-5);
+  margin-top: var(--rb-space-8);
+}
+.rb-colophon__social a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  color: var(--rb-fg);
+}
+
+.rb-colophon__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-3) var(--rb-space-6);
+  margin-top: var(--rb-space-6);
+  padding-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-colophon__mail {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  color: var(--rb-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.rb-colophon__appearance {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-3);
+  margin-left: auto;
+}
+
+@media (max-width: 899px) {
+  .rb-colophon__brand,
+  .rb-colophon__col:nth-child(2),
+  .rb-colophon__col:nth-child(3),
+  .rb-colophon__col:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 599px) {
+  .rb-colophon__base {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rb-colophon__appearance {
+    margin-left: 0;
+  }
+}
+
+/* ---- system pages: 404 and error (§7.18) ---------------------------------------- */
+
+.rb-system .rb-kicker {
+  margin-bottom: var(--rb-space-4);
+}
+.rb-system h1 {
+  margin-bottom: var(--rb-space-5);
+}
+.rb-system__lede {
+  max-width: 48ch;
+  margin-bottom: var(--rb-space-6);
+}
+.rb-system__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-3);
+}

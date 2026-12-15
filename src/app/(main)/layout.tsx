@@ -15,6 +15,7 @@ import { type Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import { rbFontVariables } from "~/lib/fonts";
 import { ThemeProvider } from "~/hooks/useTheme";
+import { getCatalogue } from "~/lib/catalogue";
 import RbShell from "~/components/rb/rb-shell";
 
 export const metadata: Metadata = {
@@ -27,9 +28,24 @@ export const metadata: Metadata = {
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
-export default function RootLayout({
+/**
+ * The shell layout. The masthead needs a small serialisable snapshot of the
+ * latest release (§7.1); everything else is passed straight through.
+ */
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const catalogue = await getCatalogue();
+  const latest = catalogue.latestIssue;
+  const latestRelease = latest
+    ? {
+        href: `/comics/${latest.slug}`,
+        label: `${latest.seriesTitle} ${latest.noLabel}`,
+        seriesTitle: latest.seriesTitle,
+        coverImage: latest.coverImage,
+      }
+    : null;
+
   return (
     <html lang="en" className={rbFontVariables} suppressHydrationWarning>
       <head>
@@ -43,8 +59,22 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <Toaster position="top-right" />
-          <RbShell>{children}</RbShell>
+          {/* The toaster renders outside `.rb`, so the tokens do not apply —
+              use literal Night values (§7.20). */}
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: "#141210",
+                color: "#ede7da",
+                fontFamily: "var(--font-public-sans), system-ui, sans-serif",
+                fontSize: "15px",
+                borderRadius: "0",
+                padding: "12px 16px",
+              },
+            }}
+          />
+          <RbShell latestRelease={latestRelease}>{children}</RbShell>
         </ThemeProvider>
       </body>
     </html>
