@@ -1,148 +1,125 @@
-// lib/mdx-components.tsx
-import React, { type DetailedHTMLProps, type HTMLAttributes, type OlHTMLAttributes } from 'react'
-import type {
-  HeadingProps,
-  ParagraphProps,
-  AnchorProps,
-  ListProps,
-  ListItemProps,
-  CodeProps,
-  BlockquoteProps,
-  TableProps,
-  ImageProps,
-  MDXComponentProps
-} from '~/types/mdx'
-import CustomImage from '~/components/blog/customImage'
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import CustomImage from '~/components/blog/customImage';
 
+type HeadingTag = 'h2' | 'h3' | 'h4';
+
+const heading = (Tag: HeadingTag) =>
+  function MdxHeading({ children, className, ...props }: ComponentPropsWithoutRef<HeadingTag>) {
+    return (
+      <Tag className={className} {...props}>
+        {children}
+      </Tag>
+    );
+  };
+
+/**
+ * MDX elements for journal bodies, styled by `.rb-prose` in
+ * `src/styles/rb/editorial.css`. The page owns the single H1, so even a stray
+ * body H1 renders as H2.
+ */
 export const mdxComponents = {
-  // Headings
-  h1: ({ children, className = '', ...props }: HeadingProps) => (
-    <h1 className={className} {...props}>
-      {children}
-    </h1>
-  ),
+  h1: heading('h2'),
+  h2: heading('h2'),
+  h3: heading('h3'),
+  h4: heading('h4'),
 
-  h2: ({ children, className = '', ...props }: HeadingProps) => (
-    <h2 className={className} {...props}>
-      {children}
-    </h2>
-  ),
-
-  h3: ({ children, className = '', ...props }: HeadingProps) => (
-    <h3 className={className} {...props}>
-      {children}
-    </h3>
-  ),
-
-  h4: ({ children, className = '', ...props }: HeadingProps) => (
-    <h4 className={className} {...props}>
-      {children}
-    </h4>
-  ),
-
-  // Paragraph
-  p: ({ children, className = '', ...props }: ParagraphProps) => (
+  p: ({ children, className, ...props }: ComponentPropsWithoutRef<'p'>) => (
     <p className={className} {...props}>
       {children}
     </p>
   ),
 
-  // Anchor
-  a: ({ children, className = '', href, ...props }: AnchorProps) => (
+  a: ({ children, className, href, ...props }: ComponentPropsWithoutRef<'a'>) => (
     <a href={href} className={className} {...props}>
       {children}
     </a>
   ),
 
-  ul: ({ children, className = '', ...props }: ListProps) => (
+  ul: ({ children, className, ...props }: ComponentPropsWithoutRef<'ul'>) => (
     <ul className={className} {...props}>
       {children}
     </ul>
   ),
 
-  ol: ({ children, className = '', ...props }: DetailedHTMLProps<OlHTMLAttributes<HTMLOListElement>, HTMLOListElement>) => (
+  ol: ({ children, className, ...props }: ComponentPropsWithoutRef<'ol'>) => (
     <ol className={className} {...props}>
       {children}
     </ol>
   ),
 
-  li: ({ children, className = '', ...props }: ListItemProps) => (
+  li: ({ children, className, ...props }: ComponentPropsWithoutRef<'li'>) => (
     <li className={className} {...props}>
       {children}
     </li>
   ),
 
-  // Blockquote
-  blockquote: ({ children, className = '', ...props }: BlockquoteProps) => (
-    <blockquote className={`ink-quote ${className}`} {...props}>
+  blockquote: ({ children, className, ...props }: ComponentPropsWithoutRef<'blockquote'>) => (
+    <blockquote className={className} {...props}>
       {children}
     </blockquote>
   ),
 
-  // Code
-  code: ({ children, className = '', ...props }: CodeProps) => (
-    <code className={`ink-code ${className}`} {...props}>
+  code: ({ children, className, ...props }: ComponentPropsWithoutRef<'code'>) => (
+    <code className={className} {...props}>
       {children}
     </code>
   ),
 
-  pre: ({ children, className = '', ...props }: HTMLAttributes<HTMLPreElement>) => (
-    <pre className={`ink-pre ${className}`} {...props}>
+  pre: ({ children, className, ...props }: ComponentPropsWithoutRef<'pre'>) => (
+    <pre className={['rb-prose__pre', className].filter(Boolean).join(' ')} {...props}>
       {children}
     </pre>
   ),
 
-  // Horizontal Rule
-  hr: ({ className = '', ...props }: HTMLAttributes<HTMLHRElement>) => (
-    <hr className={`ink-rule ${className}`} {...props} />
+  hr: ({ className, ...props }: ComponentPropsWithoutRef<'hr'>) => (
+    <hr className={['rb-prose__rule', className].filter(Boolean).join(' ')} {...props} />
   ),
 
-  // Table
-  table: ({ children, className = '', ...props }: TableProps) => (
-    <div className={`overflow-x-auto ${className}`}>
-      <table {...props}>{children}</table>
+  // Tables scroll inside their own box on narrow screens (§7.12).
+  table: ({ children, className, ...props }: ComponentPropsWithoutRef<'table'>) => (
+    <div className="rb-prose__table-wrap">
+      <table className={className} {...props}>
+        {children}
+      </table>
     </div>
   ),
 
-  th: ({ children, className = '', ...props }: HTMLAttributes<HTMLTableCellElement>) => (
+  th: ({ children, className, ...props }: ComponentPropsWithoutRef<'th'>) => (
     <th className={className} {...props}>
       {children}
     </th>
   ),
 
-  td: ({ children, className = '', ...props }: HTMLAttributes<HTMLTableCellElement>) => (
+  td: ({ children, className, ...props }: ComponentPropsWithoutRef<'td'>) => (
     <td className={className} {...props}>
       {children}
     </td>
   ),
 
-  // Image
-  img: ({ src, alt, width, height, className = '', ...props }: ImageProps) => (
+  img: ({ src, alt, width, height, title, className }: ComponentPropsWithoutRef<'img'>) => (
     <CustomImage
-      src={src}
-      alt={alt}
+      src={typeof src === 'string' ? src : ''}
+      alt={alt ?? ''}
       width={width}
       height={height}
       className={className}
-      {...props}
+      caption={title ?? undefined}
     />
   ),
 
-  // Custom components
-  Callout: ({ children, title, ...props }: MDXComponentProps & {
-    type?: 'info' | 'warning' | 'success' | 'tip'
-    title?: string
-  }) => (
-    <div className="ink-callout" {...props}>
-      {title && <p className="ink-callout-title">{title}</p>}
-      <div>{children}</div>
-    </div>
+  // Editorial notes used inside posts: a quiet sunk well.
+  Callout: ({ children, title }: { children?: ReactNode; title?: string; type?: string }) => (
+    <aside className="rb-callout">
+      {title ? <p className="rb-label rb-callout__title">{title}</p> : null}
+      <div className="rb-callout__body">{children}</div>
+    </aside>
   ),
 
-  ComicPanel: ({ children, caption, ...props }: MDXComponentProps & { caption?: string }) => (
-    <div className="ink-comic-panel" {...props}>
-      <div className="ink-comic-panel-frame">{children}</div>
-      {caption && <p className="ink-comic-panel-caption">{caption}</p>}
-    </div>
+  // A captioned inset; without artwork it reads as a titled extract between hairlines.
+  ComicPanel: ({ children, caption }: { children?: ReactNode; caption?: string }) => (
+    <figure className="rb-panel">
+      <div className="rb-panel__body">{children}</div>
+      {caption ? <figcaption className="rb-small rb-muted rb-panel__caption">{caption}</figcaption> : null}
+    </figure>
   ),
-}
+};

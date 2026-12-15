@@ -3,3 +3,714 @@
    Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
    tokens.css and the shared primitives from base.css. Prefix every class rb-.
    ============================================================================ */
+
+/* ---- Journal: header ------------------------------------------------------- */
+
+.rb-journal__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--rb-space-6);
+  row-gap: var(--rb-space-4);
+}
+.rb-journal__kicker,
+.rb-journal__title {
+  grid-column: 1 / -1;
+}
+.rb-journal__title {
+  margin-top: var(--rb-space-3);
+}
+.rb-journal__intro {
+  grid-column: 1;
+  max-width: 52rem;
+}
+.rb-journal__count {
+  grid-column: 2;
+  justify-self: end;
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+@media (max-width: 559px) {
+  .rb-journal__intro,
+  .rb-journal__count {
+    grid-column: 1 / -1;
+  }
+  .rb-journal__count {
+    justify-self: start;
+    padding-bottom: 0;
+  }
+}
+.rb-journal__empty {
+  margin-top: clamp(32px, 5vw, 56px);
+}
+.rb-journal__rule {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+
+/* ---- Journal: lead (§7.11) -------------------------------------------------- */
+
+.rb-journal-lead {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+.rb-journal-lead__body {
+  display: grid;
+  gap: var(--rb-space-4);
+  max-width: 52rem;
+}
+.rb-journal-lead__title {
+  max-width: 20ch;
+}
+.rb-journal-lead__title a {
+  display: inline;
+  padding-bottom: 0.04em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--rb-dur-ui) var(--rb-ease-out);
+}
+.rb-journal-lead__title a:focus-visible {
+  background-size: 100% 1px;
+  transition: none;
+}
+.rb-journal-lead__deck {
+  max-width: 48ch;
+}
+.rb-journal-lead__byline {
+  margin-top: var(--rb-space-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-journal-lead__title a:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Lead with artwork (only when SHOW_POST_IMAGES is on): 7 columns of 3:2 art, text across 5. */
+.rb-journal-lead--media {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--rb-gutter);
+  row-gap: var(--rb-space-6);
+  align-items: end;
+}
+.rb-journal-lead--media .rb-journal-lead__media {
+  grid-column: 1 / span 7;
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--rb-sunk);
+  overflow: hidden;
+}
+.rb-journal-lead--media .rb-journal-lead__media img {
+  object-fit: cover;
+}
+.rb-journal-lead--media .rb-journal-lead__body {
+  grid-column: 8 / span 5;
+  max-width: none;
+}
+@media (max-width: 899px) {
+  .rb-journal-lead--media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rb-journal-lead--media .rb-journal-lead__media,
+  .rb-journal-lead--media .rb-journal-lead__body {
+    grid-column: 1;
+  }
+}
+
+/* ---- Journal: list (§7.11) -------------------------------------------------- */
+
+.rb-journal-list {
+  margin-top: var(--rb-space-4);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-journal-list__item {
+  border-bottom: 1px solid var(--rb-line);
+}
+.rb-journal-list__row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--rb-space-6);
+  padding-block: clamp(20px, 2.4vw, 28px);
+}
+.rb-journal-list__date {
+  padding-top: 4px;
+}
+.rb-journal-list__main {
+  display: grid;
+  gap: var(--rb-space-2);
+  min-width: 0;
+}
+.rb-journal-list__title {
+  display: block;
+}
+.rb-journal-list__deck {
+  display: block;
+  max-width: 58ch;
+}
+.rb-journal-list__cat {
+  justify-self: end;
+  padding-top: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+.rb-journal-list__row:active {
+  background: var(--rb-sunk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-journal-list__row:hover {
+    background: var(--rb-sunk);
+  }
+}
+@media (max-width: 899px) {
+  .rb-journal-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--rb-space-4);
+    row-gap: var(--rb-space-3);
+  }
+  .rb-journal-list__date {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 0;
+  }
+  .rb-journal-list__cat {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
+  }
+  .rb-journal-list__main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---- Article: layout -------------------------------------------------------- */
+
+.rb-article__top {
+  padding-block: clamp(40px, 6vw, 88px) clamp(48px, 7vw, 96px);
+}
+.rb-article__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rb-article__margin {
+  display: none;
+}
+.rb-article__col {
+  min-width: 0;
+}
+@media (min-width: 1200px) {
+  .rb-article__layout--toc {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: clamp(40px, 4.5vw, 72px);
+    align-items: start;
+  }
+  .rb-article__layout--toc .rb-article__margin {
+    display: block;
+    position: sticky;
+    top: calc(var(--rb-bar-h) + 32px);
+    align-self: start;
+    max-height: calc(100dvh - var(--rb-bar-h) - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---- Article: header (§7.12) ------------------------------------------------ */
+
+.rb-article-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: clamp(32px, 4vw, 48px);
+}
+.rb-article__back {
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+.rb-article__kicker {
+  margin-bottom: var(--rb-space-6);
+}
+.rb-article__title {
+  max-width: 22ch;
+  margin-bottom: var(--rb-space-5);
+}
+.rb-article__deck {
+  max-width: 48ch;
+  margin-bottom: var(--rb-space-6);
+}
+.rb-article__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-2);
+}
+
+/* ---- Article: contents (§7.12) ---------------------------------------------- */
+
+.rb-toc__label {
+  display: block;
+  padding-bottom: var(--rb-space-3);
+  border-bottom: 1px solid var(--rb-line);
+}
+.rb-toc__list {
+  display: grid;
+  padding-top: var(--rb-space-2);
+}
+.rb-toc__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 4px;
+  font-family: var(--rb-font-serif);
+  font-size: var(--rb-fs-small);
+  line-height: 1.35;
+  color: var(--rb-muted);
+}
+.rb-toc__link:focus-visible {
+  color: var(--rb-fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-toc__link:hover {
+    color: var(--rb-fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+/* Inline disclosure under the byline below 1200px; the sticky margin list replaces it above. */
+.rb-toc-inline {
+  display: block;
+  width: 100%;
+  max-width: var(--rb-measure);
+  margin-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-toc-inline__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-3);
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-label);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rb-muted);
+}
+.rb-toc-inline__summary::-webkit-details-marker {
+  display: none;
+}
+.rb-toc-inline__summary::before {
+  content: '+';
+  display: inline-block;
+  width: 12px;
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+}
+.rb-toc-inline[open] .rb-toc-inline__summary::before {
+  content: '−';
+}
+.rb-toc-inline__panel {
+  padding-bottom: var(--rb-space-3);
+}
+@media (min-width: 1200px) {
+  .rb-toc-inline {
+    display: none;
+  }
+}
+
+/* ---- Article: lead figure (only when SHOW_POST_IMAGES is on) ---------------- */
+
+.rb-article__lead {
+  max-width: 100%;
+  margin: 0 0 clamp(32px, 5vw, 56px);
+}
+.rb-article__lead-frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: var(--rb-sunk);
+  overflow: hidden;
+}
+.rb-article__lead-frame img {
+  object-fit: cover;
+}
+.rb-article__caption {
+  margin-top: var(--rb-space-3);
+}
+
+/* ---- Article: prose --------------------------------------------------------- */
+
+/* Body measure is 68ch; figures and other `.rb-prose__figure` blocks may run
+   to the full article column (up to 10 columns) without negative margins. */
+.rb-prose--article {
+  max-width: none;
+}
+.rb-prose--article > * {
+  max-width: var(--rb-measure);
+}
+.rb-prose--article > .rb-prose__figure {
+  max-width: 100%;
+  margin-block: 2em;
+}
+.rb-prose strong {
+  font-weight: 600;
+}
+
+.rb-prose__figure {
+  margin-inline: 0;
+}
+.rb-prose__figure-frame {
+  position: relative;
+  width: 100%;
+  background: var(--rb-sunk);
+  overflow: hidden;
+}
+.rb-prose__caption {
+  margin-top: var(--rb-space-3);
+  font-size: var(--rb-fs-small);
+  line-height: 1.5;
+  color: var(--rb-muted);
+}
+
+.rb-prose .rb-prose__rule {
+  height: 1px;
+  border: 0;
+  margin-block: 2.4em;
+  background: var(--rb-line);
+}
+
+/* Inline code and fenced blocks scroll inside their own box; long lines never widen the page. */
+.rb-prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--rb-sunk);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.rb-prose .rb-prose__pre {
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--rb-space-5);
+  background: var(--rb-sunk);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+.rb-prose .rb-prose__pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.rb-prose .rb-prose__table-wrap {
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.rb-prose .rb-prose__table-wrap table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  border-collapse: collapse;
+  font-size: var(--rb-fs-small);
+  line-height: 1.45;
+}
+.rb-prose .rb-prose__table-wrap th,
+.rb-prose .rb-prose__table-wrap td {
+  min-width: 7.5rem;
+  vertical-align: top;
+}
+.rb-prose .rb-prose__table-wrap th {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rb-muted);
+}
+
+/* Callout: a quiet sunk well. */
+.rb-callout {
+  display: grid;
+  gap: var(--rb-space-3);
+  padding: var(--rb-space-5);
+  background: var(--rb-sunk);
+}
+.rb-callout__body {
+  font-size: var(--rb-fs-body);
+  line-height: 1.6;
+}
+.rb-callout__body > * + * {
+  margin-top: 0.8em;
+}
+@media (min-width: 560px) {
+  .rb-callout {
+    padding: var(--rb-space-5) var(--rb-space-6);
+  }
+}
+
+/* Captioned inset (ComicPanel): no artwork yet, so it reads as an extract between hairlines. */
+.rb-panel {
+  margin-inline: 0;
+  padding-block: var(--rb-space-5);
+  border-block: 1px solid var(--rb-line);
+}
+.rb-panel__body {
+  font-size: var(--rb-fs-body);
+  line-height: 1.6;
+}
+.rb-panel__body > * + * {
+  margin-top: 0.9em;
+}
+.rb-panel__caption {
+  display: block;
+  margin-top: var(--rb-space-4);
+}
+
+/* ---- Article: end matter ---------------------------------------------------- */
+
+.rb-article__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-4) var(--rb-space-6);
+  max-width: var(--rb-measure);
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-article__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  max-width: 34rem;
+}
+.rb-article__tag {
+  color: var(--rb-muted);
+}
+.rb-article__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-2) var(--rb-space-4);
+}
+
+/* ---- Article: next in the journal ------------------------------------------- */
+
+.rb-next {
+  padding-bottom: var(--rb-section-y);
+}
+.rb-next__label {
+  margin-top: var(--rb-space-5);
+}
+.rb-next__link {
+  display: grid;
+  gap: var(--rb-space-3);
+  padding-block: clamp(20px, 3vw, 32px);
+  align-content: start;
+}
+.rb-next__meta,
+.rb-next__title,
+.rb-next__deck,
+.rb-next__byline {
+  display: block;
+}
+.rb-next__title {
+  max-width: 22ch;
+  margin-block: var(--rb-space-1);
+}
+.rb-next__deck {
+  max-width: 50ch;
+}
+.rb-next__byline {
+  margin-top: var(--rb-space-1);
+}
+.rb-next__link:active {
+  background: var(--rb-sunk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-next__link:hover {
+    background: var(--rb-sunk);
+  }
+  .rb-next__link:hover .rb-next__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.1em;
+  }
+}
+
+/* ---- Studio: opener (Night) ------------------------------------------------- */
+
+.rb-studio-opener {
+  padding-bottom: clamp(20px, 3vw, 36px);
+}
+.rb-studio-opener__figure {
+  margin: 0;
+}
+.rb-studio-opener__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--rb-sunk);
+  overflow: hidden;
+}
+.rb-studio-opener__frame img {
+  object-fit: cover;
+}
+.rb-studio-opener__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  padding-top: var(--rb-space-4);
+}
+
+/* ---- Studio: the studio (Paper) ---------------------------------------------- */
+
+.rb-studio-about__title {
+  margin-top: var(--rb-space-4);
+}
+.rb-studio-about__deck {
+  max-width: 40ch;
+  margin-top: clamp(20px, 2.5vw, 32px);
+}
+.rb-studio-about__body {
+  max-width: var(--rb-measure);
+  margin-top: var(--rb-space-5);
+}
+
+/* ---- Studio: how a page is made (Paper) -------------------------------------- */
+
+.rb-studio-process__title {
+  margin-top: clamp(24px, 3vw, 40px);
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+.rb-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--rb-gutter);
+  row-gap: clamp(32px, 4vw, 48px);
+}
+.rb-step {
+  display: grid;
+  gap: var(--rb-space-2);
+  align-content: start;
+  padding-top: var(--rb-space-4);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-step__num {
+  display: block;
+}
+.rb-step__text {
+  max-width: 30ch;
+}
+@media (max-width: 899px) {
+  .rb-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 559px) {
+  .rb-steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--rb-space-6);
+  }
+  .rb-step__text {
+    max-width: 38ch;
+  }
+}
+
+/* ---- Studio: work with us (Paper) -------------------------------------------- */
+
+.rb-studio-work__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+  margin-top: clamp(32px, 4vw, 48px);
+}
+.rb-studio-work__copy {
+  display: grid;
+  gap: var(--rb-space-4);
+  justify-items: start;
+  max-width: 44ch;
+}
+.rb-studio-work__copy .rb-deck {
+  max-width: 30ch;
+}
+.rb-studio-contact {
+  display: grid;
+  gap: clamp(24px, 3vw, 32px);
+  justify-items: start;
+}
+.rb-studio-contact__list {
+  display: grid;
+  gap: var(--rb-space-5);
+  width: 100%;
+  margin: 0;
+}
+.rb-studio-contact__item {
+  display: grid;
+  gap: var(--rb-space-1);
+}
+.rb-studio-contact__item dd {
+  margin: 0;
+  font-size: var(--rb-fs-body);
+  line-height: 1.45;
+}
+.rb-studio-contact__line {
+  display: block;
+}
+@media (max-width: 899px) {
+  .rb-studio-work__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rb-space-7);
+  }
+}
+
+/* ---- Legal pages (§8.8) ------------------------------------------------------ */
+
+.rb-legal__wrap {
+  padding-block: clamp(48px, 7vw, 112px) var(--rb-section-y);
+}
+.rb-legal__title {
+  margin-top: var(--rb-space-4);
+}
+.rb-legal__intro {
+  max-width: 46ch;
+  margin-top: var(--rb-space-4);
+}
+.rb-legal__updated {
+  display: block;
+  margin-top: var(--rb-space-4);
+}
+.rb-legal__prose {
+  margin-top: clamp(32px, 4vw, 48px);
+}
+.rb-legal__prose > :first-child {
+  margin-top: 0;
+}
+.rb-legal__prose .rb-legal__item {
+  margin-top: 1.4em;
+}
+.rb-legal__prose .rb-legal__item:first-child {
+  margin-top: 0;
+}
+.rb-legal__prose .rb-legal__item > h2,
+.rb-legal__prose .rb-legal__item > h3 {
+  margin-top: 0;
+}
+.rb-legal__prose .rb-legal__item > p {
+  margin-top: 0.4em;
+}
+.rb-legal__prose .rb-legal__item > h2 + p {
+  margin-top: 0.7em;
+}

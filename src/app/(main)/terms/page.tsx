@@ -1,6 +1,14 @@
-// app/terms/page.tsx
+import type { Metadata } from 'next';
+import LegalHeader from '~/components/rb/editorial/legal-header';
+import { SITE_CONTACT } from '~/lib/site';
 
-const lastUpdated = 'December 8, 2025'
+export const metadata: Metadata = {
+  title: 'Terms of Service',
+  description:
+    "Please read these terms carefully before using Royal Bird Studios' website, comics, or services.",
+};
+
+const lastUpdated = '2025-12-08';
 
 const sections = [
   {
@@ -33,7 +41,7 @@ const sections = [
     content:
       'These Terms shall be governed by the laws of Nigeria. Any disputes shall be resolved through arbitration in Abuja, Nigeria, in accordance with Nigerian arbitration laws.',
   },
-]
+];
 
 const additionalTerms = [
   {
@@ -54,86 +62,50 @@ const additionalTerms = [
     title: 'Age Requirement',
     description: 'Our services are intended for users who are at least 13 years of age.',
   },
-]
+];
 
+/** Terms of Service (§8.8): one prose column, h2 sections, no panels or grids. */
 export default function TermsPage() {
   return (
-    <main id="main-content">
-      <header className="ink-page-hero">
-        <div className="lab-shell">
-          <p className="v2-kicker">Legal</p>
-          <h1 className="lab-display v2-h2" style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}>
-            Terms of Service
-          </h1>
-          <p className="v2-lede">
-            Please read these terms carefully before using Royal Bird Studios&apos; website, comics,
-            or services.
+    <main className="rb-ground-paper rb-legal">
+      <div className="rb-wrap rb-legal__wrap">
+        <LegalHeader
+          title="Terms of Service"
+          intro="Please read these terms carefully before using Royal Bird Studios' website, comics, or services."
+          lastUpdated={lastUpdated}
+        />
+
+        <article className="rb-prose rb-legal__prose">
+          <p>
+            Welcome to Royal Bird Studios. These Terms of Service (&quot;Terms&quot;) govern your
+            access to and use of our website, comics, animations, and related services. By accessing
+            or using our services, you agree to be bound by these Terms.
           </p>
-          <div style={{ marginTop: '1.5rem' }}>
-            <span className="ink-tag">Last updated · {lastUpdated}</span>
-          </div>
-        </div>
-      </header>
 
-      {/* Intro */}
-      <section className="v2-section" style={{ paddingTop: '2.5rem' }}>
-        <div className="lab-shell">
-          <article className="ink-prose">
+          {sections.map((section) => (
+            <section key={section.title} className="rb-legal__item">
+              <h2>{section.title}</h2>
+              <p>{section.content}</p>
+            </section>
+          ))}
+
+          <h2>Additional terms</h2>
+          {additionalTerms.map((term) => (
+            <section key={term.title} className="rb-legal__item">
+              <h3>{term.title}</h3>
+              <p>{term.description}</p>
+            </section>
+          ))}
+
+          <section className="rb-legal__item">
+            <h2>Questions about our terms?</h2>
+            <p>If you have any questions about these Terms of Service, please contact us.</p>
             <p>
-              Welcome to Royal Bird Studios. These Terms of Service (&quot;Terms&quot;) govern your
-              access to and use of our website, comics, animations, and related services. By
-              accessing or using our services, you agree to be bound by these Terms.
+              Email <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>.
             </p>
-          </article>
-        </div>
-      </section>
-
-      {/* Sections */}
-      <section className="v2-section" style={{ paddingTop: 0 }}>
-        <div className="lab-shell">
-          <div className="ink-value-list">
-            {sections.map((section, index) => (
-              <div key={section.title} className="ink-value">
-                <span className="ink-value-num">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>{section.title}</h3>
-                  <p>{section.content}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Additional terms */}
-      <section className="v2-section">
-        <div className="lab-shell">
-          <div className="v2-section-head">
-            <h2 className="lab-display v2-h2">Additional terms</h2>
-          </div>
-          <div className="ink-grid-2">
-            {additionalTerms.map((term) => (
-              <div key={term.title} className="ink-panel">
-                <h3 style={{ fontSize: '1.3rem' }}>{term.title}</h3>
-                <p>{term.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section className="ink-contact">
-        <div className="lab-shell">
-          <h2>Questions about our terms?</h2>
-          <p>If you have any questions about these Terms of Service, please contact us.</p>
-          <div style={{ marginTop: '1.5rem' }}>
-            <a href="mailto:legal@royalbirdstudios.com" className="lab-btn lab-btn-accent">
-              legal@royalbirdstudios.com
-            </a>
-          </div>
-        </div>
-      </section>
+          </section>
+        </article>
+      </div>
     </main>
-  )
+  );
 }

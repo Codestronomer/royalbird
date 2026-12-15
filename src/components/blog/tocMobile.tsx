@@ -1,36 +1,17 @@
-'use client'
+import { TocList, type TocHeading } from '~/components/blog/tableOfContents';
 
-import { useState } from 'react'
-import { List } from 'lucide-react'
-import TableOfContents from '~/components/blog/tableOfContents'
-
-interface TocMobileProps {
-  /** Server-known flag: pages with fewer than 2 headings never show the button. */
-  hasHeadings?: boolean
-}
-
-export default function TocMobile({ hasHeadings = true }: TocMobileProps) {
-  const [open, setOpen] = useState(false)
-
-  if (!hasHeadings) return null
-
+/**
+ * Contents disclosure under the byline below 1200px (§7.12). A native
+ * `<details>` element: no floating button, no client JavaScript.
+ */
+export default function TocMobile({ headings }: { headings: TocHeading[] }) {
+  if (headings.length === 0) return null;
   return (
-    <div className="ink-toc-fab-wrap">
-      {open && (
-        <div className="ink-toc-panel">
-          <TableOfContents mobile />
-        </div>
-      )}
-      <button
-        type="button"
-        className="ink-icon-btn"
-        style={{ width: '3rem', height: '3rem' }}
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Table of contents"
-        aria-expanded={open}
-      >
-        <List size={20} />
-      </button>
-    </div>
-  )
+    <details className="rb-toc-inline">
+      <summary className="rb-toc-inline__summary">Contents</summary>
+      <nav className="rb-toc-inline__panel" aria-label="Contents">
+        <TocList headings={headings} />
+      </nav>
+    </details>
+  );
 }

@@ -1,271 +1,78 @@
-'use client'
+import type { Metadata } from 'next';
+import Dispatch from '~/components/rb/dispatch';
+import JournalLead from '~/components/rb/editorial/journal-lead';
+import JournalList from '~/components/rb/editorial/journal-list';
+import { postFromApi, sortPostsNewestFirst } from '~/components/rb/editorial/post-utils';
+import { api } from '~/lib/api';
+import type { BlogPost } from '~/types/blog';
 
-import Link from 'next/link'
-import Image from 'next/image'
-import React, { useEffect, useRef } from 'react'
-import type { BlogPost } from '~/types/blog'
-import { useBlog } from '~/hooks/useBlog'
-import ErrorMessage from '~/components/ui/errorMessage'
+export const revalidate = 60;
 
-const FeaturedPost = ({ post }: { post: BlogPost }) => (
-  <article className="ink-featured-post">
-    <Link href={`/blog/${post.slug}`} className="ink-featured-post-media" aria-label={post.title}>
-      <Image src={post.image} alt={post.title} fill sizes="(max-width: 900px) 100vw, 60vw" priority />
-    </Link>
-    <div className="ink-featured-post-body">
-      <div className="ink-meta-row">
-        <span className="ink-badge ink-badge--accent">Featured</span>
-        <span className="ink-tag">{post.category}</span>
-      </div>
-      <h2 className="ink-featured-post-title">
-        <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-      </h2>
-      <p className="ink-desc">{post.description}</p>
-      <div className="ink-meta-row">
-        <span className="ink-tag">{post.author}</span>
-        <span className="ink-tag">{post.date}</span>
-      </div>
-    </div>
-  </article>
-)
+export const metadata: Metadata = {
+  title: 'Journal',
+  description: 'Notes from the studio: process, craft and the stories behind Royal Bird.',
+};
 
-const BlogCard = ({ post }: { post: BlogPost }) => (
-  <Link href={`/blog/${post.slug}`} className="ink-card">
-    <div className="ink-card-media">
-      <Image src={post.image} alt={post.title} fill sizes="(max-width: 560px) 100vw, 33vw" />
-    </div>
-    <div className="ink-card-body">
-      <span className="ink-tag">{post.category}</span>
-      <h3 className="ink-card-title">{post.title}</h3>
-      <p className="ink-card-desc">{post.description}</p>
-      <div className="ink-card-foot">
-        <span className="ink-tag">{post.author}</span>
-        <span className="ink-read">{post.date}</span>
-      </div>
-    </div>
-  </Link>
-)
+/**
+ * Journal (§8.5, §7.11): header, lead entry, then the list. Text-only while
+ * SHOW_POST_IMAGES is off. Search, category filters and pagination stay hidden
+ * until the thresholds in §10 are met (≥ 12 posts, ≥ 3 categories of ≥ 3 posts).
+ */
+export default async function BlogPage() {
+  let posts: BlogPost[] = [];
 
-export default function BlogPage() {
-  const [searchQuery, setSearchQuery] = React.useState('')
-  const [currentPage, setCurrentPage] = React.useState(1)
-  const [postsPerPage] = React.useState(9)
-
-  const [selectedCategory, setSelectedCategory] = React.useState('')
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const { posts, loading, error, featuredPost, categories, refetchPosts, searchPosts, fetchByCategory, clearSearch } =
-    useBlog()
-
-  const indexOfLastPost = currentPage * postsPerPage
-  const indexOfFirstPost = indexOfLastPost - postsPerPage
-  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost)
-  const totalPages = Math.ceil(posts.length / postsPerPage)
-
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [searchQuery, selectedCategory])
-
-  useEffect(() => {
-    return () => {
-      if (searchTimer.current) clearTimeout(searchTimer.current)
+  try {
+    const response = await api.getBlogPosts({ status: 'published', limit: '50' });
+    if (response.success && Array.isArray(response.data)) {
+      posts = sortPostsNewestFirst(
+        response.data
+          .filter((post) => (post.status ?? 'published') === 'published')
+          .map(postFromApi),
+      );
     }
-  }, [])
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query)
-    setSelectedCategory('')
-
-    if (searchTimer.current) clearTimeout(searchTimer.current)
-
-    if (query.trim().length < 2) {
-      clearSearch()
-      return
-    }
-
-    searchTimer.current = setTimeout(() => {
-      searchPosts(query).catch((err) => {
-        console.error('Search error:', err)
-      })
-    }, 300)
+  } catch {
+    // The API is unavailable: fall through to the honest empty state.
+    posts = [];
   }
 
-  const handleCategoryChange = (category: string) => {
-    setSelectedCategory(category)
-    setSearchQuery('')
-    if (searchTimer.current) clearTimeout(searchTimer.current)
-    fetchByCategory(category).catch((err) => {
-      console.error('Category filter error:', err)
-    })
-  }
-
-  const handleClearSearch = () => {
-    setSearchQuery('')
-    setSelectedCategory('')
-    clearSearch()
-  }
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  if (error) {
-    return <ErrorMessage message={error} onRetry={refetchPosts} />
-  }
+  const lead = posts.find((post) => post.featured) ?? posts[0];
+  const rest = lead ? posts.filter((post) => post.slug !== lead.slug) : [];
+  const countLabel = `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`;
 
   return (
-    <div id="main-content">
-      {/* Page hero */}
-      <header className="ink-page-hero">
-        <div className="lab-shell">
-          <p className="v2-kicker">The journal</p>
-          <h1 className="lab-display v2-h2">Journal</h1>
-          <p className="v2-lede">
-            Notes from the studio — process, stories and the craft behind Royal Bird.
-          </p>
-        </div>
-      </header>
+    <main className="rb-journal rb-ground-paper">
+      <section className="rb-section rb-journal__section">
+        <div className="rb-wrap">
+          <header className="rb-journal__head">
+            <p className="rb-label rb-journal__kicker">The Journal</p>
+            <h1 className="rb-display-l rb-journal__title">Journal</h1>
+            <p className="rb-deck rb-journal__intro">
+              Notes from the studio: process, craft and the stories behind Royal Bird.
+            </p>
+            {posts.length > 0 ? (
+              <p className="rb-label rb-num rb-journal__count">{countLabel}</p>
+            ) : null}
+          </header>
 
-      {/* Featured post */}
-      {!searchQuery && featuredPost && !loading && (
-        <section className="v2-section" style={{ paddingTop: 0 }}>
-          <div className="lab-shell">
-            <FeaturedPost post={featuredPost} />
-          </div>
-        </section>
-      )}
-
-      {/* Main content */}
-      <section className="v2-section" style={{ paddingTop: 0 }}>
-        <div className="lab-shell">
-          {/* Toolbar */}
-          <div className="ink-toolbar-inner" style={{ position: 'static', borderTop: 0, borderBottom: '2px solid var(--rule)', marginBottom: '2.5rem' }}>
-            <div className="ink-field">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Search posts…"
-                aria-label="Search posts"
-                className="ink-input"
-              />
-            </div>
-
-            <div className="ink-fields">
-              <span className="lab-mono">
-                {posts.length} post{posts.length === 1 ? '' : 's'}
-              </span>
-              {categories.length > 0 && (
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  aria-label="Filter by category"
-                  className="ink-select"
-                >
-                  <option value="">All categories</option>
-                  {categories.map((category) => (
-                    <option key={category.name} value={category.name}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          </div>
-
-          <div className="v2-section-head" style={{ marginBottom: '1.75rem' }}>
-            <h2 className="lab-display v2-h2">
-              {searchQuery ? `Results for “${searchQuery}”` : 'Latest posts'}
-            </h2>
-          </div>
-
-          {loading ? (
-            <div className="ink-cards">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="ink-card">
-                  <div className="ink-card-media" />
-                  <div className="ink-card-body">
-                    <div style={{ height: 12, width: '40%', background: 'var(--hairline)' }} />
-                    <div style={{ height: 22, width: '80%', background: 'var(--hairline)' }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : currentPosts.length > 0 ? (
+          {lead ? (
             <>
-              <div className="ink-cards">
-                {currentPosts.map((post) => (
-                  <BlogCard key={post.slug} post={post} />
-                ))}
-              </div>
+              <JournalLead post={lead} />
 
-              {totalPages > 1 && (
-                <div className="ink-pager">
-                  <button
-                    type="button"
-                    className="ink-loadmore"
-                    disabled={currentPage <= 1}
-                    onClick={() => handlePageChange(currentPage - 1)}
-                  >
-                    Prev
-                  </button>
-                  <span className="lab-mono">
-                    Page {currentPage} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="ink-loadmore"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => handlePageChange(currentPage + 1)}
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+              {rest.length > 0 ? (
+                <>
+                  <hr className="rb-oxford rb-journal__rule" />
+                  <h2 className="rb-sr">More entries</h2>
+                  <JournalList posts={rest} />
+                </>
+              ) : null}
             </>
           ) : (
-            <div style={{ padding: '4rem 0', textAlign: 'center' }}>
-              <h3 className="lab-display v2-h2" style={{ fontSize: '1.75rem' }}>
-                {searchQuery ? 'No matching posts' : 'No posts yet'}
-              </h3>
-              <p className="v2-lede" style={{ margin: '1rem auto 0' }}>
-                {searchQuery
-                  ? 'Try a different search term or browse a category.'
-                  : 'Check back soon for new articles.'}
-              </p>
-              {searchQuery && (
-                <button type="button" onClick={handleClearSearch} className="ink-loadmore" style={{ marginTop: '1.5rem' }}>
-                  Clear search
-                </button>
-              )}
-            </div>
+            <p className="rb-deck rb-journal__empty">No journal entries yet.</p>
           )}
         </div>
       </section>
 
-      {/* Categories */}
-      {!searchQuery && categories.length > 0 && (
-        <section className="v2-section">
-          <div className="lab-shell">
-            <div className="v2-section-head">
-              <h2 className="lab-display v2-h2">Browse by category</h2>
-            </div>
-            <div className="ink-chips">
-              {categories.map((category) => (
-                <button
-                  key={category.name}
-                  type="button"
-                  className={`ink-chip${selectedCategory === category.name ? ' is-active' : ''}`}
-                  onClick={() => handleCategoryChange(category.name)}
-                >
-                  {category.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-    </div>
-  )
+      <Dispatch />
+    </main>
+  );
 }

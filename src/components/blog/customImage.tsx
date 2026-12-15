@@ -1,18 +1,39 @@
-'use client'
-
-import Image from "next/image";
-import { useState } from "react";
+import CoverImage from '~/components/comic/coverImage';
 
 interface CustomImageProps {
-  src: string
-  alt?: string
-  width?: string
-  height?: string
-  className?: string
-  caption?: string
-  [key: string]: unknown
+  src: string;
+  alt?: string;
+  width?: string | number;
+  height?: string | number;
+  className?: string;
+  caption?: string;
 }
 
+const toDimension = (value: string | number | undefined, fallback: number): number => {
+  const parsed = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+/** Some CMS images carry their size in the URL (?w=800&h=600); use it to reserve the ratio. */
+function dimensionsFromSrc(src: string): { width: number; height: number } | null {
+  try {
+    const url = new URL(src, 'https://royalbirdstudios.com');
+    const width = parseInt(url.searchParams.get('w') ?? '', 10);
+    const height = parseInt(url.searchParams.get('h') ?? '', 10);
+    if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
+      return { width, height };
+    }
+  } catch {
+    /* fall through to the defaults */
+  }
+  return null;
+}
+
+/**
+ * Image inside journal prose (direction.md §7.12, §6.6). Reserves its ratio and
+ * falls back to a title card through CoverImage if the file fails to load.
+ * Figures may run wider than the 68ch measure, up to the article column (10 cols).
+ */
 export default function CustomImage({
   src,
   alt = '',
@@ -20,65 +41,24 @@ export default function CustomImage({
   height: heightProp,
   className = '',
   caption,
-  ...props
 }: CustomImageProps) {
-  const [isLoading, setIsLoading] = useState(true)
-  
-  // Parse width and height from props or extract from URL
-  let width = 800
-  let height = 600
-  
-  if (widthProp) {
-    width = typeof widthProp === 'string' ? parseInt(widthProp) : widthProp
-  }
-  
-  if (heightProp) {
-    height = typeof heightProp === 'string' ? parseInt(heightProp) : heightProp
-  }
-  
-  // Try to extract dimensions from Unsplash URLs
-  if (src.includes('.com')) {
-    const url = new URL(src)
-    const w = url.searchParams.get('w')
-    const h = url.searchParams.get('h')
-    
-    if (w) width = parseInt(w)
-    if (h) height = parseInt(h)
-  }
-
-  // Validate dimensions
-  if (isNaN(width) || width <= 0) width = 800
-  if (isNaN(height) || height <= 0) height = 600
+  const fromSrc = dimensionsFromSrc(src);
+  const width = toDimension(widthProp, fromSrc?.width ?? 800);
+  const height = toDimension(heightProp, fromSrc?.height ?? 600);
 
   return (
-    <div className={`my-8 group ${className}`}>
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-        <Image
+    <figure className={['rb-prose__figure', className].filter(Boolean).join(' ')}>
+      <div className="rb-prose__figure-frame" style={{ aspectRatio: `${width} / ${height}` }}>
+        <CoverImage
           src={src}
           alt={alt}
-          width={width}
-          height={height}
-          className={`
-            w-full h-auto transition-all duration-700
-            ${isLoading ? 'scale-105 blur-sm' : 'scale-100 blur-0'}
-          `}
-          onLoad={() => setIsLoading(false)}
-          onError={() => setIsLoading(false)}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
-          {...props}
+          fallbackTitle={alt || 'Illustration'}
+          fill
+          sizes="(min-width: 1200px) 1040px, 92vw"
+          quality={80}
         />
-        
-        {/* Loading shimmer */}
-        {isLoading && (
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200" />
-        )}
       </div>
-      
-      {caption && (
-        <div className="mt-2 text-center text-sm text-slate-600 italic">
-          {caption}
-        </div>
-      )}
-    </div>
-  )
+      {caption ? <figcaption className="rb-prose__caption">{caption}</figcaption> : null}
+    </figure>
+  );
 }
