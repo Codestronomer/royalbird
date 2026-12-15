@@ -5,7 +5,10 @@ import { useEffect, useRef } from 'react';
 /**
  * Reading-progress rule for articles (direction.md §7.1): a 2px violet rule
  * along the bottom edge of the masthead bar, driven by `transform: scaleX()`.
- * Scroll work is rAF-throttled on a passive listener; the rule is aria-hidden.
+ * When the browser implements CSS scroll timelines the fill runs on the
+ * compositor (`data-driven="css"`, set once, no listeners); otherwise a
+ * passive scroll listener with rAF-throttled writes is the fallback. The rule
+ * is aria-hidden.
  */
 export default function ReadingRule() {
   const ruleRef = useRef<HTMLDivElement>(null);
@@ -13,6 +16,18 @@ export default function ReadingRule() {
   useEffect(() => {
     const el = ruleRef.current;
     if (!el) return;
+
+    // Compositor path: shell.css animates the rule on a scroll(root block)
+    // timeline. The JS fallback below never runs, so there is no conflict with
+    // the inline transform it would write (an animation outranks it anyway).
+    if (
+      typeof CSS !== 'undefined' &&
+      CSS.supports('animation-timeline: scroll()') &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      el.setAttribute('data-driven', 'css');
+      return;
+    }
 
     let raf = 0;
     const update = () => {
@@ -23,6 +38,7 @@ export default function ReadingRule() {
       el.style.transform = `scaleX(${progress})`;
     };
     const schedule = () => {
+      // motion-audit-ignore: fallback only, for engines without scroll timelines
       if (!raf) raf = requestAnimationFrame(update);
     };
 

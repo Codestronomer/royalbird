@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import BrandLogo from '~/components/brand/logo';
 import ThemeToggle from '~/components/rb/theme-toggle';
-import { useTheme } from '~/hooks/useTheme';
 import { SITE_CONTACT, SITE_SOCIALS } from '~/lib/site';
 
 /**

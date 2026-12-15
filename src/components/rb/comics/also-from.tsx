@@ -11,7 +11,7 @@ export default function AlsoFrom({ series }: { series: SeriesView[] }) {
       <h2 id="also-from-title" className="rb-label rb-issue-sub__label">
         Also from Royal Bird
       </h2>
-      <ul className="rb-also__list rb-issue-sub__body" role="list">
+      <ul className="rb-also__list rb-issue-sub__body" role="list" data-reveal-stagger="">
         {series.map((item) => (
           <li key={item.slug} className="rb-also__item">
             <Cover

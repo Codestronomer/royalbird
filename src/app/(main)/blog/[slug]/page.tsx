@@ -7,6 +7,7 @@ import CoverImage from '~/components/comic/coverImage';
 import ContentActions from '~/components/content/contentActions';
 import ArticleHeader from '~/components/rb/editorial/article-header';
 import ArticleNext from '~/components/rb/editorial/article-next';
+import ContentsSpy from '~/components/rb/editorial/contents-spy';
 import { postFromApi, sortPostsNewestFirst } from '~/components/rb/editorial/post-utils';
 import ShareButton from '~/components/rb/share-button';
 import { SHOW_POST_IMAGES } from '~/content/flags';
@@ -96,6 +97,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <main className="rb-article rb-ground-paper">
+      {hasToc ? <ContentsSpy /> : null}
       <div className="rb-article__top">
         <div className="rb-wrap">
           <div
@@ -136,7 +138,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
               {/* TODO(owner): author note — no author bios exist in the content model yet (§7.12). */}
 
-              <footer className="rb-article__end">
+              <footer className="rb-article__end" data-reveal="fade">
                 {post.tags.length > 0 ? (
                   <ul className="rb-article__tags" aria-label="Tags">
                     {post.tags.map((tag) => (

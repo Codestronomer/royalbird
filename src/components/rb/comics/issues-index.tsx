@@ -13,8 +13,8 @@ export default function IssuesIndex({ issues }: { issues: IssueView[] }) {
   return (
     <section className="rb-cat-index" aria-labelledby="every-issue-title">
       <div className="rb-wrap rb-cols rb-cat-index__inner">
-        <hr className="rb-oxford rb-cat-rule" />
-        <div className="rb-cat-index__head">
+        <hr data-reveal="rule" className="rb-oxford rb-cat-rule" />
+        <div data-reveal className="rb-cat-index__head">
           <p className="rb-label">Index</p>
           <h2 id="every-issue-title" className="rb-heading rb-cat-index__title">
             Every issue
@@ -39,7 +39,7 @@ export default function IssuesIndex({ issues }: { issues: IssueView[] }) {
                 </th>
               </tr>
             </thead>
-            <tbody role="rowgroup">
+            <tbody role="rowgroup" data-reveal-stagger="" data-reveal-size="s">
               {issues.map((issue) => {
                 const date = formatDateCompact(issue.publishedAt);
                 const pages = formatPages(issue.pages);

@@ -60,8 +60,13 @@ export default async function Page() {
   const nowPublishing = hasSeries ? (
     <section className="rb-now-publishing rb-ground-paper" aria-labelledby="now-publishing-title">
       <div className="rb-wrap rb-now-publishing__head">
-        <hr className="rb-oxford" />
-        <h2 id="now-publishing-title" className="rb-label rb-now-publishing__label">
+        <hr className="rb-oxford" data-reveal="rule" />
+        <h2
+          id="now-publishing-title"
+          className="rb-label rb-now-publishing__label"
+          data-reveal="fade"
+          style={{ '--rb-delay': '120ms' } as React.CSSProperties}
+        >
           Now publishing
         </h2>
       </div>

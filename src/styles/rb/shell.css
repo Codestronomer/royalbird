@@ -129,6 +129,27 @@
   pointer-events: none;
 }
 
+/* Compositor path (plans 005, item 1): the document scroll drives the fill, no
+   JavaScript. The component sets data-driven="css" only when scroll timelines
+   are supported and motion is allowed; its JS fallback writes the same inline
+   transform, which this animation outranks. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rb-reading-rule {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .rb-reading-rule[data-driven='css'] {
+      animation: rb-reading-rule linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 /* ---- menu sheet (§7.1) ------------------------------------------------------- */
 
 .rb-menu-sheet {
@@ -151,14 +172,29 @@
   }
 }
 
-/* Links stagger 40ms apart; opacity only. */
-.rb-menu-sheet__pages li,
-.rb-menu-sheet__release,
-.rb-menu-sheet__more,
-.rb-menu-sheet__appearance,
-.rb-menu-sheet__social {
-  animation: rb-fade var(--rb-dur-sheet) var(--rb-ease-out) both;
-  animation-delay: calc(60ms + var(--i, 0) * 40ms);
+/* Exit (plans 005, item 2b): the entry run backwards, faster — 180ms against
+   the 360ms entry. Links appear with the sheet and leave with it: one
+   entrance per container, so they do not stagger or animate separately. */
+@keyframes rb-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.rb-menu-sheet[data-state='closing'] {
+  animation: rb-sheet-out 180ms var(--rb-ease-out) both;
+  pointer-events: none; /* the page underneath is interactive during the exit */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-menu-sheet[data-state='closing'] {
+    animation-name: rb-fade;
+    animation-duration: 120ms;
+  }
 }
 
 .rb-menu-sheet__inner {
@@ -332,12 +368,71 @@
   flex: 0 0 auto;
   min-width: 148px; /* holds the width while the label reads "Subscribing…" */
 }
+/* The form layer and the success layer share one grid cell (1 / 1) so the
+   container never changes height (plans 005, item 3). `data-state` on the
+   form drives an interruptible crossfade: the form fades and blurs out over
+   160ms, the success layer arrives one beat later (120ms delay) and rises
+   8px. Transitions, not keyframes, so either direction can be interrupted. */
+.rb-dispatch__stack {
+  display: grid;
+}
+.rb-dispatch__layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.rb-dispatch__layer--form {
+  transition:
+    opacity 160ms var(--rb-ease-out),
+    filter 160ms var(--rb-ease-out),
+    visibility 0s linear 160ms;
+}
+.rb-dispatch__layer--done {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 240ms var(--rb-ease-out) 120ms,
+    transform 240ms var(--rb-ease-out) 120ms;
+}
+.rb-dispatch__form[data-state='done'] .rb-dispatch__layer--form {
+  opacity: 0;
+  filter: blur(2px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.rb-dispatch__form[data-state='done'] .rb-dispatch__layer--done {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* The success message's check mark draws left to right (pathLength = 1). */
+.rb-dispatch__check {
+  flex: 0 0 auto;
+  color: var(--rb-accent-text);
+}
+.rb-dispatch__check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rb-dispatch__form[data-state='done'] .rb-dispatch__check path {
+  animation: rb-check-draw 360ms var(--rb-ease-out) 120ms both;
+}
+@keyframes rb-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 .rb-dispatch__error {
   margin-top: var(--rb-space-2);
   font-family: var(--rb-font-sans);
   font-size: var(--rb-fs-small);
   line-height: 1.5;
   color: var(--rb-accent-text);
+  animation: rb-fade 160ms var(--rb-ease-out) both; /* fades in; no shake */
 }
 .rb-dispatch__note {
   margin-top: var(--rb-space-3);
@@ -353,6 +448,9 @@
   }
 }
 .rb-dispatch__done {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-3);
   padding: var(--rb-space-3) 0;
 }
 .rb-dispatch__done p {

@@ -56,7 +56,7 @@ export default async function IssuePage({ params }: IssuePageProps) {
 
       <div className="rb-issue-more">
         <div className="rb-wrap">
-          <hr className="rb-oxford" />
+          <hr className="rb-oxford" data-reveal="rule" />
         </div>
         <div className="rb-wrap rb-issue-more__stack">
           <FirstPages slug={issue.slug} title={issue.title} />

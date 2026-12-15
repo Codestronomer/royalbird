@@ -211,6 +211,10 @@
     max-height: calc(100dvh - var(--rb-bar-h) - 64px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* A 14px strip in the page margin for the contents-spy marker. The scroll box clips at its
+       padding edge, so the marker lives in this padding; the text does not move. */
+    margin-inline-start: -14px;
+    padding-inline-start: 14px;
   }
 }
 
@@ -274,6 +278,28 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
   }
+}
+/* Contents spy: only the sticky margin list (never the <details> disclosure). */
+.rb-article__margin .rb-toc__link {
+  position: relative;
+  transition: color var(--rb-dur-hover) var(--rb-ease-out);
+}
+.rb-article__margin .rb-toc__link[aria-current='location'] {
+  color: var(--rb-fg);
+}
+.rb-article__margin .rb-toc__link::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.15em;
+  left: -12px; /* in the margin strip, clear of the text (a bar touching the first letter reads as a caret) */
+  width: 2px;
+  background: var(--rb-numeral);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--rb-dur-hover) var(--rb-ease-out);
+}
+.rb-article__margin .rb-toc__link[aria-current='location']::before {
+  transform: scaleY(1);
 }
 
 /* Inline disclosure under the byline below 1200px; the sticky margin list replaces it above. */
@@ -601,11 +627,31 @@
   row-gap: clamp(32px, 4vw, 48px);
 }
 .rb-step {
+  position: relative;
   display: grid;
   gap: var(--rb-space-2);
   align-content: start;
-  padding-top: var(--rb-space-4);
-  border-top: 1px solid var(--rb-line);
+  padding-top: calc(var(--rb-space-4) + 1px);
+}
+/* Top hairline as a pseudo-element so it can draw in on reveal. Static (drawn)
+   without JS, without support, with reduced motion and above the fold. */
+.rb-step::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--rb-line);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-step[data-armed]:not([data-revealed])::before {
+    transform: scaleX(0);
+  }
+  .rb-step[data-revealed]::before {
+    transform: none;
+    transition: transform 700ms var(--rb-ease-in-out) var(--rb-delay, 0ms);
+  }
 }
 .rb-step__num {
   display: block;

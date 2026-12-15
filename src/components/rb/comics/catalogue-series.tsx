@@ -32,9 +32,9 @@ export default function CatalogueSeries({ series, flip = false, first = false }:
       aria-labelledby={`series-${series.slug}`}
     >
       <div className="rb-wrap rb-cols rb-cat-spread">
-        <hr className={`${first ? 'rb-oxford' : 'rb-rule'} rb-cat-rule`} />
+        <hr data-reveal="rule" className={`${first ? 'rb-oxford' : 'rb-rule'} rb-cat-rule`} />
 
-        <div className="rb-cat-verso">
+        <div className="rb-cat-verso rb-scrub-x">
           <p className="rb-label rb-cat-kicker">{labelRow}</p>
           <h2 id={`series-${series.slug}`} className="rb-display-m rb-cat-title">
             {series.title}
@@ -56,7 +56,7 @@ export default function CatalogueSeries({ series, flip = false, first = false }:
           </div>
         </div>
 
-        <div className="rb-cat-recto">
+        <div className="rb-cat-recto rb-scrub-x">
           <ul className="rb-cat-issues" role="list" aria-label={`${series.title} issues`}>
             {series.issues.map((issue) => {
               const date = formatDateCompact(issue.publishedAt);

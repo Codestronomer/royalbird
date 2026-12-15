@@ -25,7 +25,7 @@ export default function InThisSeries({ issues, currentSlug }: { issues: IssueVie
         In this series
       </h2>
       <div className="rb-issue-sub__body">
-        <ContentsList rows={rows} label="Issues in this series" />
+        <ContentsList rows={rows} label="Issues in this series" reveal />
       </div>
     </section>
   );

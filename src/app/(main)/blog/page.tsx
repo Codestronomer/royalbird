@@ -17,6 +17,8 @@ export const metadata: Metadata = {
  * Journal (§8.5, §7.11): header, lead entry, then the list. Text-only while
  * SHOW_POST_IMAGES is off. Search, category filters and pagination stay hidden
  * until the thresholds in §10 are met (≥ 12 posts, ≥ 3 categories of ≥ 3 posts).
+ * Motion (plan 004): the Oxford rule draws in and the rows reveal with the small
+ * stagger tier; the header and lead stay still.
  */
 export default async function BlogPage() {
   let posts: BlogPost[] = [];
@@ -60,7 +62,7 @@ export default async function BlogPage() {
 
               {rest.length > 0 ? (
                 <>
-                  <hr className="rb-oxford rb-journal__rule" />
+                  <hr className="rb-oxford rb-journal__rule" data-reveal="rule" />
                   <h2 className="rb-sr">More entries</h2>
                   <JournalList posts={rest} />
                 </>

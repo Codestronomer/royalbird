@@ -616,3 +616,41 @@
     width: 76px;
   }
 }
+
+/* ---- Motion: series spread convergence (plans/003 items 2–3) ----------------
+   Same values as the home spreads (plan 002), so Home and Comics read as one
+   system: verso and recto are together and converge toward the gutter. The
+   classes rb-scrub-x / the keyframes live in motion.css (read-only for us);
+   here we only set the distances and swap to the rise on the stacked layout. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rb .rb-cat-verso {
+      --rb-scrub-x: -28px;
+    }
+
+    .rb .rb-cat-recto {
+      --rb-scrub-x: 48px;
+    }
+
+    /* Mirrored spread: both halves move the opposite way. */
+    .rb .rb-cat-series--flip .rb-cat-verso {
+      --rb-scrub-x: 28px;
+    }
+
+    .rb .rb-cat-series--flip .rb-cat-recto {
+      --rb-scrub-x: -48px;
+    }
+
+    /* Below 900px the spread stacks, recto first: rise instead of slide. */
+    @media (max-width: 899px) {
+      .rb .rb-cat-verso,
+      .rb .rb-cat-recto,
+      .rb .rb-cat-series--flip .rb-cat-verso,
+      .rb .rb-cat-series--flip .rb-cat-recto {
+        animation-name: rb-scrub-rise;
+        --rb-scrub-y: 24px;
+      }
+    }
+  }
+}

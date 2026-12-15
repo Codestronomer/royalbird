@@ -13,11 +13,16 @@ export default function ArticleNext({ post }: { post: BlogPost }) {
   return (
     <section className="rb-next" aria-labelledby="next-in-journal">
       <div className="rb-wrap">
-        <hr className="rb-oxford" />
+        <hr className="rb-oxford" data-reveal="rule" />
         <h2 id="next-in-journal" className="rb-label rb-next__label">
           Next in the journal
         </h2>
-        <Link href={`/blog/${post.slug}`} className="rb-next__link">
+        <Link
+          href={`/blog/${post.slug}`}
+          className="rb-next__link"
+          data-reveal=""
+          style={{ '--rb-delay': '140ms' } as React.CSSProperties}
+        >
           {meta ? <span className="rb-label rb-next__meta">{meta}</span> : null}
           <span className="rb-display-m rb-next__title">{post.title}</span>
           {post.description ? <span className="rb-deck rb-next__deck">{post.description}</span> : null}

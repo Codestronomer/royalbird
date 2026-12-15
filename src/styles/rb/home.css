@@ -200,6 +200,9 @@
 
 .rb-now-publishing {
   padding-block: 0 var(--rb-section-y);
+  /* Same guard as .rb-section: directed spreads translate sideways on entry and
+     their recto spans to the viewport edge, so clip the horizontal overflow. */
+  overflow-x: clip;
 }
 
 .rb-now-publishing__head {
@@ -564,5 +567,75 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.15em;
+  }
+}
+
+/* ---- Motion (plans/002-home-scroll-choreography.md) --------------------------
+   Scrub only: every rule lives inside the timeline + motion guard, so without
+   support or with reduced motion the home page is simply static and visible.
+   Reveal-once items are armed in TSX by the foundation's RevealRoot. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* 4–5: series spread convergence. The verso and recto travel in opposite
+       directions so the spread closes toward the gutter as it arrives. */
+    .rb-series-spread .rb-spread__verso {
+      --rb-scrub-x: -28px;
+    }
+    .rb-series-spread .rb-spread__recto {
+      --rb-scrub-x: 48px;
+    }
+    .rb-series-spread.rb-spread--flip .rb-spread__verso {
+      --rb-scrub-x: 28px;
+    }
+    .rb-series-spread.rb-spread--flip .rb-spread__recto {
+      --rb-scrub-x: -48px;
+    }
+    @media (max-width: 899px) {
+      /* Stacked layout: rise into place instead of sliding sideways. */
+      .rb-series-spread .rb-spread__verso,
+      .rb-series-spread .rb-spread__recto {
+        animation-name: rb-scrub-rise;
+        --rb-scrub-y: 24px;
+      }
+    }
+
+    /* 7: plates opener settles into place as it enters. The TOP band is the one clipped:
+       it is the part on screen while the frame arrives from below (a bottom band would
+       still be off-screen, which makes the effect invisible). */
+    @keyframes rb-opener-unveil {
+      from {
+        clip-path: inset(14% 0 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    .rb-plates__opener-frame {
+      animation: rb-opener-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* 8: plate focus along the row's inline scroll. The plate at its snap
+       position sits at ~45% (390px) to ~56% (1440px) of its cover range; the
+       plateau holds it full while its neighbours stay dimmed. */
+    @keyframes rb-plate-focus {
+      0%,
+      100% {
+        opacity: 0.55;
+        transform: scale(0.97);
+      }
+      36%,
+      66% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    .rb-plates__frame {
+      animation: rb-plate-focus linear both;
+      animation-timeline: view(inline);
+      animation-range: cover 0% cover 100%;
+    }
   }
 }

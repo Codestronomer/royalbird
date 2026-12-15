@@ -33,17 +33,23 @@ export default function AboutPage() {
       {/* 1. Opener — Night: the ensemble poster, full-bleed 16:9, captioned below. */}
       <section className="rb-ground-night rb-studio-opener" aria-label="Royal Bird Studios">
         <figure className="rb-studio-opener__figure">
-          <div className="rb-studio-opener__frame">
-            <CoverImage
-              src={PLATE_OPENER.url}
-              alt={PLATE_OPENER.alt}
-              fallbackTitle="Royal Bird Studios"
-              fill
-              sizes="100vw"
-              priority
-              quality={80}
-              tone="dark"
-            />
+          <div
+            className="rb-scrub-parallax"
+            data-motion-live=""
+            style={{ '--rb-parallax-y': '32px' } as React.CSSProperties}
+          >
+            <div className="rb-studio-opener__frame">
+              <CoverImage
+                src={PLATE_OPENER.url}
+                alt={PLATE_OPENER.alt}
+                fallbackTitle="Royal Bird Studios"
+                fill
+                sizes="100vw"
+                priority
+                quality={80}
+                tone="dark"
+              />
+            </div>
           </div>
           <div className="rb-wrap">
             <figcaption className="rb-studio-opener__caption">
@@ -74,11 +80,11 @@ export default function AboutPage() {
       <section className="rb-section rb-ground-paper rb-studio-process" aria-labelledby="process-title">
         <div className="rb-wrap">
           <hr className="rb-oxford" />
-          <h2 id="process-title" className="rb-heading rb-studio-process__title">
+          <h2 id="process-title" className="rb-heading rb-studio-process__title" data-reveal="">
             How a page is made
           </h2>
           {/* TODO(owner): replace each step with a real work-in-progress image — none are available yet (§8.7.3). */}
-          <ol className="rb-steps">
+          <ol className="rb-steps" data-reveal-stagger="">
             {PAGE_STAGES.map((stage, index) => (
               <li key={stage.name} className="rb-step">
                 <span className="rb-label rb-numeral rb-num rb-step__num" aria-hidden="true">
@@ -103,8 +109,8 @@ export default function AboutPage() {
       {/* 7. Work with us — Paper. */}
       <section className="rb-section rb-ground-paper rb-studio-work" aria-labelledby="work-title">
         <div id="work-with-us" className="rb-wrap">
-          <hr className="rb-oxford" />
-          <div className="rb-studio-work__grid">
+          <hr className="rb-oxford" data-reveal="rule" />
+          <div className="rb-studio-work__grid" data-reveal-stagger="">
             <div className="rb-studio-work__copy">
               <h2 id="work-title" className="rb-heading">
                 Work with us

@@ -25,9 +25,22 @@ export interface ContentsRow {
  * Issue contents list (§7.7): catalogue number · issue · date · status · arrow.
  * The whole row is one link target.
  */
-export default function ContentsList({ rows, label = 'Issues' }: { rows: ContentsRow[]; label?: string }) {
+export default function ContentsList({
+  rows,
+  label = 'Issues',
+  reveal = false,
+}: {
+  rows: ContentsRow[];
+  label?: string;
+  /** Rows reveal once, staggered, as the list scrolls into view (plans/README.md §5). Off by default. */
+  reveal?: boolean;
+}) {
   return (
-    <ol className="rb-contents" aria-label={label}>
+    <ol
+      className="rb-contents"
+      aria-label={label}
+      {...(reveal ? { 'data-reveal-stagger': '', 'data-reveal-size': 's' } : {})}
+    >
       {rows.map((row) => {
         const inner = (
           <>

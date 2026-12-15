@@ -11,6 +11,13 @@ import { api } from '~/lib/api';
  *                                    works on any ground; used inside the reader.
  *
  * Email only — no name field. The submit goes through `api.subscribe(email)`.
+ *
+ * Motion (plans 005, item 3): the form layer and the success layer share one
+ * grid cell so the container never changes height; `data-state` on the form
+ * drives an interruptible CSS crossfade (form fades and blurs out, the
+ * message and its drawn check mark arrive one beat later). The aria-live
+ * region is mounted from the start and stays empty until success, so the
+ * announcement is reliable.
  */
 
 interface DispatchProps {
@@ -53,13 +60,13 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
   };
 
   const form = (
-    <form className="rb-dispatch__form" onSubmit={handleSubmit}>
-      {state === 'success' ? (
-        <div className="rb-dispatch__done" role="status" aria-live="polite">
-          <p>Check your inbox to confirm your subscription.</p>
-        </div>
-      ) : (
-        <>
+    <form
+      className="rb-dispatch__form"
+      data-state={state === 'success' ? 'done' : state}
+      onSubmit={handleSubmit}
+    >
+      <div className="rb-dispatch__stack">
+        <div className="rb-dispatch__layer rb-dispatch__layer--form">
           <div className="rb-dispatch__row">
             <div className="rb-dispatch__field">
               <label className="rb-label" htmlFor={inputId}>
@@ -91,13 +98,33 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
               {error}
             </p>
           )}
-        </>
-      )}
-      {variant === 'band' && state !== 'success' && (
-        <p className="rb-dispatch__note rb-small rb-muted">
-          By subscribing you agree to our <Link href="/privacy">Privacy Policy</Link>.
-        </p>
-      )}
+          {variant === 'band' && (
+            <p className="rb-dispatch__note rb-small rb-muted">
+              By subscribing you agree to our <Link href="/privacy">Privacy Policy</Link>.
+            </p>
+          )}
+        </div>
+        {/* The live region is mounted from the start and filled only on success: an always-present
+            message would be read out before anyone subscribes, and never announced (opacity is not a
+            content change). The layer keeps the crossfade; the form layer keeps the cell's height. */}
+        <div className="rb-dispatch__layer rb-dispatch__layer--done" role="status" aria-live="polite">
+          {state === 'success' ? (
+            <div className="rb-dispatch__done">
+              <svg
+                className="rb-dispatch__check"
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 11.5 8 16.5 17 4.5" pathLength={1} />
+              </svg>
+              <p>Check your inbox to confirm your subscription.</p>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </form>
   );
 

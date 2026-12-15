@@ -37,7 +37,7 @@ export default function JournalTeaser({ entries }: JournalTeaserProps) {
           </Link>
         </div>
 
-        <article className="rb-journal-teaser__lead">
+        <article className="rb-journal-teaser__lead" data-reveal>
           <div className="rb-journal-teaser__lead-main">
             <p className="rb-label rb-journal-teaser__meta">
               {lead.category}
@@ -63,7 +63,7 @@ export default function JournalTeaser({ entries }: JournalTeaserProps) {
         </article>
 
         {rest.length > 0 ? (
-          <ul className="rb-journal-teaser__list">
+          <ul className="rb-journal-teaser__list" data-reveal-stagger="1" data-reveal-size="s">
             {rest.map((entry) => (
               <li key={entry.slug}>
                 <Link href={`/blog/${entry.slug}`} className="rb-journal-teaser__row">

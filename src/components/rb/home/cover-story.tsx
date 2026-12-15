@@ -91,7 +91,10 @@ export default function CoverStory({ issue, series }: CoverStoryProps) {
             ) : null}
           </div>
 
-          <div className="rb-spread__recto rb-cover-story__recto">
+          <div
+            className="rb-spread__recto rb-cover-story__recto rb-scrub-parallax"
+            style={{ '--rb-parallax-y': '40px' } as React.CSSProperties}
+          >
             <div className="rb-cover-story__art">
               <CoverImage
                 src={keyArt?.url}

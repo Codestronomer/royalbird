@@ -394,3 +394,60 @@
   width: 100%;
   max-width: 26rem;
 }
+
+/* ---- end of issue: the arrival (plans 005, item 4) ----------------------------
+   The one emotional beat in the reader. The pieces arrive in order on mount:
+   the label fades (0ms), the cover or the "in the works" line rises (0ms,
+   480ms), the primary button rises (120ms, 320ms), then the secondary button
+   or the compact Dispatch fades (180ms). Keyframes with `both` fill so
+   delayed pieces do not flash first; the reader controls toggling does not
+   remount the screen, so it plays once per mount. Reduced motion: base.css
+   collapses every duration and delay to ~0, so the pieces simply appear. */
+
+@keyframes rb-eoi-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rb-eoi-rise-16 {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rb-eoi-rise-10 {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 4a — the label (support). */
+.rb-eoi > .rb-label {
+  animation: rb-eoi-fade 240ms var(--rb-ease-out) both;
+}
+/* 4b — the lead: the next cover, or the "in the works" line. */
+.rb-eoi > .rb-cover,
+.rb-eoi > .rb-body {
+  animation: rb-eoi-rise-16 480ms var(--rb-ease-out) both;
+}
+/* 4c — the primary action. */
+.rb-eoi .rb-eoi__actions .rb-btn--primary {
+  animation: rb-eoi-rise-10 320ms var(--rb-ease-out) 120ms both;
+}
+/* 4d — the secondary action / compact Dispatch. */
+.rb-eoi .rb-eoi__actions .rb-btn--secondary,
+.rb-eoi .rb-eoi__dispatch {
+  animation: rb-eoi-fade 240ms var(--rb-ease-out) 180ms both;
+}

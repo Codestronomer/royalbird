@@ -9,26 +9,40 @@ import { SITE_SOCIALS } from '~/lib/site';
 
 interface MenuSheetProps {
   latestRelease: LatestRelease | null;
+  /** True while the exit animation plays: the scroll lock is released and the
+   * page is interactive again. Masthead unmounts the sheet on animationend. */
+  closing?: boolean;
   /** Called when the sheet should close. `restoreFocus` returns focus to the Menu button. */
   onClose: (restoreFocus: boolean) => void;
+  /** Called once the exit animation has finished (or may be omitted). */
+  onExited?: () => void;
 }
 
 /**
  * The mobile menu sheet (direction.md §7.1): a full-height panel under the bar,
  * on `--rb-bg`. Esc closes it, focus is trapped inside, page scroll is locked,
- * and it animates in from −8px with the links staggering 40ms apart.
+ * and it animates in from −8px. The links arrive with the sheet — one entrance
+ * per container — and leave with the 180ms exit.
  */
-export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
+export default function MenuSheet({ latestRelease, closing, onClose, onExited }: MenuSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-
-  // Lock page scroll while open; always restore on close/unmount.
+  // Kept in a ref so the mount-only focus/trap effect below never re-runs
+  // (a re-run would pull focus back into the sheet while it is closing).
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Lock page scroll while open; release it at the start of closing so the
+  // page is interactive during the exit; always restore on unmount.
+  useEffect(() => {
+    if (closing) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
-  }, []);
+  }, [closing]);
 
   // Focus the panel on open; trap Tab; close on Esc.
   useEffect(() => {
@@ -47,7 +61,7 @@ export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose(true);
+        onCloseRef.current(true);
         return;
       }
       if (event.key !== 'Tab') return;
@@ -67,25 +81,34 @@ export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
 
     panel.addEventListener('keydown', onKeyDown);
     return () => panel.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, []);
 
-  const close = () => onClose(false);
+  const close = () => onCloseRef.current(false);
+
+  const handleAnimationEnd = (event: React.AnimationEvent) => {
+    if (event.target !== event.currentTarget) return;
+    if (!closing) return; // the entry animation also ends; only the exit unmounts
+    onExited?.();
+  };
 
   return (
     <div
       ref={panelRef}
       id="rb-menu-sheet"
       className="rb-menu-sheet"
+      data-state={closing ? 'closing' : 'open'}
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
       tabIndex={-1}
+      inert={closing}
+      onAnimationEnd={handleAnimationEnd}
     >
       <div className="rb-wrap rb-menu-sheet__inner">
         <nav aria-label="Pages" className="rb-menu-sheet__pages">
           <ul>
-            {PRIMARY_NAV.map((item, index) => (
-              <li key={item.href} style={{ '--i': index } as React.CSSProperties}>
+            {PRIMARY_NAV.map((item) => (
+              <li key={item.href}>
                 <Link href={item.href} className="rb-display-m" onClick={close}>
                   {item.label}
                 </Link>
@@ -95,7 +118,7 @@ export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
         </nav>
 
         {latestRelease && (
-          <div className="rb-menu-sheet__release" style={{ '--i': PRIMARY_NAV.length } as React.CSSProperties}>
+          <div className="rb-menu-sheet__release">
             <Cover
               src={latestRelease.coverImage}
               alt=""
@@ -112,7 +135,7 @@ export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
           </div>
         )}
 
-        <ul className="rb-menu-sheet__more" style={{ '--i': PRIMARY_NAV.length + 1 } as React.CSSProperties}>
+        <ul className="rb-menu-sheet__more">
           <li>
             <Link href="/#dispatch" className="rb-menu-sheet__more-link" onClick={close}>
               The Dispatch
@@ -125,12 +148,12 @@ export default function MenuSheet({ latestRelease, onClose }: MenuSheetProps) {
           </li>
         </ul>
 
-        <div className="rb-menu-sheet__appearance" style={{ '--i': PRIMARY_NAV.length + 2 } as React.CSSProperties}>
+        <div className="rb-menu-sheet__appearance">
           <span className="rb-label">Appearance</span>
           <ThemeToggle />
         </div>
 
-        <ul className="rb-menu-sheet__social" style={{ '--i': PRIMARY_NAV.length + 3 } as React.CSSProperties}>
+        <ul className="rb-menu-sheet__social">
           {SITE_SOCIALS.map((social) => (
             <li key={social.name}>
               <a href={social.url} target="_blank" rel="noreferrer" onClick={close}>

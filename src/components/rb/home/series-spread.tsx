@@ -53,7 +53,7 @@ export default function SeriesSpread({ series, flipped = false }: SeriesSpreadPr
 
   return (
     <article className={className} aria-labelledby={titleId}>
-      <div className="rb-spread__verso rb-series-spread__text">
+      <div className="rb-spread__verso rb-series-spread__text rb-scrub-x">
         <hr className="rb-oxford" />
         <p className="rb-label rb-series-spread__label">{labelRow}</p>
         {/* TODO(owner): series logo — export a transparent PNG/SVG per series and use it here (max-height 120px). */}
@@ -78,7 +78,7 @@ export default function SeriesSpread({ series, flipped = false }: SeriesSpreadPr
         </div>
       </div>
 
-      <div className="rb-spread__recto rb-series-spread__art">
+      <div className="rb-spread__recto rb-series-spread__art rb-scrub-x">
         <Cover
           href={`/comics/${series.latest.slug}`}
           linkLabel={series.latest.title}

@@ -33,21 +33,45 @@ export const PRIMARY_NAV = [
 export default function Masthead({ latestRelease }: { latestRelease: LatestRelease | null }) {
   const { theme } = useTheme();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // closed → open → closing (exit animation plays) → closed. Closing unmounts
+  // on the sheet's animationend, with a safety timeout just over the 180ms exit.
+  const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+
+  const open = phase === 'open';
+  const closing = phase === 'closing';
 
   const onHome = pathname === '/';
   const isArticle = /^\/blog\/[^/]+$/.test(pathname);
 
-  // Close the sheet on route change (no focus restore — the new page takes over).
+  // Close the sheet on route change (no focus restore — the new page takes
+  // over). A link click inside the sheet has already started the exit.
   useEffect(() => {
-    setOpen(false);
+    setPhase((current) => (current === 'open' ? 'closing' : current));
   }, [pathname]);
 
-  const closeSheet = (restoreFocus: boolean) => {
-    setOpen(false);
+  // The exit is 180ms; the safety timeout only ever fires if animationend
+  // never does (e.g. the tab was backgrounded mid-animation).
+  useEffect(() => {
+    if (phase !== 'closing') return;
+    const timer = setTimeout(() => setPhase('closed'), 260);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const openSheet = () => {
+    setPhase('open');
+  };
+
+  /** Start the exit. Scroll lock and focus release happen at the start of
+   * closing, so the page is interactive immediately (MenuSheet receives
+   * `closing` and drops its own lock). */
+  const requestClose = (restoreFocus: boolean) => {
+    if (phase !== 'open') return;
+    setPhase('closing');
     if (restoreFocus) menuBtnRef.current?.focus();
   };
+
+  const sheetExited = () => setPhase('closed');
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -89,13 +113,20 @@ export default function Masthead({ latestRelease }: { latestRelease: LatestRelea
           className="rb-masthead__menu-btn"
           aria-expanded={open}
           aria-controls="rb-menu-sheet"
-          onClick={() => (open ? closeSheet(true) : setOpen(true))}
+          onClick={() => (open ? requestClose(true) : openSheet())}
         >
           {open ? 'Close' : 'Menu'}
         </button>
       </div>
 
-      {open && <MenuSheet latestRelease={latestRelease} onClose={closeSheet} />}
+      {phase !== 'closed' && (
+        <MenuSheet
+          latestRelease={latestRelease}
+          closing={closing}
+          onClose={requestClose}
+          onExited={sheetExited}
+        />
+      )}
 
       {isArticle && <ReadingRule />}
     </header>

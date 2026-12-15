@@ -43,10 +43,13 @@ On an intercepted click:
 
 1. Find the link's `.rb-cover` element. If there is not exactly one, fall back to a normal navigation.
 2. Set `style.viewTransitionName = 'rb-cover'` on it. Set `data-rb-vt="cover"` on `<html>`. Make sure no other element has the name: if the current page already has a `.rb-issue-cover` (clicking "Also from" on an issue page), set its `style.viewTransitionName = 'none'` first.
-3. `const t = document.startViewTransition(() => navigateAndWait(href))` where `navigateAndWait` calls `router.push(href)` and returns a promise that `TransitionSettled` resolves once `usePathname()` equals the target path and two animation frames have passed after the commit. **Hard timeout: 1500ms** resolves it anyway.
+3. `const t = document.startViewTransition(() => navigateAndWait(href))` where `navigateAndWait` calls `router.push(href)` and returns a promise that `TransitionSettled` resolves once React has committed the target route: `usePathname()` equals the target path, in the effect. Then wait for the destination cover image to decode (`.rb-issue-cover img`, `img.decode()`, errors ignored). `Cover` uses `next/image` with different `sizes` in lists and on the issue page, so the destination is usually a different file that may not have loaded, and the cover would otherwise land as an empty frame. **Hard timeout: 1500ms** resolves it anyway.
+   - **Orchestrator correction:** do **not** wait on `requestAnimationFrame` inside the update callback. While it is pending, the document's rendering is suppressed, and animation frames may not run, so a frame wait can stall every transition until the timeout. React commits and runs effects without frames.
 4. On `t.finished` (success, skip or error) remove the inline name and the `data-rb-vt` attribute.
 
 `TransitionSettled` is a tiny client component that holds the pending resolver in module scope and resolves it from an effect keyed on `pathname`.
+
+`TransitionLink` calls a caller's own `onClick` first and does nothing if that handler called `preventDefault()`.
 
 ### Styles (`transitions.css`)
 
@@ -81,7 +84,7 @@ Back/forward; navigation to `/read`; links that are not covers; keyboard-modifie
 ## Repo conventions to follow
 
 - Flags live in `src/content/flags.ts`. Components are small and named by role in `src/components/rb/motion/`.
-- `Cover` is used in series spreads (home and catalogue), the catalogue issue row, "Also from" and the menu sheet card; all of them should benefit without further edits.
+- `Cover` with an `href` is used in series spreads (home and catalogue), the catalogue issue row and "Also from"; all of them should benefit without further edits. The menu sheet's release card renders `Cover` **without** an `href`, so it is unaffected. The reader's end-of-issue screen (`reader/end-of-issue.tsx`) also renders a `Cover`: check where it links. A `/read` target is excluded by the rule above; an issue-page target must work or fall back cleanly.
 
 ## Steps
 
@@ -99,6 +102,8 @@ Back/forward; navigation to `/read`; links that are not covers; keyboard-modifie
 Chromium (Playwright), `/` → a series cover → `/comics/<slug>`, and `/comics` → cover → issue page, at 1440 and 390:
 
 - `document.getAnimations()` contains animations whose `effect.pseudoElement` starts with `::view-transition-group(rb-cover)` during the click (sample 100–200ms after click); the cover's bounding box on the destination at the end equals the destination cover's box.
+- **Who resolved it:** log, for every transition, whether the update promise was resolved by `TransitionSettled` or by the 1500ms timeout, and the time from click to `t.ready`. A warm route must be resolved by `TransitionSettled`, well under the timeout; a transition that only completes through the timeout is a **FAIL**. Report the click-to-ready time for a warm route and for a cold one (destination cover not yet cached).
+- **Also from:** issue page → an "Also from" cover → the other issue page. The old page's `.rb-issue-cover` gets an inline `view-transition-name: none`. Confirm it does not survive onto the destination if React reuses the element, and that the cover still travels.
 - Screenshots at ≈0, 120, 240 and 380ms after the click show the cover travelling and the rest of the page fading; the final frame equals a normal load of the issue page (pixel-compare the settled frame with a direct visit).
 - The destination page's own console and network are clean; no duplicate-name warning (`InvalidStateError` / "Unexpected duplicate view-transition-name" in the console).
 - Slow route: add `page.route('**/api/comics/**', r => setTimeout(() => r.continue(), 800))`: the transition holds, then completes; a route that never loads (`r.abort()`) resolves via the timeout and shows the normal error/404 page without freezing.

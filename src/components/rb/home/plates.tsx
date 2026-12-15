@@ -21,7 +21,7 @@ export default function Plates() {
 
   return (
     <section className="rb-section rb-ground-night rb-plates" aria-labelledby="plates-title">
-      <div className="rb-wrap rb-plates__head">
+      <div className="rb-wrap rb-plates__head" data-reveal-stagger>
         <div className="rb-plates__heading">
           <p className="rb-label rb-plates__kicker">Plates</p>
           <h2 id="plates-title" className="rb-heading rb-plates__title">
@@ -52,7 +52,7 @@ export default function Plates() {
         <div className="rb-plates__row" id={ROW_ID} role="region" aria-label="Plates" tabIndex={0}>
           {PLATES.map((plate, index) => (
             <figure className="rb-plates__item" key={plate.id}>
-              <div className="rb-plates__frame">
+              <div className="rb-plates__frame" data-motion-live>
                 <CoverImage
                   src={plate.url}
                   alt={plate.alt}

@@ -10,7 +10,7 @@ export default function JournalList({ posts }: { posts: BlogPost[] }) {
   if (posts.length === 0) return null;
 
   return (
-    <ul className="rb-journal-list">
+    <ul className="rb-journal-list" data-reveal-stagger="" data-reveal-size="s">
       {posts.map((post) => {
         const date = postDateLong(post);
         return (

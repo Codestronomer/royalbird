@@ -42,10 +42,10 @@ export default function FirstPages({ slug, title }: FirstPagesProps) {
 
   return (
     <section className="rb-cols rb-issue-sub rb-first-pages" aria-labelledby="first-pages-title">
-      <h2 id="first-pages-title" className="rb-label rb-issue-sub__label">
+      <h2 id="first-pages-title" data-reveal="fade" className="rb-label rb-issue-sub__label">
         First pages
       </h2>
-      <ol className="rb-first-pages__list rb-issue-sub__body" role="list">
+      <ol className="rb-first-pages__list rb-issue-sub__body" role="list" data-reveal-stagger="" data-reveal-size="s">
         {pages.map((page, index) => {
           const number = page.pageNumber ?? index + 1;
           const src = page.thumb ?? page.medium;

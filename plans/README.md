@@ -170,9 +170,29 @@ Wave 1 plans own disjoint files, so they run in parallel. Status:
 | Plan | Status |
 |---|---|
 | 001 | DONE |
-| 002 | TODO |
-| 003 | TODO |
-| 004 | TODO |
-| 005 | TODO |
-| 006 | TODO |
-| 007 | TODO |
+| 002 | BUILT, Gate 1 passed, in review (R1) |
+| 003 | BUILT, Gate 1 passed, in review (R2) |
+| 004 | BUILT, Gate 1 passed, in review (R1) |
+| 005 | BUILT, Gate 1 passed, in review (R2) |
+| 006 | IN PROGRESS (agent V) |
+| 007 | IN PROGRESS: Gate 1 passed for wave 1; Gates 2–5 pending |
+
+A plan is DONE only when Gates 1–5 pass and its reviewer approves (`007-review-and-qa.md`).
+
+### Orchestrator follow-ups in the wave-1 commit
+
+These are in the same diff as the agents' work. Review them with the plan whose files they touch.
+
+- **Foundation (`reveal-root.tsx`):**
+  - Never touches server-rendered HTML inside a Suspense boundary (§5). This fixes the hydration mismatch on streamed routes and replaces three `suppressHydrationWarning`s.
+  - Observes already-armed elements again when its effect re-runs.
+- **`blog/[slug]/loading.tsx` removed.** It was a legacy spinner; see `docs/design/prototype-status.md`.
+- **Reduced motion (`base.css`):** armed reveals keep their 160ms opacity fade; it was zeroed by the global rule.
+- **002:** the plates opener clips its *top* band. The bottom band was always below the viewport, so the effect was invisible.
+- **003:**
+  - `ContentsList` has an opt-in `reveal` prop, set only by "In this series"; the home contents list stays static.
+  - The issue page's Oxford rule draws in.
+- **004:** the contents-spy marker sits in a 14px margin strip. At `left: 0` it touched the first letter and read as a text caret.
+- **005:**
+  - Dispatch's `role="status"` region is filled only on success. The message used to be always in the DOM, so screen readers read it before anyone subscribed and never announced it.
+  - `inert={closing}` is a lint fix.
