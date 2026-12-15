@@ -1,0 +1,5 @@
+/* ============================================================================
+   Edition — reader styles. Owner: Reader chrome, reader states, end-of-issue page.
+   Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
+   tokens.css and the shared primitives from base.css. Prefix every class rb-.
+   ============================================================================ */

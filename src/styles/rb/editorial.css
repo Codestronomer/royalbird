@@ -1,0 +1,5 @@
+/* ============================================================================
+   Edition — editorial styles. Owner: Journal, article, Studio, legal pages.
+   Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
+   tokens.css and the shared primitives from base.css. Prefix every class rb-.
+   ============================================================================ */

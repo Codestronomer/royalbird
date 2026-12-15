@@ -2,13 +2,20 @@ import "~/styles/globals.css";
 import "~/styles/lab.css";
 import "~/styles/landing-v2.css";
 import "~/styles/ink.css";
+import "~/styles/rb/tokens.css";
+import "~/styles/rb/base.css";
+import "~/styles/rb/shell.css";
+import "~/styles/rb/home.css";
+import "~/styles/rb/comics.css";
+import "~/styles/rb/reader.css";
+import "~/styles/rb/editorial.css";
 import Script from "next/script";
 
 import { type Metadata } from "next";
 import { Toaster } from "react-hot-toast";
-import { inkFontVariables } from "~/lib/fonts";
+import { rbFontVariables } from "~/lib/fonts";
 import { ThemeProvider } from "~/hooks/useTheme";
-import InkShell from "~/components/ink/ink-shell";
+import RbShell from "~/components/rb/rb-shell";
 
 export const metadata: Metadata = {
   title: {
@@ -24,7 +31,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inkFontVariables} suppressHydrationWarning>
+    <html lang="en" className={rbFontVariables} suppressHydrationWarning>
       <head>
         <Script
           id="theme-init"
@@ -37,7 +44,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <Toaster position="top-right" />
-          <InkShell>{children}</InkShell>
+          <RbShell>{children}</RbShell>
         </ThemeProvider>
       </body>
     </html>

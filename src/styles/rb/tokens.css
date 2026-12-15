@@ -1,0 +1,192 @@
+/* ============================================================================
+   Royal Bird — Edition design tokens (docs/design/direction.md §6).
+
+   Two layers:
+     1. Palette + scale tokens   --rb-paper, --rb-space-4, …   (static)
+     2. Semantic tokens          --rb-bg, --rb-fg, --rb-muted, …   (per ground)
+
+   Components must use the SEMANTIC tokens so they work on any ground:
+     Paper (default) · Sunk · Night · Royal.
+   A ground is chosen with a class on a section: rb-ground-paper | -sunk |
+   -night | -royal. In dark mode the Paper grounds become Night.
+   ============================================================================ */
+
+.rb {
+  /* ---- palette ---------------------------------------------------------- */
+  --rb-paper: #f3efe6;
+  --rb-paper-sunk: #e9e3d6;
+  --rb-paper-sunk-2: #dfd8c9;
+  --rb-ink: #15130f;
+  --rb-ink-muted: #57514a; /* 6.8:1 on paper */
+  --rb-hairline: rgb(21 19 15 / 0.16);
+  --rb-crimson: #be123c; /* 5.5:1 on paper; white on it 6.3:1 */
+  --rb-crimson-press: #a30f33;
+  --rb-violet: #5d27a5; /* 8.0:1 on paper */
+
+  --rb-night: #141210;
+  --rb-night-raised: #1d1a17;
+  --rb-night-ink: #ede7da; /* 15.2:1 */
+  --rb-night-muted: #a8a295; /* 7.4:1 */
+  --rb-night-hairline: rgb(237 231 218 / 0.16);
+  --rb-night-crimson: #f43f5e; /* 5.1:1 */
+  --rb-night-violet: #a78bfa; /* 6.9:1 */
+  --rb-reader: #0c0b0a; /* reader canvas only */
+
+  --rb-royal: #3b1a6b;
+  --rb-royal-ink: #f3efe6; /* 11.8:1 */
+  --rb-royal-muted: #c9b8e8; /* 7.4:1 */
+  --rb-royal-hairline: rgb(243 239 230 / 0.2);
+
+  /* ---- type ------------------------------------------------------------- */
+  --rb-font-serif: var(--font-newsreader), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --rb-font-sans: var(--font-public-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --rb-fs-display-xl: clamp(3rem, 2rem + 4.5vw, 7rem);
+  --rb-fs-display-l: clamp(2.5rem, 1.75rem + 3.2vw, 5rem);
+  --rb-fs-display-m: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --rb-fs-heading: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  --rb-fs-title: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --rb-fs-deck: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --rb-fs-body-l: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --rb-fs-body: 1.0625rem;
+  --rb-fs-small: 0.9375rem;
+  --rb-fs-ui: 0.9375rem;
+  --rb-fs-label: 0.75rem;
+
+  /* ---- space (4-based) -------------------------------------------------- */
+  --rb-space-1: 4px;
+  --rb-space-2: 8px;
+  --rb-space-3: 12px;
+  --rb-space-4: 16px;
+  --rb-space-5: 24px;
+  --rb-space-6: 32px;
+  --rb-space-7: 48px;
+  --rb-space-8: 64px;
+  --rb-space-9: 96px;
+  --rb-space-10: 128px;
+  --rb-space-11: 160px;
+
+  /* ---- layout ----------------------------------------------------------- */
+  --rb-wrap-max: 1320px;
+  --rb-margin: clamp(20px, 5vw, 72px);
+  --rb-gutter: clamp(16px, 2vw, 32px);
+  --rb-section-y: clamp(64px, 9vw, 144px);
+  --rb-measure: 68ch;
+  --rb-bar-h: 64px;
+  --rb-cover-ratio: 663 / 1025; /* US trim, 6.625 × 10.25 in */
+
+  /* ---- motion ----------------------------------------------------------- */
+  --rb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --rb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --rb-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --rb-dur-press: 120ms;
+  --rb-dur-hover: 160ms;
+  --rb-dur-ui: 220ms;
+  --rb-dur-sheet: 360ms;
+  --rb-dur-reveal: 900ms;
+}
+
+@media (max-width: 899px) {
+  .rb {
+    --rb-bar-h: 56px;
+  }
+}
+
+/* ---- grounds (semantic tokens) -------------------------------------------- */
+
+/* Paper — the default ground. `.rb` itself is a paper ground. */
+.rb,
+.rb-ground-paper {
+  --rb-bg: var(--rb-paper);
+  --rb-fg: var(--rb-ink);
+  --rb-muted: var(--rb-ink-muted);
+  --rb-line: var(--rb-hairline);
+  --rb-sunk: var(--rb-paper-sunk);
+  --rb-action: var(--rb-crimson);
+  --rb-action-hover: var(--rb-crimson-press);
+  --rb-on-action: #fff;
+  --rb-accent-text: var(--rb-crimson);
+  --rb-numeral: var(--rb-violet);
+  --rb-focus: var(--rb-ink);
+  --rb-cover-shadow: 0 1px 1px rgb(21 19 15 / 0.08), 0 12px 32px -12px rgb(21 19 15 / 0.35);
+  --rb-cover-shadow-lift: 0 2px 2px rgb(21 19 15 / 0.1), 0 20px 40px -14px rgb(21 19 15 / 0.45);
+  background-color: var(--rb-bg);
+  color: var(--rb-fg);
+}
+
+/* Sunk — wells and the newsletter band (a darker paper). */
+.rb-ground-sunk {
+  --rb-bg: var(--rb-paper-sunk);
+  --rb-sunk: var(--rb-paper-sunk-2);
+  background-color: var(--rb-bg);
+  color: var(--rb-fg);
+}
+
+/* Night — art sections, the colophon. */
+.rb-ground-night,
+.rb[data-scheme='dark'],
+.rb[data-scheme='dark'] .rb-ground-paper {
+  --rb-bg: var(--rb-night);
+  --rb-fg: var(--rb-night-ink);
+  --rb-muted: var(--rb-night-muted);
+  --rb-line: var(--rb-night-hairline);
+  --rb-sunk: var(--rb-night-raised);
+  --rb-action: var(--rb-crimson);
+  --rb-action-hover: var(--rb-night-crimson);
+  --rb-on-action: #fff;
+  --rb-accent-text: var(--rb-night-crimson);
+  --rb-numeral: var(--rb-night-violet);
+  --rb-focus: var(--rb-night-ink);
+  --rb-cover-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --rb-cover-shadow-lift: 0 22px 48px -12px rgb(0 0 0 / 0.75);
+  background-color: var(--rb-bg);
+  color: var(--rb-fg);
+}
+
+.rb[data-scheme='dark'] .rb-ground-sunk {
+  --rb-bg: var(--rb-night-raised);
+  --rb-sunk: #26221e;
+  background-color: var(--rb-bg);
+}
+
+/* Royal — one statement per page. */
+.rb-ground-royal {
+  --rb-bg: var(--rb-royal);
+  --rb-fg: var(--rb-royal-ink);
+  --rb-muted: var(--rb-royal-muted);
+  --rb-line: var(--rb-royal-hairline);
+  --rb-sunk: rgb(0 0 0 / 0.18);
+  --rb-action: var(--rb-paper);
+  --rb-action-hover: #fff;
+  --rb-on-action: var(--rb-ink);
+  --rb-accent-text: var(--rb-royal-ink);
+  --rb-numeral: var(--rb-royal-muted);
+  --rb-focus: var(--rb-royal-ink);
+  background-color: var(--rb-bg);
+  color: var(--rb-fg);
+}
+
+/* ---- legacy aliases --------------------------------------------------------
+   The reader chrome, modal and a few other surfaces still use the old Ink
+   token names from lab.css / ink.css. Map them onto the Edition palette so
+   those surfaces keep working until they are migrated (direction.md §12,
+   phase 5). Do not use these names in new code. */
+.rb {
+  --paper: var(--rb-bg);
+  --ink: var(--rb-fg);
+  --ink-muted: var(--rb-muted);
+  --ink-accent: var(--rb-crimson);
+  --rule: var(--rb-line);
+  --hairline: var(--rb-line);
+  --grain: transparent;
+  --c2: var(--rb-paper-sunk);
+  --ink-radius: 0px;
+  --font-display: var(--rb-font-serif);
+  --font-body: var(--rb-font-serif);
+  --font-mono: var(--rb-font-sans);
+  --ease-out: var(--rb-ease-out);
+  --dur-fast: var(--rb-dur-hover);
+  --dur: var(--rb-dur-ui);
+  --dur-slow: var(--rb-dur-sheet);
+  --nav-h: var(--rb-bar-h);
+}
