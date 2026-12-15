@@ -1,29 +1,112 @@
 import { api } from '~/lib/api';
-import { transformComic, transformPost } from '~/lib/utils';
-import Home from '~/components/ink/home';
-import type { Comic } from '~/types/comics';
+import { findIssue, getCatalogue } from '~/lib/catalogue';
+import { formatDateCompact } from '~/lib/editorial';
+import { transformPost } from '~/lib/utils';
 import type { BlogPost } from '~/types/blog';
+import Statement from '~/components/rb/statement';
+import Dispatch from '~/components/rb/dispatch';
+import CoverStory from '~/components/rb/home/cover-story';
+import SeriesSpread from '~/components/rb/home/series-spread';
+import Plates from '~/components/rb/home/plates';
+import JournalTeaser, { type JournalEntry } from '~/components/rb/home/journal-teaser';
 
 export const revalidate = 60;
 
-export default async function Page() {
-  let comics: Comic[] = [];
-  let posts: BlogPost[] = [];
+/** The journal section appears only once there are three real posts (§8.1, §10). */
+const JOURNAL_MIN_POSTS = 3;
+const JOURNAL_LIMIT = '10';
 
+async function getJournalPosts(): Promise<BlogPost[]> {
   try {
-    const [comicsRes, postsRes] = await Promise.all([
-      api.getComics({ status: 'published', limit: '7', sort: '-createdAt' }),
-      api.getBlogPosts({ status: 'published', limit: '3' }),
-    ]);
-    if (comicsRes.success && Array.isArray(comicsRes.data)) {
-      comics = comicsRes.data.map(transformComic);
-    }
-    if (postsRes.success && Array.isArray(postsRes.data)) {
-      posts = postsRes.data.map(transformPost);
-    }
+    const res = await api.getBlogPosts({ status: 'published', limit: JOURNAL_LIMIT });
+    if (!res.success || !Array.isArray(res.data)) return [];
+    return res.data.map(transformPost);
   } catch {
-    // Render the shell without content if the API is unavailable.
+    // The journal is optional on the home page: an API failure means no posts.
+    return [];
   }
+}
 
-  return <Home comics={comics} posts={posts} />;
+/**
+ * Home (direction.md §8.1).
+ * With journal:   Cover · Now publishing · Plates · Journal · Statement · Dispatch
+ * Without:        Cover · Statement · Now publishing · Plates · Dispatch
+ * Night and Royal are never adjacent (§6.3).
+ */
+export default async function Page() {
+  const [catalogue, posts] = await Promise.all([getCatalogue(), getJournalPosts()]);
+
+  const cover = catalogue.latestIssue ? findIssue(catalogue, catalogue.latestIssue.slug) : null;
+  const hasSeries = catalogue.series.length > 0;
+  const showJournal = posts.length >= JOURNAL_MIN_POSTS;
+
+  const journal: JournalEntry[] = posts.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    deck: post.description,
+    category: post.category,
+    dateLabel: formatDateCompact(post.date),
+    author: post.author,
+  }));
+
+  const emptyState = (
+    <section className="rb-section rb-ground-paper rb-cover-story-section rb-home-empty">
+      <div className="rb-wrap">
+        <h1 className="rb-display-m rb-home-empty__title">No issues are published yet.</h1>
+      </div>
+    </section>
+  );
+
+  const nowPublishing = hasSeries ? (
+    <section className="rb-now-publishing rb-ground-paper" aria-labelledby="now-publishing-title">
+      <div className="rb-wrap rb-now-publishing__head">
+        <hr className="rb-oxford" />
+        <h2 id="now-publishing-title" className="rb-label rb-now-publishing__label">
+          Now publishing
+        </h2>
+      </div>
+      {catalogue.series.map((series, index) => (
+        <SeriesSpread key={series.slug} series={series} flipped={index % 2 === 1} />
+      ))}
+    </section>
+  ) : null;
+
+  const plates = <Plates />;
+
+  const statement = (
+    <Statement attribution="Royal Bird Studios" href="/about" linkLabel="About the studio">
+      Myths, cities and futures from across the continent.
+    </Statement>
+  );
+
+  return (
+    <>
+      {cover ? <CoverStory issue={cover.issue} series={cover.series} /> : emptyState}
+
+      {showJournal ? (
+        <>
+          {/* Plates (Night) → Journal (Paper) → Statement (Royal): Night and Royal stay apart. */}
+          {nowPublishing}
+          {plates}
+          <JournalTeaser entries={journal} />
+          {statement}
+          <Dispatch />
+        </>
+      ) : cover ? (
+        <>
+          {statement}
+          {nowPublishing}
+          {plates}
+          <Dispatch />
+        </>
+      ) : (
+        <>
+          {/* Empty catalogue and no journal: Dispatch (Paper) keeps Royal and Night apart. */}
+          {statement}
+          <Dispatch />
+          {plates}
+        </>
+      )}
+    </>
+  );
 }

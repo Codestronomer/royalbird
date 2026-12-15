@@ -1,5 +1,568 @@
 /* ============================================================================
-   Edition — home styles. Owner: Home page: cover story, series spread, plates, statement, journal teaser.
-   Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
-   tokens.css and the shared primitives from base.css. Prefix every class rb-.
+   Edition — home styles (direction.md §7.5, §7.6, §7.9, §7.10, §7.11, §8.1).
+   Owner: Home page: cover story, series spread, plates, statement, journal teaser.
+   Semantic tokens only, so every block works on Paper, Night, Royal and in dark mode.
    ============================================================================ */
+
+/* ---- spreads on the home page -------------------------------------------------
+   base.css positions `.rb-spread__verso` at grid line 1 (the full-start bleed
+   track) and `.rb-spread__recto` at line 7, which shifts both one column left.
+   The home spreads place their own children on the 12-column wrap instead:
+   line 2 = wrap-start (col 1) … line 14 = wrap-end, line 15 = full-end.
+   Non-flip: text cols 1–5, image cols 7–12 + right bleed.
+   Flip:     image cols 1–6 + left bleed, text cols 8–12. */
+
+@media (max-width: 899px) {
+  /* base.css `.rb-page` stacks with a gutter either side of the wrap column,
+     which insets the text 16px more than `.rb-wrap` sections. Close the gap so
+     the cover story and the series spreads share the page margin with Plates
+     and the journal. */
+  .rb-page.rb-cover-story,
+  .rb-page.rb-series-spread {
+    column-gap: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .rb-cover-story.rb-spread > .rb-cover-story__verso {
+    grid-column: 2 / span 5;
+    align-self: start;
+  }
+  .rb-cover-story.rb-spread > .rb-cover-story__recto {
+    grid-column: 8 / -1;
+    align-self: start;
+  }
+  .rb-series-spread.rb-spread > .rb-series-spread__text {
+    grid-column: 2 / span 5;
+  }
+  .rb-series-spread.rb-spread > .rb-series-spread__art {
+    grid-column: 8 / -1;
+  }
+  .rb-series-spread.rb-spread--flip > .rb-series-spread__text {
+    grid-column: 9 / span 5;
+  }
+  .rb-series-spread.rb-spread--flip > .rb-series-spread__art {
+    grid-column: 1 / 8;
+  }
+}
+
+/* ---- Cover story (§7.5) ------------------------------------------------------ */
+
+.rb-cover-story-section {
+  padding-block: clamp(24px, 3.5vw, 56px) clamp(64px, 7vw, 112px);
+}
+
+.rb-cover-story.rb-spread {
+  align-items: start;
+  row-gap: var(--rb-space-6);
+}
+
+/* Desktop shows the key art on the recto; the mobile cover is hidden. */
+.rb-cover-story__cover {
+  display: none;
+}
+
+.rb-cover-story__kicker {
+  color: var(--rb-muted);
+}
+
+.rb .rb-cover-story__headline {
+  margin-top: var(--rb-space-4);
+  font-family: var(--rb-font-serif);
+  font-weight: 400;
+  /* display-l on phones, narrowed slightly so the cover line fits four lines at 390px. */
+  font-size: clamp(2.125rem, 1.3rem + 2.8vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.rb-cover-story__credits {
+  margin-top: var(--rb-space-6);
+}
+.rb-cover-story__credits .rb-credits {
+  gap: var(--rb-space-4) var(--rb-space-6);
+}
+.rb-cover-story__credits dd {
+  font-size: var(--rb-fs-body);
+  line-height: 1.35;
+}
+
+.rb-cover-story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-4) var(--rb-space-6);
+  margin-top: var(--rb-space-6);
+}
+.rb-cover-story__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-2) var(--rb-space-5);
+}
+.rb-cover-story__links .rb-link {
+  min-height: 44px;
+  align-items: center;
+}
+
+.rb .rb-cover-story__meta {
+  margin-top: var(--rb-space-5);
+}
+
+.rb-cover-story__recto {
+  min-width: 0;
+}
+
+.rb-cover-story__art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--rb-sunk);
+}
+.rb-cover-story__art img {
+  object-fit: cover;
+}
+
+/* Reveal (§6.8): armed by CoverReveal only on the first view of the session. */
+.rb-reveal-play .rb-cover-story__art {
+  animation: rb-clip-in var(--rb-dur-reveal) var(--rb-ease-in-out) both;
+}
+.rb-reveal-play .rb-cover-story [data-rise] {
+  animation: rb-rise 500ms var(--rb-ease-out) both;
+}
+.rb-reveal-play .rb-cover-story [data-rise='1'] {
+  animation-delay: 60ms;
+}
+.rb-reveal-play .rb-cover-story [data-rise='2'] {
+  animation-delay: 120ms;
+}
+.rb-reveal-play .rb-cover-story [data-rise='3'] {
+  animation-delay: 180ms;
+}
+.rb-reveal-play .rb-cover-story [data-rise='4'] {
+  animation-delay: 240ms;
+}
+
+@media (min-width: 900px) {
+  .rb .rb-cover-story__headline {
+    margin-top: var(--rb-space-5);
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem);
+    line-height: 1.04;
+  }
+}
+
+@media (max-width: 899px) {
+  .rb-cover-story__cover {
+    display: block;
+    /* The cover never crops: cap its width so its height stays under ~70vh. */
+    width: min(100%, calc(70vh * 663 / 1025));
+    margin-inline: auto;
+    margin-bottom: var(--rb-space-6);
+  }
+  .rb-cover-story__recto {
+    display: none;
+  }
+  .rb .rb-cover-story__headline {
+    margin-top: var(--rb-space-3);
+  }
+  .rb-cover-story__credits {
+    margin-top: var(--rb-space-5);
+  }
+  .rb-cover-story__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--rb-space-3);
+    margin-top: var(--rb-space-5);
+  }
+  .rb-cover-story__read {
+    display: flex;
+    width: 100%;
+  }
+  .rb-cover-story__links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--rb-space-1);
+  }
+  .rb .rb-cover-story__meta {
+    margin-top: var(--rb-space-4);
+  }
+}
+
+/* Empty catalogue state. */
+.rb-home-empty__title {
+  text-wrap: balance;
+}
+
+/* ---- Now publishing (§7.6) --------------------------------------------------- */
+
+.rb-now-publishing {
+  padding-block: 0 var(--rb-section-y);
+}
+
+.rb-now-publishing__head {
+  margin-bottom: clamp(32px, 4.5vw, 64px);
+}
+.rb .rb-now-publishing__label {
+  margin-top: var(--rb-space-4);
+}
+
+.rb-series-spread.rb-spread {
+  align-items: center;
+  row-gap: var(--rb-space-6);
+}
+.rb-series-spread + .rb-series-spread {
+  margin-top: clamp(56px, 7vw, 112px);
+}
+
+.rb-series-spread__text {
+  min-width: 0;
+}
+
+.rb-series-spread__text .rb-oxford {
+  margin-bottom: var(--rb-space-4);
+}
+.rb .rb-series-spread__label {
+  margin-bottom: var(--rb-space-4);
+  color: var(--rb-muted);
+}
+.rb .rb-series-spread__title {
+  margin-bottom: var(--rb-space-5);
+  overflow-wrap: break-word;
+}
+.rb .rb-series-spread__logline {
+  margin-bottom: var(--rb-space-5);
+}
+.rb-series-spread__synopsis {
+  margin-bottom: var(--rb-space-6);
+  max-width: 100%;
+}
+.rb-series-spread__synopsis p {
+  margin: 0;
+}
+.rb-series-spread__credits.rb-credits {
+  gap: var(--rb-space-3) var(--rb-space-5);
+  margin-bottom: var(--rb-space-5);
+}
+.rb-series-spread__credits dd {
+  font-size: var(--rb-fs-small);
+  line-height: 1.4;
+}
+.rb-series-spread__issues {
+  margin-bottom: var(--rb-space-6);
+}
+/* Catalogue numbers and issue numbers line up in tabular figures. */
+.rb-series-spread__issues .rb-contents__row {
+  padding-block: var(--rb-space-3);
+}
+.rb-series-spread__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-3) var(--rb-space-6);
+}
+.rb-series-spread__actions .rb-link {
+  min-height: 44px;
+  align-items: center;
+}
+
+.rb-series-spread__art {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.rb-series-spread__art .rb-cover {
+  width: 100%;
+  max-width: 320px;
+}
+
+@media (max-width: 899px) {
+  /* Keep the synopsis to about five lines on small screens. */
+  .rb-series-spread__synopsis p {
+    max-height: calc(1.65em * 5);
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 900px) {
+  .rb-series-spread__art {
+    justify-content: flex-start;
+  }
+  .rb-series-spread__art .rb-cover {
+    max-width: 460px;
+  }
+  .rb-series-spread.rb-spread--flip .rb-series-spread__art {
+    justify-content: flex-end;
+  }
+}
+
+/* ---- Plates (§7.9) ----------------------------------------------------------- */
+
+.rb-plates {
+  background-color: var(--rb-bg);
+}
+
+.rb-plates__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--rb-space-5) var(--rb-space-7);
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.rb .rb-plates__kicker {
+  margin-bottom: var(--rb-space-2);
+}
+.rb-plates__title {
+  color: var(--rb-fg);
+}
+
+.rb-plates__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-1);
+}
+.rb-plates__nav {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--rb-space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--rb-fg);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  transition: opacity var(--rb-dur-hover) var(--rb-ease-out);
+}
+.rb-plates__nav:active {
+  transform: scale(0.97);
+}
+.rb-plates__nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-plates__nav:not(:disabled):hover {
+    text-decoration-color: currentColor;
+  }
+}
+.rb-plates__controls .rb-plates__counter {
+  margin-left: var(--rb-space-3);
+  color: var(--rb-fg);
+  white-space: nowrap;
+}
+
+.rb-plates__opener {
+  margin: 0;
+}
+.rb-plates__opener-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--rb-night-raised);
+}
+.rb-plates__opener-frame img,
+.rb-plates__frame img {
+  object-fit: cover;
+}
+
+.rb-plates__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-1) var(--rb-space-3);
+  padding-top: var(--rb-space-3);
+}
+.rb-plates__caption-text {
+  color: var(--rb-fg);
+}
+
+.rb-plates__row {
+  display: flex;
+  gap: 24px;
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-inline: var(--rb-margin);
+  padding-bottom: var(--rb-space-3);
+  scroll-padding-inline: var(--rb-margin);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-line) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.rb-plates__row:focus-visible {
+  outline-offset: -2px;
+}
+.rb-plates__row::-webkit-scrollbar {
+  height: 6px;
+}
+.rb-plates__row::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rb-plates__row::-webkit-scrollbar-thumb {
+  background: var(--rb-line);
+}
+
+.rb-plates__item {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.rb-plates__frame {
+  position: relative;
+  height: clamp(240px, 42vw, 560px);
+  width: auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--rb-night-raised);
+}
+
+/* ---- From the journal (§7.11) ------------------------------------------------ */
+
+.rb-journal-teaser__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rb-space-2) var(--rb-space-6);
+  margin-top: var(--rb-space-4);
+}
+.rb-journal-teaser__kicker {
+  color: var(--rb-muted);
+}
+.rb-journal-teaser__all {
+  min-height: 44px;
+  align-items: center;
+}
+
+.rb-journal-teaser__lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rb-space-5);
+  margin-top: clamp(24px, 3vw, 48px);
+}
+
+.rb .rb-journal-teaser__meta {
+  margin-bottom: var(--rb-space-3);
+}
+.rb-journal-teaser__lead-title {
+  max-width: 22ch;
+  overflow-wrap: break-word;
+}
+.rb-journal-teaser__headline-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+.rb-journal-teaser__headline-link:focus-visible {
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-journal-teaser__headline-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.rb-journal-teaser__lead-side {
+  min-width: 0;
+}
+.rb-journal-teaser__lead-deck {
+  max-width: 46ch;
+}
+.rb .rb-journal-teaser__byline {
+  margin-top: var(--rb-space-4);
+}
+
+@media (min-width: 900px) {
+  .rb-journal-teaser__lead {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--rb-gutter);
+    row-gap: 0;
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .rb-journal-teaser__lead-main {
+    grid-column: 1 / span 7;
+  }
+  .rb-journal-teaser__lead-side {
+    grid-column: 8 / span 5;
+    align-self: end;
+    padding-bottom: var(--rb-space-1);
+  }
+}
+
+.rb-journal-teaser__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--rb-space-2) var(--rb-space-5);
+  margin-inline: calc(var(--rb-space-4) * -1);
+  padding: var(--rb-space-5) var(--rb-space-4);
+  border-top: 1px solid var(--rb-line);
+}
+.rb-journal-teaser__list li:last-child .rb-journal-teaser__row {
+  border-bottom: 1px solid var(--rb-line);
+}
+.rb-journal-teaser__row-date {
+  grid-column: 1;
+  grid-row: 1;
+  white-space: nowrap;
+}
+.rb-journal-teaser__row-cat {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+.rb-journal-teaser__row-body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  gap: var(--rb-space-2);
+  min-width: 0;
+}
+.rb-journal-teaser__row-title {
+  font-family: var(--rb-font-serif);
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+.rb-journal-teaser__row-deck {
+  display: block;
+  max-width: 62ch;
+}
+@media (min-width: 760px) {
+  .rb-journal-teaser__row {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+    gap: var(--rb-space-2) var(--rb-space-5);
+    padding-block: var(--rb-space-6);
+  }
+  .rb-journal-teaser__row-date {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .rb-journal-teaser__row-body {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .rb-journal-teaser__row-cat {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-journal-teaser__row:hover {
+    background: var(--rb-sunk);
+  }
+  .rb-journal-teaser__row:hover .rb-journal-teaser__row-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+}
