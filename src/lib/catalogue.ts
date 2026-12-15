@@ -99,7 +99,7 @@ const toIssueView = (
   const synopsis = cleanSynopsis(comic.description);
   const seriesContent = SERIES_CONTENT[seriesSlug];
   return {
-    id: comic.id || undefined,
+    id: comic.id === '' ? undefined : comic.id,
     slug: comic.slug,
     seriesSlug,
     seriesTitle,
@@ -165,8 +165,8 @@ export async function getCatalogue(): Promise<Catalogue> {
         .map((c) => toIssueView(c, slug, title, fallbackFor.get(c.slug) ?? 0))
         .sort((a, b) => a.issueNumber - b.issueNumber);
       const content = SERIES_CONTENT[slug];
-      const first = issues[0] as IssueView;
-      const latest = issues[issues.length - 1] as IssueView;
+      const first = issues[0]!;
+      const latest = issues[issues.length - 1]!;
       series.push({
         slug,
         title,

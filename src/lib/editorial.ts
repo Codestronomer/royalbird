@@ -41,8 +41,8 @@ export const formatCatalogueNumber = (n: number): string => `RB ${String(Math.tr
 export const formatCatalogueRange = (numbers: number[]): string => {
   if (numbers.length === 0) return '';
   const sorted = [...numbers].sort((a, b) => a - b);
-  const first = sorted[0] as number;
-  const last = sorted[sorted.length - 1] as number;
+  const first = sorted[0]!;
+  const last = sorted[sorted.length - 1]!;
   if (first === last) return formatCatalogueNumber(first);
   return `RB ${String(first).padStart(3, '0')}–${String(last).padStart(3, '0')}`;
 };

@@ -44,7 +44,6 @@ export default function Cover({
       fill
       sizes={sizes}
       priority={priority}
-      quality={80}
       tone={tone}
     />
   );

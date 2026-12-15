@@ -18,7 +18,7 @@ export default function Statement({ children, attribution, href, linkLabel }: St
     <section className="rb-section rb-ground-royal rb-statement" aria-label="Statement">
       <div className="rb-wrap">
         <p className="rb-statement__text rb-display-l">{children}</p>
-        {(attribution || href) && (
+        {(Boolean(attribution) || Boolean(href)) && (
           <div className="rb-statement__foot">
             {attribution ? <span className="rb-label">{attribution}</span> : null}
             {href && linkLabel ? (

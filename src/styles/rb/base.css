@@ -22,31 +22,27 @@
 .rb *::after {
   box-sizing: border-box;
 }
-.rb img {
+.rb :where(img) {
   display: block;
   max-width: 100%;
 }
-.rb a {
+.rb :where(a) {
   color: inherit;
   text-decoration: none;
 }
-.rb button {
+.rb :where(button) {
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
-.rb h1,
-.rb h2,
-.rb h3,
-.rb h4 {
+.rb :where(h1, h2, h3, h4) {
   margin: 0;
   font-weight: 400;
 }
-.rb p {
+.rb :where(p) {
   margin: 0;
 }
-.rb ul,
-.rb ol {
+.rb :where(ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -230,24 +226,32 @@
 
 /* The spread: verso (type) 5 cols, recto (image) 7 cols bleeding to the outer
    edge. `--flip` mirrors it. Below 900px they stack, image first. */
+/* Line 1 is full-start and the 12 columns start at line 2 (wrap-start), so
+   column N starts at line N + 1. Verso = columns 1–5, recto = columns 7–12
+   plus the bleed track. */
+/* Both halves are pinned to row 1: with auto-placement a flipped spread (recto
+   starting in an earlier column than the verso) would drop to a second row. */
 .rb-spread__verso {
-  grid-column: 1 / span 5;
+  grid-column: wrap-start / span 5;
+  grid-row: 1;
   align-self: center;
 }
 .rb-spread__recto {
-  grid-column: 7 / full-end;
+  grid-column: 8 / full-end;
+  grid-row: 1;
   align-self: center;
   min-width: 0;
 }
 .rb-spread--flip .rb-spread__verso {
-  grid-column: 9 / -1;
+  grid-column: 9 / span 5;
 }
 .rb-spread--flip .rb-spread__recto {
-  grid-column: full-start / 9;
+  grid-column: full-start / 8;
 }
 
 @media (max-width: 899px) {
   .rb-page {
+    column-gap: 0; /* three tracks: margin, content, margin — no gutters */
     grid-template-columns:
       [full-start] var(--rb-margin)
       [wrap-start] minmax(0, 1fr)
@@ -265,6 +269,7 @@
   .rb-spread--flip .rb-spread__verso,
   .rb-spread--flip .rb-spread__recto {
     grid-column: wrap-start / wrap-end;
+    grid-row: auto;
   }
   .rb-spread__recto {
     order: -1;
