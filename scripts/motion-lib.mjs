@@ -8,12 +8,26 @@
  * animations; Firefox does not (yet), so it is the fallback check: content must stay
  * visible and in place when a timeline is unsupported.
  */
+import { existsSync } from 'node:fs';
 import { chromium, firefox, webkit } from '/Users/macbookpro/dev/royalbird/royalbird-fe/node_modules/@playwright/test/index.mjs';
 
 const ENGINES = { chromium, firefox, webkit };
 export const BASE = 'http://localhost:3002';
 
-export const launch = (engine = 'chromium') => ENGINES[engine].launch();
+// Playwright wants specific browser builds. When the exact one is not cached, fall back to a
+// compatible cached build (Firefox 1532 works). WebKit has no compatible cached build here:
+// run `npx playwright install webkit` to enable it; until then it is skipped.
+const CACHE = `${process.env.HOME}/Library/Caches/ms-playwright`;
+const FALLBACK = { firefox: `${CACHE}/firefox-1532/firefox/Nightly.app/Contents/MacOS/firefox` };
+
+export async function launch(engine = 'chromium') {
+  const type = ENGINES[engine];
+  if (!existsSync(type.executablePath())) {
+    if (FALLBACK[engine] && existsSync(FALLBACK[engine])) return type.launch({ executablePath: FALLBACK[engine] });
+    throw new Error(`ENGINE_UNAVAILABLE: ${engine} (run: npx playwright install ${engine})`);
+  }
+  return type.launch();
+}
 
 /** New page. `reduce: true` emulates prefers-reduced-motion: reduce. */
 export async function newPage(browser, { w = 1440, h = 900, mobile = w < 600, reduce = false, dark = false } = {}) {
@@ -115,7 +129,13 @@ export async function settledSweep(page, { step = 140, selector = '[data-reveal]
       for (let y = 0; y <= max; y += step) {
         scrollTo(0, y);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        await new Promise((r) => setTimeout(r, 40));
+        // Judge the resting state: let running CSS transitions (reveal-once) finish first.
+        // Scroll-linked animations never "finish", so only transitions are awaited.
+        const running = document.getAnimations().filter((a) => a.constructor.name === 'CSSTransition');
+        await Promise.race([
+          Promise.allSettled(running.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]);
         for (const el of document.querySelectorAll(selector)) {
           if (el.closest('[data-motion-live]') || el.hasAttribute('data-motion-live')) continue;
           const r = el.getBoundingClientRect();

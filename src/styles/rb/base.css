@@ -179,6 +179,9 @@
 
 .rb-section {
   padding-block: var(--rb-section-y);
+  /* Scrubbed spreads translate sideways; clip (not hidden: no scroll container, sticky still works)
+     so a transform can never create horizontal scroll. */
+  overflow-x: clip;
 }
 .rb-section--tight {
   padding-block: calc(var(--rb-section-y) * 0.6);

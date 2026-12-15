@@ -1,0 +1,192 @@
+/* ============================================================================
+   Royal Bird — Edition motion primitives (plans/README.md §5–§6).
+
+   Three kinds of motion live here:
+     1. Reveal once   [data-reveal]  armed by RevealRoot, CSS transitions
+     2. Scrub         .rb-scrub-*    CSS scroll/view timelines, no JavaScript
+     3. Shared bits   statement fill, scroll progress
+
+   Contract: content is VISIBLE by default. A hidden starting state exists only
+   (a) after JavaScript armed a below-the-fold element, or (b) inside both
+   @supports (animation-timeline) and prefers-reduced-motion: no-preference.
+   ============================================================================ */
+
+.rb {
+  --rb-reveal-dur: 560ms;
+  --rb-reveal-rule-dur: 700ms;
+}
+
+/* ---- 1. Reveal once ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hidden state: only for elements RevealRoot armed (they are below the fold). */
+  .rb [data-armed]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(var(--rb-y, 14px));
+  }
+  /* The transition runs only on the way in; arming itself is instant and off-screen. */
+  .rb [data-armed][data-revealed] {
+    transition:
+      opacity var(--rb-reveal-dur) var(--rb-ease-out) var(--rb-delay, 0ms),
+      transform var(--rb-reveal-dur) var(--rb-ease-out) var(--rb-delay, 0ms);
+  }
+  .rb [data-reveal-size='s'] {
+    --rb-reveal-dur: 380ms;
+  }
+
+  /* fade: opacity only */
+  .rb [data-reveal='fade'][data-armed]:not([data-revealed]) {
+    transform: none;
+  }
+
+  /* rule: draws left to right */
+  .rb [data-reveal='rule'][data-armed]:not([data-revealed]) {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .rb [data-reveal='rule'][data-armed][data-revealed] {
+    transform-origin: left;
+    transition: transform var(--rb-reveal-rule-dur) var(--rb-ease-in-out) var(--rb-delay, 0ms);
+  }
+
+  /* clip: an image reveals top to bottom */
+  .rb [data-reveal='clip'][data-armed]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+  }
+  .rb [data-reveal='clip'][data-armed][data-revealed] {
+    clip-path: inset(0);
+    transition: clip-path var(--rb-reveal-rule-dur) var(--rb-ease-in-out) var(--rb-delay, 0ms);
+  }
+}
+
+/* Reduced motion: fewer and gentler, not zero. A short fade, no movement, no delay. */
+@media (prefers-reduced-motion: reduce) {
+  .rb [data-armed]:not([data-revealed]) {
+    opacity: 0;
+  }
+  .rb [data-armed][data-revealed] {
+    transition: opacity 160ms var(--rb-ease-out);
+  }
+}
+
+@media print {
+  .rb [data-armed] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- 2. Scrub (scroll-driven, reversible, no JavaScript) ---------------------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rb-scrub-rise {
+      from {
+        transform: translateY(var(--rb-scrub-y, 28px));
+      }
+      to {
+        transform: none;
+      }
+    }
+    @keyframes rb-scrub-x {
+      from {
+        transform: translateX(var(--rb-scrub-x, -28px));
+      }
+      to {
+        transform: none;
+      }
+    }
+    @keyframes rb-scrub-parallax {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(var(--rb-parallax-y, 40px));
+      }
+    }
+    @keyframes rb-scrub-rule {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    /* `animation-timeline` always comes AFTER the `animation` shorthand, which resets it. */
+    .rb-scrub-rise {
+      animation: rb-scrub-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .rb-scrub-x {
+      animation: rb-scrub-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .rb-scrub-parallax {
+      animation: rb-scrub-parallax linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .rb-scrub-rule {
+      transform-origin: left;
+      animation: rb-scrub-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 80%;
+    }
+  }
+}
+
+/* ---- 3a. Document scroll progress (reading rule) ------------------------------ */
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rb-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .rb-scroll-progress {
+      transform-origin: left;
+      animation: rb-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* ---- 3b. The Royal statement: the sentence lights up as it crosses the page ------
+   Text goes from the muted tone to full, top line to bottom line, as it moves from
+   the lower edge of the viewport to its middle. Visible and complete without
+   support, with reduced motion, and in forced-colors mode (where transparent text
+   would vanish). */
+
+@keyframes rb-statement-fill {
+  to {
+    background-position: 0 0; /* motion-audit-ignore: one element, paint-only; the effect needs a gradient sweep */
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .rb-statement__text {
+      background-image: linear-gradient(180deg, var(--rb-fg) 0 50%, var(--rb-muted) 50% 100%);
+      background-size: 100% 200%;
+      background-position: 0 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: rb-statement-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 30% contain 30%;
+    }
+  }
+}

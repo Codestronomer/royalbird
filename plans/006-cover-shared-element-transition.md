@@ -1,0 +1,110 @@
+# 006 — Cover → issue page shared-element transition (spike)
+
+- **Status**: TODO
+- **Commit**: e62fae0
+- **Severity**: LOW (delight with real risk; ships only if reliable)
+- **Category**: Missed opportunities (spatial consistency)
+- **Owner**: agent V (wave 2, after 002 and 003 are merged)
+- **Estimated scope**: 3 new files, 2 edits
+
+Read `plans/README.md` first (vocabulary, rules, verification) and `docs/design/prototype-brief.md` §3.
+
+## Files you own
+
+- `src/components/rb/motion/transition-link.tsx` (new, client)
+- `src/components/rb/motion/transition-settled.tsx` (new, client)
+- `src/styles/rb/transitions.css` (created empty by the foundation; already imported in the layout)
+- `src/components/rb/cover.tsx` (use `TransitionLink` when `href` is set)
+- `src/components/rb/rb-shell.tsx` (mount `<TransitionSettled />` only)
+- `src/content/flags.ts` (add `ENABLE_COVER_TRANSITION = true`)
+
+Do not edit page components, `motion.css`, or the comics/home area files.
+
+## Problem
+
+Tapping a cover in a list or spread loads a different page with no sign of where you went. The cover you tapped *is* the cover on the destination page, so it should travel: lift out of the spread and land as the large cover on the issue page. That is spatial consistency, the best reason to animate there is.
+
+Tier: occasional (a reader opens an issue a handful of times per visit). The movement is on-screen (position and size change), so `ease-in-out` at 380ms is right.
+
+## Constraints that make this hard
+
+- Next.js 15.5 App Router navigates on the client. CSS cross-document `@view-transition` does not apply. The React `<ViewTransition>` component is not in stable React 19.2. So the transition has to be started by hand with `document.startViewTransition()`.
+- The update callback passed to `startViewTransition` must return a promise that resolves **after the new route has rendered**. Resolve it too early and you capture the old page; never resolve it and the page freezes.
+- A `view-transition-name` must be unique in the document at capture time.
+- Back/forward navigation must remain the browser default.
+
+## Target
+
+### Behaviour
+
+`TransitionLink` (wraps `next/link`, same props) intercepts a click only when **all** hold: `ENABLE_COVER_TRANSITION`, `document.startViewTransition` exists, `prefers-reduced-motion` is not `reduce`, the click is a plain primary-button click (no meta/ctrl/shift/alt, not middle), the link is same-origin, and the path starts with `/comics/` and does not end with `/read`. Otherwise it behaves exactly as a normal `Link`.
+
+On an intercepted click:
+
+1. Find the link's `.rb-cover` element. If there is not exactly one, fall back to a normal navigation.
+2. Set `style.viewTransitionName = 'rb-cover'` on it. Set `data-rb-vt="cover"` on `<html>`. Make sure no other element has the name: if the current page already has a `.rb-issue-cover` (clicking "Also from" on an issue page), set its `style.viewTransitionName = 'none'` first.
+3. `const t = document.startViewTransition(() => navigateAndWait(href))` where `navigateAndWait` calls `router.push(href)` and returns a promise that `TransitionSettled` resolves once `usePathname()` equals the target path and two animation frames have passed after the commit. **Hard timeout: 1500ms** resolves it anyway.
+4. On `t.finished` (success, skip or error) remove the inline name and the `data-rb-vt` attribute.
+
+`TransitionSettled` is a tiny client component that holds the pending resolver in module scope and resolves it from an effect keyed on `pathname`.
+
+### Styles (`transitions.css`)
+
+The destination only carries the name while a cover transition is running, so no duplicate-name problem can arise at rest:
+
+```css
+/* the issue page's large cover is the landing spot while a cover transition runs */
+html[data-rb-vt='cover'] .rb-issue-cover { view-transition-name: rb-cover; }
+
+/* ::view-transition pseudo-elements live on the root: custom properties defined on .rb
+   do not reach them, so these are literal values (same as --rb-ease-in-out). */
+::view-transition-group(rb-cover) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+::view-transition-old(rb-cover),
+::view-transition-new(rb-cover) { animation-duration: 380ms; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 180ms; }   /* rest of the page: quick crossfade */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+```
+
+Confirm the real class of the issue page's large cover (`.rb-issue-cover` per `src/components/rb/comics/issue-spread.tsx`); if the markup differs, STOP and report.
+
+### What does NOT run
+
+Back/forward; navigation to `/read`; links that are not covers; keyboard-modified clicks; any browser without the API (plain navigation).
+
+## Repo conventions to follow
+
+- Flags live in `src/content/flags.ts`. Components are small and named by role in `src/components/rb/motion/`.
+- `Cover` is used in series spreads (home and catalogue), the catalogue issue row, "Also from" and the menu sheet card; all of them should benefit without further edits.
+
+## Steps
+
+1. Create the two components and the CSS; add the flag.
+2. Use `TransitionLink` in `cover.tsx` for the `href` branch; mount `TransitionSettled` in `rb-shell.tsx`.
+3. Test every path below. If any acceptance item fails after a reasonable attempt, **revert your edits to `cover.tsx` and `rb-shell.tsx`, leave the new files, set the flag to `false`, and report why.** Do not ship a flaky transition.
+
+## Boundaries
+
+- No dependencies. No changes to route files or data fetching.
+- A transition may never delay navigation by more than the 1500ms safety timeout, and may never leave a page frozen or half-rendered.
+
+## Verification
+
+Chromium (Playwright), `/` → a series cover → `/comics/<slug>`, and `/comics` → cover → issue page, at 1440 and 390:
+
+- `document.getAnimations()` contains animations whose `effect.pseudoElement` starts with `::view-transition-group(rb-cover)` during the click (sample 100–200ms after click); the cover's bounding box on the destination at the end equals the destination cover's box.
+- Screenshots at ≈0, 120, 240 and 380ms after the click show the cover travelling and the rest of the page fading; the final frame equals a normal load of the issue page (pixel-compare the settled frame with a direct visit).
+- The destination page's own console and network are clean; no duplicate-name warning (`InvalidStateError` / "Unexpected duplicate view-transition-name" in the console).
+- Slow route: add `page.route('**/api/comics/**', r => setTimeout(() => r.continue(), 800))`: the transition holds, then completes; a route that never loads (`r.abort()`) resolves via the timeout and shows the normal error/404 page without freezing.
+- Back and forward: no transition, no stuck pseudo-elements; the `data-rb-vt` attribute is gone.
+- Click spam: three rapid clicks on different covers: the last navigation wins, no stuck state.
+- Reduced motion (`reduce: true`): plain navigation. Firefox and WebKit: either the transition works or the link is a plain navigation; nothing breaks.
+- Cmd/ctrl-click opens a new tab normally.
+- **Feel check**: record at 10% speed. The cover should read as one object changing size; if the old and new image visibly double-expose, ensure both covers use the same image URL and `object-fit: cover` at the same aspect ratio (they do: 663/1025). Look again the next day.
+- **Done when**: every item passes, or the flag is `false` with a written reason.

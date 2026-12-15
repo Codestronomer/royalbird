@@ -3,6 +3,7 @@
 import { useTheme } from '~/hooks/useTheme';
 import Masthead, { type LatestRelease } from '~/components/rb/masthead';
 import Colophon from '~/components/rb/colophon';
+import RevealRoot from '~/components/rb/motion/reveal-root';
 
 /**
  * Public site shell. The `.rb` root carries the Edition tokens and the colour
@@ -28,6 +29,7 @@ export default function RbShell({
       <Masthead latestRelease={latestRelease} />
       <div id="main-content">{children}</div>
       <Colophon />
+      <RevealRoot />
     </div>
   );
 }

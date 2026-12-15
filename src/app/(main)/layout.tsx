@@ -4,11 +4,13 @@ import "~/styles/landing-v2.css";
 import "~/styles/ink.css";
 import "~/styles/rb/tokens.css";
 import "~/styles/rb/base.css";
+import "~/styles/rb/motion.css";
 import "~/styles/rb/shell.css";
 import "~/styles/rb/home.css";
 import "~/styles/rb/comics.css";
 import "~/styles/rb/reader.css";
 import "~/styles/rb/editorial.css";
+import "~/styles/rb/transitions.css";
 import Script from "next/script";
 
 import { type Metadata } from "next";

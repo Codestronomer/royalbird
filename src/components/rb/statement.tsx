@@ -19,7 +19,11 @@ export default function Statement({ children, attribution, href, linkLabel }: St
       <div className="rb-wrap">
         <p className="rb-statement__text rb-display-l">{children}</p>
         {(Boolean(attribution) || Boolean(href)) && (
-          <div className="rb-statement__foot">
+          <div
+            className="rb-statement__foot"
+            data-reveal="fade"
+            style={{ '--rb-delay': '120ms' } as React.CSSProperties}
+          >
             {attribution ? <span className="rb-label">{attribution}</span> : null}
             {href && linkLabel ? (
               <Link href={href} className="rb-link">
