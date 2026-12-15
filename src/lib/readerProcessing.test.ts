@@ -14,7 +14,7 @@ describe('readerProcessingState', () => {
     expect(state.kind).toBe('preparing')
     expect(state.canRead).toBe(false)
     expect(state.percent).toBe(25)
-    expect(state.label).toBe('Preparing pages… 10/40')
+    expect(state.label).toBe('Preparing pages · 10 of 40')
   })
 
   it('is streamable as soon as some pages exist', () => {

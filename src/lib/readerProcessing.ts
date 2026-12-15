@@ -30,6 +30,10 @@ const progressPercent = (processed: number, total: number): number => {
   return clampPercent((processed / total) * 100)
 }
 
+/** "Preparing pages · 12 of 24"; without a known total just "Preparing pages". */
+const preparingLabel = (processed: number, total: number): string =>
+  total > 0 ? `Preparing pages · ${processed} of ${total}` : 'Preparing pages'
+
 /**
  * Derives the reader-facing processing state. Pages that have already rendered
  * are readable immediately (streaming), even while the comic is still being
@@ -62,8 +66,7 @@ export function readerProcessingState({
 
   // Any rendered page is readable right away, whatever the status.
   if (pagesLoaded > 0) {
-    const label =
-      pagesTotal > 0 ? `Preparing pages… ${pagesProcessed}/${pagesTotal}` : 'Preparing pages…'
+    const label = preparingLabel(pagesProcessed, pagesTotal)
     return { kind: 'streaming', percent, label, canRead: true }
   }
 
@@ -83,7 +86,7 @@ export function readerProcessingState({
     if (hasPdf) {
       // A PDF exists but the status has not caught up yet; keep checking —
       // the pdf-only ready path still needs status === 'completed'.
-      return { kind: 'preparing', percent, label: 'Preparing pages…', canRead: false }
+      return { kind: 'preparing', percent, label: preparingLabel(0, 0), canRead: false }
     }
     return {
       kind: 'unavailable',
@@ -95,6 +98,5 @@ export function readerProcessingState({
   }
 
   // pending / processing / other known statuses.
-  const label = pagesTotal > 0 ? `Preparing pages… ${pagesProcessed}/${pagesTotal}` : 'Preparing pages…'
-  return { kind: 'preparing', percent, label, canRead: false }
+  return { kind: 'preparing', percent, label: preparingLabel(pagesProcessed, pagesTotal), canRead: false }
 }

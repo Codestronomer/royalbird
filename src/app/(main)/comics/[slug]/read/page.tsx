@@ -1,27 +1,32 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { api } from '~/lib/api';
 import ImageComicReader from '~/components/comic/imageComicReader';
 import PdfComicReader from '~/components/comic/comicReaderWrapper';
 import ProcessingNotice from '~/components/comic/processingNotice';
+import EndOfIssue from '~/components/rb/reader/end-of-issue';
 import { readerProcessingState } from '~/lib/readerProcessing';
 import { useReadingProgress } from '~/hooks/useReadingProgress';
 import { useReaderManifestPolling, type ReaderPollSnapshot } from '~/hooks/useReaderManifestPolling';
-import type { ReaderManifest } from '~/types/comics';
+import { formatIssueNo, formatIssueTitle } from '~/lib/editorial';
+import type { ComicTitleDetail, ReaderManifest } from '~/types/comics';
 
-export default function ComicReadPage() {
+function ReaderPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
+  const searchParams = useSearchParams();
   const router = useRouter();
 
   const [manifest, setManifest] = useState<ReaderManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The series title and issue order, fetched once (§7.17).
+  const [titleDetail, setTitleDetail] = useState<ComicTitleDetail | null>(null);
 
-  const { initialPage, saveProgress } = useReadingProgress(manifest?.comic.id);
+  const { initialPage: savedPage, saveProgress, saveComplete } = useReadingProgress(manifest?.comic.id);
 
   // Once a manifest has loaded, a failed poll is not fatal: it counts towards
   // the stall cap in useReaderManifestPolling instead of ending the session.
@@ -41,10 +46,10 @@ export default function ComicReadPage() {
           pagesLoaded: response.data.pages.length,
         };
       }
-      if (!hasManifest.current) setError('This comic could not be found.');
+      if (!hasManifest.current) setError('This issue could not be loaded.');
       return null;
     } catch {
-      if (!hasManifest.current) setError('Failed to load the comic reader.');
+      if (!hasManifest.current) setError('This issue could not be loaded.');
       return null;
     } finally {
       setLoaded(true);
@@ -54,6 +59,20 @@ export default function ComicReadPage() {
   useEffect(() => {
     void fetchManifest();
   }, [fetchManifest]);
+
+  useEffect(() => {
+    if (!slug) return;
+    let cancelled = false;
+    api
+      .getComicTitle(slug)
+      .then((response) => {
+        if (!cancelled && response.success) setTitleDetail(response.data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   // Poll only while the manifest says we are still waiting on preparation.
   const shouldPoll = manifest != null &&
@@ -79,20 +98,79 @@ export default function ComicReadPage() {
     stalled,
   });
 
+  const seriesTitle = titleDetail?.seriesTitle ?? manifest?.comic.seriesTitle ?? manifest?.comic.title;
+  const issueNumber =
+    manifest?.comic.issueNumber ?? titleDetail?.issues.find((issue) => issue.slug === slug)?.issueNumber;
+
+  const issueLabel =
+    seriesTitle && issueNumber != null ? formatIssueTitle(seriesTitle, issueNumber) : undefined;
+
+  const nextIssue = useMemo(() => {
+    if (!titleDetail || issueNumber == null) return undefined;
+    const later = titleDetail.issues
+      .filter((issue) => (issue.issueNumber ?? 0) > issueNumber)
+      .sort((a, b) => (a.issueNumber ?? 0) - (b.issueNumber ?? 0));
+    return later[0];
+  }, [titleDetail, issueNumber]);
+
+  // ?page=N is the explicit initial page and takes precedence over saved
+  // progress; both are clamped once the page count is known.
+  const requestedPage = useMemo(() => {
+    const raw = Number(searchParams.get('page'));
+    return Number.isInteger(raw) && raw >= 1 ? raw : null;
+  }, [searchParams]);
+
+  // First positive count wins: a manifest with zero rendered pages falls back to its declared count.
+  const pageCount =
+    [manifest?.pages.length, manifest?.pageCount, manifest?.comic.pageCount].find(
+      (n): n is number => typeof n === 'number' && n > 0,
+    ) ?? 0;
+  const startPage = requestedPage ?? savedPage;
+  const initialPage = pageCount > 0 ? Math.min(Math.max(1, startPage), pageCount) : 1;
+
   const close = () => router.push(`/comics/${slug}`);
   const retry = () => {
     restart();
     void fetchManifest();
   };
 
-  if (error) {
+  const endScreen =
+    seriesTitle && issueNumber != null ? (
+      <EndOfIssue
+        seriesTitle={seriesTitle}
+        issueNumber={issueNumber}
+        seriesSlug={slug}
+        nextIssue={
+          nextIssue
+            ? {
+                slug: nextIssue.slug,
+                issueNumber: nextIssue.issueNumber,
+                coverImage: nextIssue.coverImage,
+              }
+            : undefined
+        }
+      />
+    ) : null;
+
+  if (error || (loaded && !manifest)) {
     return (
-      <main className="ink-reader-focus">
-        <div>
-          <p style={{ fontSize: '1.05rem', marginBottom: '1.5rem' }}>{error}</p>
-          <button onClick={close} className="lab-btn lab-btn-accent">
-            Back to comics
-          </button>
+      <main className="ink-reader-focus rb-reader-state rb-ground-night">
+        <div className="rb-reader-state__inner">
+          <p className="rb-display-m">This issue couldn&rsquo;t be loaded.</p>
+          <p className="rb-body rb-muted">
+            Check your connection and try again.
+          </p>
+          <div className="rb-reader-state__actions">
+            <button type="button" onClick={retry} className="rb-btn rb-btn--primary">
+              Try again
+            </button>
+            <button type="button" onClick={close} className="rb-btn rb-btn--secondary">
+              Back to the issue
+            </button>
+            <Link href="/comics" className="rb-link rb-link--plain">
+              Back to the comics
+            </Link>
+          </div>
         </div>
       </main>
     );
@@ -100,24 +178,8 @@ export default function ComicReadPage() {
 
   if (!manifest) {
     return (
-      <main className="ink-reader-focus">
-        <div style={{ textAlign: 'center' }}>
-          {loaded ? (
-            <p style={{ fontSize: '1.05rem', marginBottom: '1.5rem' }}>
-              This comic could not be found.
-            </p>
-          ) : (
-            <>
-              <Loader2 className="ink-spin" style={{ width: 28, height: 28, margin: '0 auto .75rem' }} />
-              <p className="ink-reader-sub">Preparing your reader…</p>
-            </>
-          )}
-          {loaded && (
-            <button onClick={close} className="lab-btn lab-btn-accent">
-              Back to comics
-            </button>
-          )}
-        </div>
+      <main className="ink-reader-focus rb-reader-state rb-ground-night">
+        <p className="rb-label">Opening the issue&hellip;</p>
       </main>
     );
   }
@@ -130,6 +192,9 @@ export default function ComicReadPage() {
         initialPage={initialPage}
         onClose={close}
         onPageChange={(page, percent) => saveProgress(page, percent)}
+        onComplete={() => saveComplete(pageCount)}
+        issueLabel={issueLabel}
+        endScreen={endScreen}
       />
     );
   }
@@ -142,7 +207,7 @@ export default function ComicReadPage() {
         comic={{
           id: manifest.comic.id,
           slug,
-          title: manifest.comic.title,
+          title: issueLabel ?? manifest.comic.title,
           issueNumber:
             manifest.comic.issueNumber !== undefined
               ? String(manifest.comic.issueNumber)
@@ -152,14 +217,32 @@ export default function ComicReadPage() {
     );
   }
 
+  // Preparing, failed or unavailable — the full-screen state (§7.17).
   return (
-    <main className="ink-reader-focus">
-      <div>
-        <ProcessingNotice state={state} onRetry={retry} />
-        <button onClick={close} className="lab-btn lab-btn-ghost" style={{ marginTop: '1.25rem' }}>
-          Back to the comic
-        </button>
+    <main className="ink-reader-focus rb-reader-state rb-ground-night">
+      <div className="rb-reader-state__inner">
+        {state.kind === 'unavailable' ? (
+          <ProcessingNotice state={state} onRetry={retry} />
+        ) : (
+          <>
+            {issueLabel && <p className="rb-label rb-num">{issueLabel}</p>}
+            <ProcessingNotice state={state} onRetry={retry} />
+          </>
+        )}
+        <div className="rb-reader-state__actions">
+          <button type="button" onClick={close} className="rb-btn rb-btn--secondary">
+            Back to the issue
+          </button>
+        </div>
       </div>
     </main>
+  );
+}
+
+export default function ComicReadPage() {
+  return (
+    <Suspense fallback={null}>
+      <ReaderPage />
+    </Suspense>
   );
 }

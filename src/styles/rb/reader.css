@@ -1,5 +1,396 @@
 /* ============================================================================
-   Edition — reader styles. Owner: Reader chrome, reader states, end-of-issue page.
-   Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
-   tokens.css and the shared primitives from base.css. Prefix every class rb-.
+   Edition — reader styles (direction.md §7.17, §8.4).
+   Owner: Reader chrome, reader states, end-of-issue screen, Read gate.
+
+   The reader markup keeps its legacy `ink-reader*` class names (ink.css is
+   shared and must not be edited), so the chrome is restyled here by
+   overriding those classes with `.rb`-prefixed selectors — two classes beat
+   ink.css's one. Palette tokens are used directly (--rb-reader,
+   --rb-night-ink, …) because the fixed reader surface sits outside the
+   Night ground sections.
    ============================================================================ */
+
+/* ---- control type fix -------------------------------------------------------
+   base.css's `.rb button { font: inherit }` is more specific than `.rb-btn` /
+   `.rb-link`, so classed controls inside the reader inherit the serif body
+   face instead of Public Sans. Restore the interface face here; the shared
+   fix belongs in base.css (reported). */
+.ink-reader .rb-btn,
+.rb-reader-state .rb-btn,
+.rb-readgate button {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+}
+.ink-reader .rb-link,
+.rb-readgate .rb-link {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-ui);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ink-reader .rb-reader-keys {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  font-weight: 600;
+}
+
+/* ---- focus on the dark surfaces ------------------------------------------
+   base.css sets outline colour from --rb-focus, which resolves to ink on
+   Paper — invisible on the reader's near-black canvas. */
+.rb .ink-reader :focus-visible,
+.rb .rb-reader-state :focus-visible {
+  outline: 2px solid var(--rb-night-ink);
+  outline-offset: 3px;
+}
+.rb .ink-reader-zone:focus-visible {
+  outline: 2px solid var(--rb-night-ink);
+  outline-offset: -4px;
+}
+
+/* ---- full-screen states: opening / preparing / unavailable / error ------- */
+
+.rb .rb-reader-state {
+  background: var(--rb-reader); /* the one near-black canvas (§6.2) */
+  color: var(--rb-night-ink);
+}
+.rb-reader-state__inner {
+  width: 100%;
+  max-width: 34rem;
+  display: grid;
+  gap: var(--rb-space-5);
+  justify-items: center;
+}
+.rb-reader-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rb-space-4);
+}
+
+/* ---- processing notice ----------------------------------------------------- */
+
+.rb-processing {
+  display: grid;
+  justify-items: center;
+  gap: var(--rb-space-4);
+  text-align: center;
+}
+.rb-processing .rb-display-m {
+  max-width: 24ch;
+}
+/* The issue-page gate: one quiet row on Paper. */
+.rb-processing--compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-2) var(--rb-space-4);
+  text-align: left;
+}
+.rb-processing__bar {
+  width: min(100%, 18rem);
+  height: 3px;
+  background: var(--rb-night-hairline);
+  overflow: hidden;
+}
+.rb-processing--compact .rb-processing__bar {
+  width: min(100%, 14rem);
+  background: var(--rb-line);
+}
+.rb-processing__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--rb-action);
+  transform-origin: 0 50%;
+}
+.rb-reader-state .rb-processing__bar > span,
+.rb .ink-reader .rb-processing__bar > span {
+  background: var(--rb-night-crimson);
+}
+
+/* ---- Read gate (issue page) ------------------------------------------------
+   The ready state is the page's one primary button; on mobile a fixed bar
+   repeats it while the inline button is off screen. */
+
+.rb-readgate {
+  min-width: 0;
+}
+.rb-readgate__sticky {
+  display: none;
+}
+@media (max-width: 899px) {
+  .rb-readgate__sticky {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    display: block;
+    padding: 12px var(--rb-margin) calc(12px + env(safe-area-inset-bottom));
+    background: var(--rb-bg);
+    border-top: 1px solid var(--rb-line);
+    opacity: 1;
+    transition: opacity 200ms var(--rb-ease-out);
+  }
+  .rb-readgate__sticky.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rb-readgate__sticky .rb-btn {
+    width: 100%;
+  }
+}
+
+/* ---- reader chrome (overrides for ink.css) ---------------------------------- */
+
+.rb .ink-reader {
+  background: var(--rb-reader);
+  color: var(--rb-night-ink);
+}
+
+/* Bars: solid, hairline-separated; they leave the picture with opacity only. */
+.rb .ink-reader-bar {
+  background: var(--rb-reader);
+  border-bottom: 1px solid var(--rb-night-hairline);
+  transition: opacity 200ms var(--rb-ease-out);
+}
+.rb .ink-reader-bar.is-bottom {
+  background: var(--rb-reader);
+  border-top: 1px solid var(--rb-night-hairline);
+  border-bottom: 0;
+}
+
+.rb .ink-reader-title {
+  font-family: var(--rb-font-serif);
+  font-size: var(--rb-fs-title);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--rb-night-ink);
+}
+.rb .ink-reader-sub {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rb-night-muted);
+}
+
+.rb .ink-reader-btn {
+  width: 44px;
+  height: 44px;
+  color: var(--rb-night-muted);
+  transition:
+    color var(--rb-dur-hover) var(--rb-ease-out),
+    background-color var(--rb-dur-hover) var(--rb-ease-out);
+}
+.rb .ink-reader-btn:focus-visible {
+  outline-color: var(--rb-night-ink);
+}
+.rb .ink-reader-btn:disabled {
+  opacity: 0.3;
+}
+.rb .ink-reader-btn.is-on {
+  color: var(--rb-night-crimson);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb .ink-reader-btn:hover {
+    color: var(--rb-night-ink);
+    background: rgb(237 231 218 / 0.08);
+  }
+}
+
+/* Page counter. */
+.rb .ink-reader-pager {
+  gap: 6px;
+  background: rgb(237 231 218 / 0.06);
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--rb-night-muted);
+}
+.rb .ink-reader-pager input {
+  color: var(--rb-night-ink);
+}
+.rb-reader-end-flag {
+  padding: 0 8px;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  font-weight: 600;
+  color: var(--rb-night-ink);
+}
+
+/* "Keys" entry point to the shortcuts dialog; desktop only. */
+.rb-reader-keys {
+  display: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  font-weight: 600;
+  color: var(--rb-night-muted);
+  transition: color var(--rb-dur-hover) var(--rb-ease-out);
+}
+.rb-reader-keys:focus-visible {
+  outline: 2px solid var(--rb-night-ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb-reader-keys:hover {
+    color: var(--rb-night-ink);
+  }
+}
+@media (min-width: 900px) {
+  .rb-reader-keys {
+    display: inline-flex;
+  }
+}
+
+/* Canvas and lock banner. */
+.rb .ink-reader-canvas {
+  background: var(--rb-reader);
+}
+.rb .ink-reader-lock {
+  gap: 8px;
+  background: var(--rb-crimson);
+  color: #fff;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  padding: 10px 16px;
+}
+
+/* Thumbnails panel. */
+.rb .ink-reader-thumbs {
+  background: var(--rb-night);
+  border-right: 1px solid var(--rb-night-hairline);
+}
+.rb .ink-reader-thumb {
+  border: 2px solid transparent;
+  background: var(--rb-night-raised);
+}
+.rb .ink-reader-thumb.is-current {
+  border-color: var(--rb-night-crimson);
+}
+.ink-reader-thumb-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--rb-font-sans);
+  font-size: 12px;
+  color: var(--rb-night-muted);
+}
+
+/* Bottom progress: the fill moves with transform (§7.17). */
+.rb .ink-reader-progress {
+  height: 2px;
+  background: var(--rb-night-hairline);
+}
+.rb .ink-reader-progress > span {
+  background: var(--rb-night-crimson);
+  transform-origin: 0 50%;
+  transition: transform 160ms linear;
+}
+.rb .ink-reader-progress-label {
+  padding: 6px 0;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rb-night-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---- keyboard shortcuts dialog --------------------------------------------- */
+
+.rb-keys {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--rb-space-5);
+  background: rgb(12 11 10 / 0.88);
+}
+.rb-keys__panel {
+  width: min(100%, 26rem);
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  gap: var(--rb-space-4);
+  background: var(--rb-night);
+  border: 1px solid var(--rb-night-hairline);
+  padding: var(--rb-space-6);
+}
+.rb-keys__panel:focus {
+  outline: none;
+}
+.rb-keys__list {
+  display: grid;
+}
+.rb-keys__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rb-space-4);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rb-night-hairline);
+}
+.rb-keys__keys {
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-small);
+  font-weight: 600;
+  color: var(--rb-night-ink);
+  white-space: nowrap;
+}
+.rb-keys__desc {
+  font-size: var(--rb-fs-body);
+  line-height: 1.5;
+  color: var(--rb-night-muted);
+  text-align: right;
+}
+
+/* ---- end of issue ----------------------------------------------------------- */
+
+/* Paged modes: the end screen replaces the canvas below the top bar. */
+.rb-eoi-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: var(--rb-space-6) var(--rb-space-5);
+}
+/* Continuous mode: the end screen sits in the scroll after the last page. */
+.rb-eoi-flow {
+  display: grid;
+  justify-items: center;
+  padding: var(--rb-space-8) var(--rb-space-5);
+  min-height: 50vh;
+}
+.rb .rb-eoi {
+  /* The Night ground class supplies the semantic tokens; the surface stays
+     on the reader canvas rather than Night's #141210. */
+  background: var(--rb-reader);
+  display: grid;
+  justify-items: center;
+  gap: var(--rb-space-5);
+  max-width: 34rem;
+  text-align: center;
+}
+.rb-eoi__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rb-space-4);
+}
+.rb-eoi__dispatch {
+  width: 100%;
+  max-width: 26rem;
+}

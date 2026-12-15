@@ -14,7 +14,7 @@ describe('ProcessingNotice', () => {
   it('shows progress while preparing', () => {
     const state = readerProcessingState({ status: 'processing', pagesTotal: 20, pagesProcessed: 5 })
     render(<ProcessingNotice state={state} />)
-    expect(screen.getByText('Preparing pages… 5/20')).toBeInTheDocument()
+    expect(screen.getByText('Preparing pages · 5 of 20')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25')
   })
 

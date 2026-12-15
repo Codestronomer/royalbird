@@ -22,6 +22,8 @@ import {
   Lock,
 } from 'lucide-react';
 import type { ReaderManifest, ReaderPage } from '~/types/comics';
+import { formatIssueTitle } from '~/lib/editorial';
+import ShortcutsHelp from '~/components/rb/reader/shortcuts-help';
 
 type ViewMode = 'single' | 'double' | 'continuous';
 
@@ -30,6 +32,12 @@ interface ImageComicReaderProps {
   initialPage?: number;
   onClose?: () => void;
   onPageChange?: (page: number, percent: number) => void;
+  /** Called once when the end-of-issue screen is first reached. */
+  onComplete?: () => void;
+  /** "Breach — No. 01" from the titles API; falls back to manifest fields. */
+  issueLabel?: string;
+  /** The end-of-issue screen, rendered after the last page. */
+  endScreen?: React.ReactNode;
 }
 
 const CONTROL_HIDE_DELAY = 3000;
@@ -49,6 +57,9 @@ export default function ImageComicReader({
   initialPage = 1,
   onClose,
   onPageChange,
+  onComplete,
+  issueLabel,
+  endScreen,
 }: ImageComicReaderProps) {
   const pages = manifest.pages;
   const isRtl = manifest.comic.readingDirection === 'rtl';
@@ -62,11 +73,17 @@ export default function ImageComicReader({
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [showControls, setShowControls] = useState(true);
   const [showThumbnails, setShowThumbnails] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [containerWidth, setContainerWidth] = useState(0);
+  // Reached the end-of-issue screen (paged: via next from the last page;
+  // continuous: scrolled past the last page).
+  const [atEnd, setAtEnd] = useState(false);
+  const completedRef = useRef(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
+  const endFlowRef = useRef<HTMLDivElement>(null);
   const controlTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const zoomRef = useRef<ReactZoomPanPinchRef | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -74,6 +91,12 @@ export default function ImageComicReader({
 
   const pageCount = pages.length || manifest.pageCount || 1;
   const readingProgress = pageCount > 0 ? (currentPage / pageCount) * 100 : 0;
+
+  const title =
+    issueLabel ??
+    (manifest.comic.seriesTitle && typeof manifest.comic.issueNumber === 'number'
+      ? formatIssueTitle(manifest.comic.seriesTitle, manifest.comic.issueNumber)
+      : manifest.comic.title);
 
   const scheduleHide = useCallback(() => {
     if (controlTimeoutRef.current) clearTimeout(controlTimeoutRef.current);
@@ -141,11 +164,27 @@ export default function ImageComicReader({
     enabled: viewMode === 'continuous',
   });
 
+  // Resume saved progress in continuous mode by scrolling to the start page.
+  useEffect(() => {
+    if (viewMode !== 'continuous' || initialPage <= 1) return;
+    virtualizer.scrollToIndex(initialPage - 1, { align: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const isSpreadAt = useCallback((page: number) => pages[page - 1]?.isDoubleSpread === true, [pages]);
+
+  const enterEnd = useCallback(() => {
+    setAtEnd(true);
+    if (!completedRef.current) {
+      completedRef.current = true;
+      onComplete?.();
+    }
+  }, [onComplete]);
 
   const goToPage = useCallback(
     (page: number) => {
       const next = Math.max(1, Math.min(page, pageCount));
+      setAtEnd(false);
       setCurrentPage(next);
       resetControlTimeout();
       if (viewMode === 'continuous') {
@@ -161,9 +200,14 @@ export default function ImageComicReader({
   }, [currentPage, goToPage, viewMode, isSpreadAt]);
 
   const goNext = useCallback(() => {
+    // From the last page, "next" opens the end-of-issue screen.
+    if (currentPage >= pageCount) {
+      if (endScreen) enterEnd();
+      return;
+    }
     const step = viewMode === 'double' ? (isSpreadAt(currentPage) ? 1 : 2) : 1;
     goToPage(currentPage + step);
-  }, [currentPage, goToPage, viewMode, isSpreadAt]);
+  }, [currentPage, goToPage, viewMode, isSpreadAt, pageCount, endScreen, enterEnd]);
 
   const cycleViewMode = useCallback(() => {
     setViewMode((prev) => (prev === 'single' ? 'double' : prev === 'double' ? 'continuous' : 'single'));
@@ -188,6 +232,14 @@ export default function ImageComicReader({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // While the shortcuts dialog is open it owns the keyboard.
+      if (showHelp) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setShowHelp(false);
+        }
+        return;
+      }
       switch (e.key) {
         case 'ArrowLeft':
         case 'ArrowUp':
@@ -226,6 +278,10 @@ export default function ImageComicReader({
         case 'C':
           toggleControls();
           break;
+        case '?':
+          e.preventDefault();
+          setShowHelp(true);
+          break;
         case 'Escape':
           if (showThumbnails) setShowThumbnails(false);
           else if (isFullscreen) void toggleFullscreen();
@@ -246,6 +302,7 @@ export default function ImageComicReader({
     cycleViewMode,
     showThumbnails,
     isFullscreen,
+    showHelp,
     resetControlTimeout,
     toggleControls,
   ]);
@@ -256,6 +313,19 @@ export default function ImageComicReader({
     const element = viewerRef.current;
     if (!element) return;
 
+    // The end-of-issue block sits after the last page; reaching it completes
+    // the issue. Test against the block's real position so image-load reflow
+    // cannot flip the state while the screen is on view.
+    if (endScreen) {
+      const endBlock = endFlowRef.current;
+      const canvasBottom = element.getBoundingClientRect().bottom;
+      const reached = endBlock
+        ? endBlock.getBoundingClientRect().top < canvasBottom - 40
+        : element.scrollHeight - (element.scrollTop + element.clientHeight) < 40;
+      if (reached) enterEnd();
+      else if (atEnd) setAtEnd(false);
+    }
+
     const items = virtualizer.getVirtualItems();
     const center = element.scrollTop + element.clientHeight / 2;
     const visible = items.find((item) => center >= item.start && center < item.end);
@@ -263,7 +333,7 @@ export default function ImageComicReader({
       const page = visible.index + 1;
       setCurrentPage((prev) => (prev === page ? prev : page));
     }
-  }, [viewMode, virtualizer]);
+  }, [viewMode, virtualizer, endScreen, enterEnd, atEnd]);
 
   // Touch: horizontal swipe navigates, a tap toggles the controls.
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
@@ -335,23 +405,25 @@ export default function ImageComicReader({
 
   if (pages.length === 0) {
     return (
-      <div className="ink-reader ink-reader-focus">
-        <div>
-          <p style={{ fontSize: '1.05rem', marginBottom: '.5rem' }}>
-            This comic isn&apos;t ready to read yet.
-          </p>
-          <p className="ink-reader-sub" style={{ display: 'block', marginBottom: '1.5rem' }}>
+      <main className="ink-reader-focus rb-reader-state rb-ground-night">
+        <div className="rb-reader-state__inner">
+          <p className="rb-display-m">This issue isn&rsquo;t ready to read yet.</p>
+          <p className="rb-body rb-muted">
             {manifest.comic.processingStatus === 'failed'
               ? 'Page processing failed. Please try again later.'
-              : 'Pages are still being prepared. Check back shortly.'}
+              : 'Its pages are still being prepared. Please check back soon.'}
           </p>
-          <button type="button" onClick={close} className="lab-btn lab-btn-accent">
-            Close
-          </button>
+          <div className="rb-reader-state__actions">
+            <button type="button" onClick={close} className="rb-btn rb-btn--secondary">
+              Back to the issue
+            </button>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
+
+  const showPagedEnd = viewMode !== 'continuous' && atEnd && endScreen != null;
 
   return (
     <div
@@ -367,10 +439,8 @@ export default function ImageComicReader({
               <X size={18} />
             </button>
             <div style={{ minWidth: 0 }} className="hidden sm:block">
-              <h1 className="ink-reader-title">{manifest.comic.title}</h1>
-              {typeof manifest.comic.issueNumber === 'number' && (
-                <span className="ink-reader-sub">Issue {manifest.comic.issueNumber}</span>
-              )}
+              <h1 className="ink-reader-title">{title}</h1>
+              <span className="ink-reader-sub">Royal Bird</span>
             </div>
           </div>
 
@@ -384,25 +454,29 @@ export default function ImageComicReader({
             >
               <ChevronLeft size={18} />
             </button>
-            <div className="ink-reader-pager">
-              <input
-                type="number"
-                value={currentPage}
-                min={1}
-                max={pageCount}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value === '') return;
-                  goToPage(parseInt(value, 10) || 1);
-                }}
-                aria-label="Page number"
-              />
-              <span>/ {pageCount}</span>
-            </div>
+            {atEnd ? (
+              <span className="rb-reader-end-flag rb-num">End</span>
+            ) : (
+              <div className="ink-reader-pager">
+                <input
+                  type="number"
+                  value={currentPage}
+                  min={1}
+                  max={pageCount}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === '') return;
+                    goToPage(parseInt(value, 10) || 1);
+                  }}
+                  aria-label="Page number"
+                />
+                <span>/ {pageCount}</span>
+              </div>
+            )}
             <button
               type="button"
               onClick={isRtl ? goPrev : goNext}
-              disabled={currentPage >= pageCount}
+              disabled={currentPage >= pageCount && endScreen == null}
               aria-label="Next page"
               className="ink-reader-btn"
             >
@@ -411,6 +485,14 @@ export default function ImageComicReader({
           </div>
 
           <div className="ink-reader-group">
+            <button
+              type="button"
+              onClick={() => setShowHelp(true)}
+              aria-haspopup="dialog"
+              className="rb-reader-keys"
+            >
+              Keys
+            </button>
             {viewMode !== 'continuous' && (
               <>
                 <button
@@ -475,93 +557,102 @@ export default function ImageComicReader({
         </div>
       )}
 
-      {/* Viewer */}
-      <div
-        ref={viewerRef}
-        className="ink-reader-canvas"
-        onScroll={handleScroll}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        {viewMode === 'continuous' ? (
-          <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
-            {virtualizer.getVirtualItems().map((item) => {
-              const page = pages[item.index];
-              if (!page) return null;
-              return (
-                <div
-                  key={page.pageNumber}
-                  data-index={item.index}
-                  ref={virtualizer.measureElement}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${item.start}px)`,
-                    paddingBottom: 16,
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={page.high ?? page.medium ?? page.thumb}
-                    srcSet={srcSetFor(page)}
-                    sizes="(max-width: 1024px) 100vw, 1000px"
-                    alt={page.altText ?? `Page ${page.pageNumber}`}
-                    loading={Math.abs(item.index - (currentPage - 1)) <= 1 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    style={{ margin: '0 auto', maxWidth: 1000, width: '95%', height: 'auto', display: 'block' }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <TransformWrapper
-            ref={zoomRef}
-            minScale={1}
-            maxScale={4}
-            doubleClick={{ mode: 'reset' }}
-            wheel={{ step: 0.1 }}
-          >
-            <TransformComponent
-              wrapperClass="!w-full !h-full"
-              contentClass="!w-full !h-full flex items-center justify-center"
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, padding: 16 }}>
-                {pagedPages.map((page) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={page.pageNumber}
-                    src={page.high ?? page.medium ?? page.thumb}
-                    srcSet={srcSetFor(page)}
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    alt={page.altText ?? `Page ${page.pageNumber}`}
-                    decoding="async"
-                    style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
-                  />
-                ))}
-              </div>
-            </TransformComponent>
-          </TransformWrapper>
-        )}
-      </div>
-
-      {/* Click zones for paged modes */}
-      {viewMode !== 'continuous' && (
+      {/* Viewer, or the end-of-issue screen once the reader has run out */}
+      {showPagedEnd ? (
+        <div className="rb-eoi-wrap">{endScreen}</div>
+      ) : (
         <>
-          <button
-            type="button"
-            aria-label="Previous page"
-            onClick={() => handleZone('prev')}
-            className="ink-reader-zone is-prev"
-          />
-          <button
-            type="button"
-            aria-label="Next page"
-            onClick={() => handleZone('next')}
-            className="ink-reader-zone is-next"
-          />
+          <div
+            ref={viewerRef}
+            className="ink-reader-canvas"
+            onScroll={handleScroll}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            {viewMode === 'continuous' ? (
+              <>
+                <div style={{ height: virtualizer.getTotalSize(), position: 'relative', width: '100%' }}>
+                  {virtualizer.getVirtualItems().map((item) => {
+                    const page = pages[item.index];
+                    if (!page) return null;
+                    return (
+                      <div
+                        key={page.pageNumber}
+                        data-index={item.index}
+                        ref={virtualizer.measureElement}
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          transform: `translateY(${item.start}px)`,
+                          paddingBottom: 16,
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={page.high ?? page.medium ?? page.thumb}
+                          srcSet={srcSetFor(page)}
+                          sizes="(max-width: 1024px) 100vw, 1000px"
+                          alt={page.altText ?? `Page ${page.pageNumber}`}
+                          loading={Math.abs(item.index - (currentPage - 1)) <= 1 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          style={{ margin: '0 auto', maxWidth: 1000, width: '95%', height: 'auto', display: 'block' }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+                {endScreen != null && <div className="rb-eoi-flow" ref={endFlowRef}>{endScreen}</div>}
+              </>
+            ) : (
+              <TransformWrapper
+                ref={zoomRef}
+                minScale={1}
+                maxScale={4}
+                doubleClick={{ mode: 'reset' }}
+                wheel={{ step: 0.1 }}
+              >
+                <TransformComponent
+                  wrapperClass="!w-full !h-full"
+                  contentClass="!w-full !h-full flex items-center justify-center"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, padding: 16 }}>
+                    {pagedPages.map((page) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={page.pageNumber}
+                        src={page.high ?? page.medium ?? page.thumb}
+                        srcSet={srcSetFor(page)}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        alt={page.altText ?? `Page ${page.pageNumber}`}
+                        decoding="async"
+                        style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }}
+                      />
+                    ))}
+                  </div>
+                </TransformComponent>
+              </TransformWrapper>
+            )}
+          </div>
+
+          {/* Click zones for paged modes */}
+          {viewMode !== 'continuous' && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous page"
+                onClick={() => handleZone('prev')}
+                className="ink-reader-zone is-prev"
+              />
+              <button
+                type="button"
+                aria-label="Next page"
+                onClick={() => handleZone('next')}
+                className="ink-reader-zone is-next"
+              />
+            </>
+          )}
         </>
       )}
 
@@ -602,18 +693,7 @@ export default function ImageComicReader({
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        display: 'grid',
-                        placeItems: 'center',
-                        color: 'rgba(255,255,255,.5)',
-                        fontSize: '.75rem',
-                      }}
-                    >
-                      {page.pageNumber}
-                    </span>
+                    <span className="ink-reader-thumb-num">{page.pageNumber}</span>
                   )}
                 </button>
               ))}
@@ -625,10 +705,13 @@ export default function ImageComicReader({
       {/* Bottom progress */}
       <div className={`ink-reader-bar is-bottom${showControls ? '' : ' is-hidden'}`}>
         <div className="ink-reader-progress">
-          <span style={{ width: `${readingProgress}%` }} />
+          <span style={{ transform: `scaleX(${readingProgress / 100})` }} />
         </div>
         <div className="ink-reader-progress-label">{Math.round(readingProgress)}% complete</div>
       </div>
+
+      {/* Keyboard shortcuts */}
+      {showHelp && <ShortcutsHelp onClose={() => setShowHelp(false)} />}
     </div>
   );
 }

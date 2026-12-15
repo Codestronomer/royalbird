@@ -55,6 +55,18 @@ export function useReadingProgress(comicId: string | undefined) {
       .catch(() => undefined);
   }, [comicId]);
 
+  /** Marks the issue as read to the end (end-of-issue screen, §7.17). */
+  const saveComplete = useCallback(
+    (lastPage: number) => {
+      if (!comicId) return;
+      latest.current = { page: lastPage, percent: 100 };
+      api
+        .saveReadingProgress({ comicId, lastPage, percent: 100, completed: true })
+        .catch(() => undefined);
+    },
+    [comicId]
+  );
+
   const saveProgress = useCallback(
     (page: number, percent: number) => {
       latest.current = { page, percent };
@@ -85,5 +97,5 @@ export function useReadingProgress(comicId: string | undefined) {
     };
   }, [flushProgress, flushEvents]);
 
-  return { initialPage, ready, saveProgress };
+  return { initialPage, ready, saveProgress, saveComplete };
 }
