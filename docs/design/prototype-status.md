@@ -1,0 +1,45 @@
+# Edition prototype — status
+
+Branch `design/edition` (worktree `royalbird-fe-edition`), served on port 3002. The current site stays on port 3001 from `royalbird-fe`. Both talk to the same API.
+
+## What's built
+
+Phases 1–4 of `direction.md` §12, as a first pass:
+
+| Area | Routes | Notes |
+|---|---|---|
+| Foundation | all | Tokens, Newsreader (optical size and real italics) + Public Sans, grounds (Paper / Sunk / Night / Royal), editorial formatters, catalogue loader |
+| Shell | all | Masthead and menu sheet, colophon, The Royal Bird Dispatch, branded 404 and error pages |
+| Home | `/` | Cover story with once-per-session reveal, series spreads, plates, journal teaser (hidden under 3 posts), statement |
+| Comics | `/comics`, `/comics/[slug]` | Catalogue of spreads and an issue index; issue page with credits, contents, "Also from" |
+| Reading | `/comics/[slug]/read` | Restyled reader, full-screen states, end-of-issue, shortcuts help, `?page=N`, "Continue" label, sticky mobile read bar |
+| Editorial | `/blog`, `/blog/[slug]`, `/about`, `/privacy`, `/terms` | Text-only journal, article template, Studio, legal template |
+
+Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / `ink.css`, and 19 unused components). The legacy CSS is still loaded because the reader, `ContentActions` and a few admin pages depend on it.
+
+## Deliberate departures from the spec
+
+- **Cover-story headline** uses `clamp(2rem, 1.2rem + 2.6vw, 3.75rem)` instead of `display-xl`: a cover line of about 70 characters cannot fit five columns at 7rem.
+- **Spread grid:** the shared helpers in `base.css` were off by one grid line and are corrected. Flipped spreads are pinned to row 1.
+- **Plates counter** reads "02 / 08" at rest, because the opener is plate 01.
+- **Journal** is text-only (`SHOW_POST_IMAGES = false` in `src/content/flags.ts`).
+- **Series logos** don't exist as files, so series titles are set in display type (`TODO(owner): series logo`).
+- **Catalogue numbers** RB 001–003 are assigned in `src/content/catalogue.ts` from publication order. Confirm them.
+
+## Needs you
+
+1. **Rebuild and restart the backend.** Two fixes are in source only: reading progress returns `null` instead of a 500 for first-time readers, and drafts are hidden from the public.
+2. **Confirm or rewrite the draft copy** in `src/content/catalogue.ts`: loglines and cover lines are placeholders written from the synopses.
+3. **Credits:** Breach shows only "Written by Sandra Green" because the CMS holds placeholders (John Doe, Jane Doe, Tim Buck) for artist, colourist and letterer. Enter real names in the admin.
+4. **Replace the images on two journal posts** (Spider-Man, a superhero silhouette) and remove the Unsplash photo inside "Typography as Character".
+5. **Journal posts contain emoji in their headings.** The Edition voice avoids them; edit the posts or strip them in the renderer.
+6. **Studio page content** the site cannot invent: founders, year founded, team portraits, work-in-progress images, animation pieces (`TODO(owner)` in `about/page.tsx`).
+7. **A high-resolution Breach No. 01 cover** (the file is 540px wide).
+8. **Series logo files** as transparent PNG or SVG.
+9. **Open decisions:** newsletter name, catalogue number format, display face (§13).
+
+## Known limits
+
+- Local issues have no processed pages, so the reader shows "This issue isn't ready to read yet." The reading states were checked with mocked manifests.
+- `ReadGate` and the reader still use some legacy `ink-*` class names; they are restyled from `reader.css`.
+- Dev mode returns HTTP 200 for draft journal URLs while rendering the 404 boundary with `noindex`; a production build returns a true 404.
