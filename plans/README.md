@@ -92,6 +92,8 @@ Stagger tables (set by `RevealRoot`; index capped at 5):
 
 Behaviour you can rely on: elements already in the viewport at load are never hidden (no flash); elements below the fold are hidden after hydration and revealed once as they enter; elements added later (client fetches, route changes) are picked up; with reduced motion they fade in over 160ms with no movement; in print everything is visible. Attributes it writes: `data-armed`, `data-revealed`.
 
+**Suspense boundaries:** server-rendered HTML inside a React Suspense boundary (a route's `loading.tsx`, or a server `<Suspense>`) is left static. React hydrates such a boundary after `RevealRoot` has run, at a moment it does not expose, and changing attributes first is a hydration mismatch. Development builds log one `RevealRoot:` warning when this happens. If a route must stream and still reveal, raise it with the orchestrator; never paper over it with `suppressHydrationWarning`. Journal articles had a legacy `loading.tsx` for this reason, and it has been removed.
+
 ### Scrub (CSS only)
 
 Add a class; set variables inline for exceptions:

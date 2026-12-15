@@ -25,6 +25,12 @@ Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / 
 - **Journal** is text-only (`SHOW_POST_IMAGES = false` in `src/content/flags.ts`).
 - **Series logos** don't exist as files, so series titles are set in display type (`TODO(owner): series logo`).
 - **Catalogue numbers** RB 001–003 are assigned in `src/content/catalogue.ts` from publication order. Confirm them.
+- **No loading spinner on journal articles.** The legacy `blog/[slug]/loading.tsx` ("Loading Blog post") was removed for three reasons:
+  - It isn't part of the Edition design.
+  - Its Suspense boundary left each article's end matter static on a direct visit (see `plans/README.md` §5).
+  - It made development return HTTP 200 for missing posts.
+
+  Articles are ISR pages (`revalidate = 60`), so a click now waits for the cached page instead of flashing a spinner.
 
 ## Needs you
 
@@ -42,4 +48,4 @@ Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / 
 
 - Local issues have no processed pages, so the reader shows "This issue isn't ready to read yet." The reading states were checked with mocked manifests.
 - `ReadGate` and the reader still use some legacy `ink-*` class names; they are restyled from `reader.css`.
-- Dev mode returns HTTP 200 for draft journal URLs while rendering the 404 boundary with `noindex`; a production build returns a true 404.
+- Draft and missing journal URLs return a true HTTP 404 in development and production, now that the article route no longer streams behind a `loading.tsx`.
