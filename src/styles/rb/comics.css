@@ -3,3 +3,616 @@
    Use semantic tokens (--rb-bg, --rb-fg, --rb-muted, --rb-line, …) from
    tokens.css and the shared primitives from base.css. Prefix every class rb-.
    ============================================================================ */
+
+/* ---- Catalogue: header (§8.2) --------------------------------------------- */
+
+.rb-cat-head {
+  padding-block: clamp(32px, 4.5vw, 72px) clamp(16px, 2vw, 24px);
+}
+
+.rb-cat-head__grid {
+  row-gap: var(--rb-space-4);
+  align-items: end;
+}
+
+.rb-cat-head__title {
+  grid-column: 1 / span 6;
+  min-width: 0;
+}
+
+.rb .rb-cat-head__h1 {
+  margin-top: var(--rb-space-3);
+}
+
+.rb-cat-head__aside {
+  grid-column: 7 / -1;
+  min-width: 0;
+  padding-bottom: 8px; /* sets the last baseline beside the h1's */
+}
+
+.rb-cat-head__intro {
+  text-wrap: pretty;
+}
+
+.rb .rb-cat-head__count {
+  margin-top: var(--rb-space-2);
+}
+
+/* ---- Catalogue: series spread (§8.2, §7.6) -------------------------------- */
+
+.rb-cat-series {
+  padding-block: clamp(28px, 3.5vw, 48px) clamp(44px, 4.5vw, 64px);
+}
+
+.rb .rb-cat-rule {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: clamp(28px, 3.5vw, 48px);
+}
+
+.rb-cat-spread {
+  row-gap: var(--rb-space-6);
+  align-items: start;
+}
+
+.rb-cat-verso {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.rb-cat-recto {
+  grid-column: 7 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+/* Mirrored spread: the recto moves to the left page, the verso to the right. */
+.rb-cat-series--flip .rb-cat-recto {
+  grid-column: 1 / span 6;
+}
+
+.rb-cat-series--flip .rb-cat-verso {
+  grid-column: 8 / -1;
+}
+
+.rb .rb-cat-kicker {
+  color: var(--rb-muted);
+}
+
+.rb .rb-cat-title {
+  margin-top: var(--rb-space-3);
+}
+
+.rb .rb-cat-logline {
+  margin-top: var(--rb-space-4);
+}
+
+.rb .rb-cat-synopsis {
+  max-width: 48ch;
+  margin-top: var(--rb-space-5);
+}
+
+.rb .rb-cat-synopsis p {
+  font-size: var(--rb-fs-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.rb .rb-cat-credits {
+  margin-top: var(--rb-space-6);
+}
+
+.rb .rb-cat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-4) var(--rb-space-5);
+  margin-top: var(--rb-space-6);
+}
+
+/* Every issue cover on the recto, in reading order. */
+.rb-cat-issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-6) var(--rb-gutter);
+}
+
+.rb-cat-issue {
+  width: min(220px, calc((100% - var(--rb-gutter)) / 2));
+  min-width: 0;
+}
+
+.rb-cat-issue .rb-cover {
+  width: 100%;
+}
+
+.rb .rb-cat-issue__label {
+  margin-top: var(--rb-space-4);
+}
+
+.rb .rb-cat-issue__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin-top: var(--rb-space-1);
+}
+
+.rb .rb-cat-dot {
+  color: var(--rb-muted);
+}
+
+/* ---- Catalogue: issue index (§8.2) ----------------------------------------- */
+
+.rb-cat-index {
+  padding-block: 0 clamp(56px, 7vw, 104px);
+}
+
+.rb-cat-index__head {
+  grid-column: 1 / span 3;
+  min-width: 0;
+}
+
+.rb .rb-cat-index__title {
+  margin-top: var(--rb-space-2);
+}
+
+.rb-cat-index__table {
+  grid-column: 4 / -1;
+  min-width: 0;
+}
+
+.rb-index {
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.rb-index thead th {
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--rb-line);
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--rb-muted);
+  white-space: nowrap;
+}
+
+.rb-index tbody tr {
+  border-bottom: 1px solid var(--rb-line);
+}
+
+.rb-index tbody th,
+.rb-index tbody td {
+  padding: 6px 12px;
+  vertical-align: middle;
+}
+
+.rb-index th.rb-index__cat,
+.rb-index td.rb-index__cat {
+  width: 24%;
+}
+
+.rb-index th.rb-index__date,
+.rb-index td.rb-index__date {
+  width: 20%;
+  white-space: nowrap;
+}
+
+.rb-index th.rb-index__pages,
+.rb-index td.rb-index__pages {
+  width: 14%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rb-index__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--rb-fs-body);
+  font-weight: 500;
+  line-height: 1.3;
+  transition: color var(--rb-dur-hover) var(--rb-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-index tbody tr:hover {
+    background: var(--rb-sunk);
+  }
+  .rb-index__link:hover {
+    color: var(--rb-accent-text);
+  }
+}
+
+/* ---- Catalogue: empty state ------------------------------------------------ */
+
+.rb-cat-empty {
+  padding-block: clamp(28px, 3.5vw, 48px) clamp(56px, 7vw, 104px);
+}
+
+.rb-cat-empty__body {
+  grid-column: 1 / span 7;
+  min-width: 0;
+  max-width: 52ch;
+}
+
+.rb .rb-cat-empty__body p {
+  margin-top: var(--rb-space-3);
+}
+
+/* ---- Issue page: running head (§8.3, §5.6) --------------------------------- */
+
+.rb-issue-runhead {
+  padding-top: clamp(20px, 2.5vw, 36px);
+}
+
+.rb .rb-issue-runhead__text {
+  padding-bottom: var(--rb-space-3);
+  border-bottom: 1px solid var(--rb-line);
+}
+
+/* ---- Issue page: spread (§8.3) --------------------------------------------- */
+
+.rb-issue-spread {
+  padding-block: clamp(28px, 3.5vw, 48px) clamp(48px, 6.5vw, 96px);
+}
+
+.rb-issue-grid {
+  row-gap: var(--rb-space-6);
+  align-items: start;
+}
+
+.rb-issue-cover {
+  grid-column: 1 / span 5;
+  min-width: 0;
+}
+
+.rb-issue-cover .rb-cover {
+  width: 100%;
+  max-width: 460px;
+}
+
+.rb-issue-body {
+  grid-column: 7 / -1;
+  min-width: 0;
+}
+
+.rb .rb-issue-kicker {
+  color: var(--rb-muted);
+}
+
+.rb .rb-issue-title {
+  margin-top: var(--rb-space-3);
+}
+
+.rb-issue-title__no {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--rb-numeral);
+}
+
+.rb .rb-issue-logline {
+  margin-top: var(--rb-space-4);
+}
+
+.rb .rb-issue-synopsis {
+  margin-top: var(--rb-space-5);
+}
+
+.rb .rb-issue-credits {
+  margin-top: var(--rb-space-6);
+}
+
+.rb .rb-issue-specs {
+  margin-top: var(--rb-space-5);
+}
+
+.rb .rb-issue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-3);
+  margin-top: var(--rb-space-6);
+}
+
+/* ---- Issue page: first pages, series contents, other series (§8.3) ------- */
+
+.rb-issue-more {
+  padding-bottom: clamp(56px, 7vw, 104px);
+}
+
+.rb-issue-more__stack {
+  display: grid;
+  gap: clamp(36px, 4.5vw, 56px);
+  padding-top: clamp(28px, 3.5vw, 44px);
+}
+
+.rb-issue-sub {
+  row-gap: var(--rb-space-4);
+  align-items: start;
+}
+
+.rb-issue-sub__label {
+  grid-column: 1 / span 3;
+  min-width: 0;
+}
+
+.rb-issue-sub__body {
+  grid-column: 4 / -1;
+  min-width: 0;
+}
+
+/* First pages (client island) */
+.rb-first-pages__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rb-space-4);
+}
+
+.rb-first-pages__item {
+  min-width: 0;
+}
+
+.rb-first-pages__link {
+  display: block;
+  min-height: 44px;
+}
+
+.rb-first-pages__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--rb-sunk);
+}
+
+.rb-first-pages__frame img {
+  object-fit: cover;
+  object-position: center top;
+  transition: opacity var(--rb-dur-hover) var(--rb-ease-out);
+}
+
+.rb .rb-first-pages__no {
+  display: block;
+  margin-top: var(--rb-space-2);
+  transition: color var(--rb-dur-hover) var(--rb-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-first-pages__link:hover .rb-first-pages__frame img {
+    opacity: 0.88;
+  }
+  .rb-first-pages__link:hover .rb-first-pages__no {
+    color: var(--rb-fg);
+  }
+}
+
+/* Also from Royal Bird */
+.rb-also__list {
+  display: grid;
+  gap: var(--rb-space-5);
+}
+
+.rb-also__item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: var(--rb-space-5);
+  align-items: start;
+}
+
+.rb-also__item + .rb-also__item {
+  padding-top: var(--rb-space-5);
+  border-top: 1px solid var(--rb-line);
+}
+
+.rb-also__item .rb-cover {
+  width: 96px;
+}
+
+.rb-also__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--rb-space-1);
+  min-width: 0;
+}
+
+.rb .rb-also__logline {
+  max-width: 56ch;
+  margin-bottom: var(--rb-space-2);
+}
+
+/* ---- Below 900px: the spread stacks, recto (or cover) first ---------------- */
+
+@media (max-width: 899px) {
+  .rb-cat-head {
+    padding-bottom: var(--rb-space-4);
+  }
+
+  .rb-cat-head__title,
+  .rb-cat-head__aside {
+    grid-column: 1 / -1;
+  }
+
+  .rb-cat-head__aside {
+    padding-bottom: 0;
+  }
+
+  .rb-cat-verso,
+  .rb-cat-series--flip .rb-cat-verso {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .rb-cat-recto,
+  .rb-cat-series--flip .rb-cat-recto {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    order: -1;
+  }
+
+  .rb-cat-issues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--rb-space-6) var(--rb-space-4);
+  }
+
+  .rb-cat-issue {
+    width: auto;
+  }
+
+  .rb-cat-index__head,
+  .rb-cat-index__table {
+    grid-column: 1 / -1;
+  }
+
+  .rb-cat-index__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--rb-space-3);
+    margin-bottom: var(--rb-space-4);
+  }
+
+  .rb .rb-cat-index__title {
+    margin-top: 0;
+  }
+
+  .rb-cat-empty__body {
+    grid-column: 1 / -1;
+  }
+
+  .rb-issue-cover {
+    grid-column: 1 / -1;
+  }
+
+  .rb-issue-cover .rb-cover {
+    max-width: min(72vw, 320px);
+  }
+
+  .rb-issue-body {
+    grid-column: 1 / -1;
+  }
+
+  .rb-issue-sub__label,
+  .rb-issue-sub__body {
+    grid-column: 1 / -1;
+  }
+
+  .rb-issue-sub {
+    row-gap: var(--rb-space-4);
+  }
+}
+
+/* ---- Below 600px: compact tables and lists -------------------------------- */
+
+@media (max-width: 599px) {
+  /* The index table becomes stacked rows; roles on the elements keep the table semantics. */
+  .rb-index {
+    display: block;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .rb-index thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .rb-index tbody {
+    display: block;
+    border-top: 1px solid var(--rb-line);
+  }
+
+  .rb-index tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'cat date'
+      'issue issue'
+      'pages pages';
+    column-gap: var(--rb-space-3);
+    padding: var(--rb-space-3) 0 var(--rb-space-4);
+  }
+
+  .rb-index tbody th,
+  .rb-index tbody td,
+  .rb-index th.rb-index__cat,
+  .rb-index td.rb-index__cat,
+  .rb-index th.rb-index__date,
+  .rb-index td.rb-index__date,
+  .rb-index th.rb-index__pages,
+  .rb-index td.rb-index__pages {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .rb-index td.rb-index__cat {
+    grid-area: cat;
+    align-self: center;
+  }
+
+  .rb-index td.rb-index__date {
+    grid-area: date;
+    justify-self: end;
+    align-self: center;
+    text-align: right;
+  }
+
+  .rb-index th.rb-index__issue {
+    grid-area: issue;
+    margin-top: 2px;
+  }
+
+  .rb-index td.rb-index__pages {
+    grid-area: pages;
+  }
+
+  .rb-index__link {
+    display: inline;
+    min-height: 0;
+  }
+
+  /* The whole row is the touch target on small screens. */
+  .rb-index__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .rb-first-pages__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--rb-space-5) var(--rb-space-4);
+  }
+}
+
+@media (max-width: 359px) {
+  .rb-cat-issues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-also__item {
+    grid-template-columns: 76px minmax(0, 1fr);
+    column-gap: var(--rb-space-4);
+  }
+
+  .rb-also__item .rb-cover {
+    width: 76px;
+  }
+}
