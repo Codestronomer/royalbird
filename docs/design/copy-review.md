@@ -10,7 +10,8 @@ Surfaces reviewed: home (studio hero, Now publishing spreads, plates, journal te
 - **Hero:** approved — kicker removed, poster contained and captioned, copy leading with the studio and naming the actual work.
 - **Journal:** keep the current posts for now; better content and structure come later.
 - **References named by the owner (the feel):** Giant Ant (giantant.ca), Studio Trigger (st-trigger.co.jp), Aardman (aardman.com), Cartoon Saloon (cartoonsaloon.ie). What we take from them is written into `direction.md` §4: a blunt identity line, characters and work on stage, craft and city visible, a feature-page layout, a wink where it earns one.
-- **Status:** applied to the static site copy and the hero/Studio layouts. Still pending studio facts: journal, legal copy, founders/team/history, plate titles and credits, press and submissions specifics.
+- **Studio facts confirmed by the owner:** Sandra Green is real; Royal Bird was launched in December 2025 by a team of three creatives; there is no animation work yet, only future plans; "inspired by African storytelling" means historical and contemporary African stories and characters, drawn mostly from the environment around the studio in Nigeria; Swapped keeps its original synopsis (or parts of it). These are now in the hero and Studio copy.
+- **Status:** applied to the static site copy and the hero/Studio layouts. Still pending: the three founders' names/roles/portraits, journal content, legal copy, plate titles and credits, press and submissions specifics.
 
 ## 1. Verdict
 

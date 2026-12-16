@@ -22,10 +22,10 @@ export default function StudioHero() {
             </h1>
 
             <p className="rb-hero__lead" data-rise={1}>
-              Royal Bird Studios makes comics and animated films in Abuja, Nigeria. Two series are
-              out: <strong>Breach</strong>, a science-fiction thriller about a thief named Onari with
-              a general already on her trail; and <strong>Swapped</strong>, a comedy about a lawyer
-              and a lobbyist who swap bodies at a Lagos festival.
+              Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Two series
+              are out: <strong>Breach</strong>, a science-fiction thriller about a thief named Onari
+              with a general already on her trail; and <strong>Swapped</strong>, a comedy about a
+              charismatic lawyer and a lobbyist who swap bodies at a Lagos festival.
             </p>
 
             <div className="rb-hero__actions" data-rise={2}>

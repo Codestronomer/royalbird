@@ -71,8 +71,9 @@ export default function AboutPage() {
           </h1>
           <div className="rb-studio-about__grid">
             <p className="rb-deck rb-studio-about__deck">
-              Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. It publishes
-              two ongoing series, Breach and Swapped, and makes animated films.
+              Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Launched in
+              December 2025 by three creatives, it publishes two ongoing series, Breach and
+              Swapped.
             </p>
             <div className="rb-studio-about__body">
               <p>
@@ -81,13 +82,16 @@ export default function AboutPage() {
                 Abuja — with a general already on their trail.
               </p>
               <p>
-                <strong>Swapped</strong> is a comedy with its feet in Lagos. A lawyer and a lobbyist
-                buy bracelets at a festival, swap bodies, and have to agree on how to swap back,
-                with an arranged marriage and a corporate power play closing in from Abuja.
+                <strong>Swapped</strong> is a comedy with its feet in Lagos. A charismatic lawyer and
+                a lobbyist buy bracelets at a festival, swap bodies, and have to agree on how to
+                swap back, with an arranged marriage and a corporate power play closing in from
+                Abuja.
               </p>
+              <p>Comics came first; animated work is planned.</p>
               <p>
-                The studio draws on African storytelling — its places, its humour, its futures — and
-                publishes comics made to read fast and land hard.
+                The studio draws on African storytelling — historical and contemporary African
+                stories and characters, and the world around it here in Nigeria — and publishes
+                comics made to read fast and land hard.
               </p>
               <div className="rb-studio-about__links">
                 <Link href="/comics/breach" className="rb-link">
@@ -99,7 +103,7 @@ export default function AboutPage() {
               </div>
             </div>
           </div>
-          {/* TODO(owner): founders, year founded, team and portraits (§8.7.2, §8.7.5, §9). */}
+          {/* TODO(owner): the three founders' names, roles and portraits (§8.7.2, §8.7.5, §9). */}
         </div>
       </section>
 

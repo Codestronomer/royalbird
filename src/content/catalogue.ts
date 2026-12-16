@@ -5,7 +5,8 @@
  * Loglines, issue synopses and cover lines here are written in the Edition's
  * confirmed voice: editorial structure, punchy comics-native copy, third person,
  * nothing invented beyond the existing synopses. An issue `synopsis` overrides the
- * CMS description until the CMS holds the final wording.
+ * CMS description until the CMS holds the final wording (Breach now; Swapped keeps
+ * the CMS synopsis, approved by the owner).
  * Credits are NOT stored here; they come from the CMS and placeholder names
  * ("John Doe") are filtered out by `buildCredits`.
  */
@@ -49,7 +50,7 @@ export const SERIES_CONTENT: Record<string, SeriesContent> = {
     },
   },
   swapped: {
-    logline: 'A lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree.',
+    logline: 'A charismatic lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree.',
     status: 'ongoing',
     keyArt: {
       url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCt0wwZmsTokwtWSCKHZy710dYzip9cuJgEVRa',
@@ -75,8 +76,7 @@ export const ISSUE_CONTENT: Record<string, IssueContent> = {
   },
   swapped: {
     catalogueNumber: 3,
-    synopsis:
-      "A lawyer and a lobbyist buy bracelets at a Lagos festival and walk away in each other's bodies. To swap back, both have to agree — which is tricky with an arranged marriage and a corporate power play in Abuja, and trickier still with love and jealousy in the mix.",
-    coverLine: 'Two strangers swap bodies at a Lagos festival. Agreeing to swap back is the hard part.',
+    // No synopsis override: the CMS synopsis is the approved copy for this issue.
+    coverLine: 'A lawyer and a lobbyist swap bodies at a Lagos festival, and both must agree to reverse it.',
   },
 };
