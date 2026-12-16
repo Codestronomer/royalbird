@@ -30,3 +30,17 @@ Scope: `git diff 1b59416..ce49d4c -- src/components/rb/motion/reveal-root.tsx` a
 **Accessibility** — the base.css exemption breadth (finding 1, LOW — currently latent, zero live leaks measured). The 160ms opacity fade is exactly the "gentler, not zero" behaviour STANDARDS asks for; only the blast radius of the exception is wrong, and the named two-line change removes the trap for every later plan.
 
 **Approve** — with the exception-narrowing fix recommended at the next touch of these files; nothing in it blocks the wave.
+
+---
+
+# Re-review at dee988b
+
+Re-ran only the reduced-motion checks the finding touches. Chromium, reduced-motion emulation; writes mocked.
+
+- **The carve-out is gone** (`base.css:717–727`): one unconditional rule zeroes `transition-duration` for every element and pseudo-element under reduce. `motion.css`'s reduce block now declares `.rb [data-armed][data-revealed] { transition: opacity 160ms var(--rb-ease-out) !important; }`, winning by specificity + importance.
+- **The fade still plays:** probed an armed element on `/` — after reveal under reduce, computed `transition-duration: 0.16s`, `transition-property: opacity`, opacity reaches 1.
+- **Leak sweep on the four pages I used before** (`/`, `/blog`, `/about`, the article, scrolled to the bottom in each): home, blog and about return **zero** transitions surviving reduce; the article returns exactly one survivor — `.rb-next__link` (armed+revealed) at `0.16s / opacity`, which is the intended reveal fade itself, not a leak. No non-opacity transition survives anywhere.
+
+Nothing adverse observed in the new end-of-issue gating (`data-eoi-played` + `backwards` fill): the reduced-motion pieces use the same gated selectors with a `!important` 160ms opacity-only fade, consistent with the exception pattern — its full behavioural pass belongs to plan 005's reviewer.
+
+**Verdict: Approve.** The original verdict stands and the LOW finding is lifted: the trap is closed — the only transition that can survive reduced motion is the intended 160ms opacity fade on a revealed element.

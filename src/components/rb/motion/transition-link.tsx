@@ -96,7 +96,7 @@ async function runCoverTransition(
     previous.cover.style.removeProperty('view-transition-name');
     previous.issueCover?.style.removeProperty('view-transition-name');
     root.removeAttribute('data-rb-vt');
-    cancelRouteCommit();
+    cancelRouteCommit(previous.run);
   }
   previous = { cover, issueCover, run };
 
@@ -127,7 +127,7 @@ async function runCoverTransition(
   record(diag);
 
   let settled = false;
-  const committed = awaitRouteCommit(hrefPath).then(() => {
+  const committed = awaitRouteCommit(hrefPath, run).then(() => {
     settled = true;
     diag.settledMs = Math.round(performance.now() - started);
   });
@@ -141,13 +141,18 @@ async function runCoverTransition(
         // route. No frame waits here: rendering is suppressed while this
         // callback's promise is pending.
         await Promise.race([committed, waitUntil(deadline)]);
-        if (!mine(cover)) return; // superseded by a newer navigation
+        // Superseded by a newer run: its registration owns the pending state
+        // now. Return without cancelling or skipping — a stale deadline must
+        // not clear a newer run's resolver (checked by run, not by element,
+        // because a newer click on a *different* cover leaves this cover's
+        // ownership intact).
+        if (activeRun !== run) return;
         if (!settled) {
           // The deadline won: the route never committed, so resolving now
           // would capture the old page as the "new" one — an old→old dissolve.
           // Skip instead; the navigation carries on and lands plainly.
           if (diag.resolvedBy === 'pending') diag.resolvedBy = 'skipped (deadline)';
-          cancelRouteCommit();
+          cancelRouteCommit(run);
           transition?.skipTransition();
           return;
         }
@@ -184,7 +189,7 @@ async function runCoverTransition(
     // startViewTransition itself failed (e.g. duplicate names): navigate plainly.
     diag.resolvedBy = 'error';
     diag.error = String(error).slice(0, 120);
-    cancelRouteCommit();
+    cancelRouteCommit(run);
     root.removeAttribute('data-rb-vt');
     clearNames();
     router.push(hrefPath);
