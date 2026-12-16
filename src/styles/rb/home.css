@@ -58,6 +58,11 @@
   color: var(--rb-fg);
 }
 
+/* Keep a hyphenated word whole so it never breaks across two display lines. */
+.rb-hero__keep {
+  white-space: nowrap;
+}
+
 .rb-hero__feature {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

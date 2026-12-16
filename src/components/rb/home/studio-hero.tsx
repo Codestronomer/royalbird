@@ -18,8 +18,9 @@ export default function StudioHero() {
       <section className="rb-section rb-ground-paper rb-hero" aria-labelledby="hero-title">
         <div className="rb-wrap">
           <h1 id="hero-title" className="rb-hero__headline" data-rise={0}>
-            Royal Bird Studios is a comics and animation studio. Comics, characters and the
-            occasional body swap.
+            Royal Bird Studios is a comics and animation studio.{' '}
+            <span className="rb-hero__keep">Hard-hitting</span> stories, sharp turns and the odd
+            bad decision.
           </h1>
 
           <div className="rb-hero__feature">
