@@ -127,3 +127,4 @@ Follow `plans/README.md` §7 on `/`, at 390, 768, 1440, light and dark. Specific
 
 - **Plates (owner request):** the opener is now the first slide of the row. There is one continuous gallery of eight plates, the counter runs 01 / 08, and the opener-unveil clip animation and separate opener markup/styles are gone. ArrowLeft / ArrowRight on the focused row step one plate (`plates-controls.tsx`). Details in `docs/design/direction.md` §7.9.
 - **Masthead (owner request, shell):** not part of this plan; see `docs/design/direction.md` §7.1 for the two-end bar.
+- **Home hero (owner request, after 08e0e54):** the cover story was replaced by the studio hero (`studio-hero.tsx`, `.rb-hero*`, `hero-reveal.tsx`). The parallax scrub moved with it to `.rb-hero__recto` (`--rb-parallax-y: 40px`); the first-view clip-in + rise still plays once per session. `cover-story.tsx`, `cover-reveal.tsx` and `continue-link.tsx` are removed.

@@ -1,6 +1,6 @@
 /* ============================================================================
    Edition — home styles (direction.md §7.5, §7.6, §7.9, §7.10, §7.11, §8.1).
-   Owner: Home page: cover story, series spread, plates, statement, journal teaser.
+   Owner: Home page: studio hero, series spread, plates, statement, journal teaser.
    Semantic tokens only, so every block works on Paper, Night, Royal and in dark mode.
    ============================================================================ */
 
@@ -15,20 +15,20 @@
 @media (max-width: 899px) {
   /* base.css `.rb-page` stacks with a gutter either side of the wrap column,
      which insets the text 16px more than `.rb-wrap` sections. Close the gap so
-     the cover story and the series spreads share the page margin with Plates
+     the studio hero and the series spreads share the page margin with Plates
      and the journal. */
-  .rb-page.rb-cover-story,
+  .rb-page.rb-hero__spread,
   .rb-page.rb-series-spread {
     column-gap: 0;
   }
 }
 
 @media (min-width: 900px) {
-  .rb-cover-story.rb-spread > .rb-cover-story__verso {
+  .rb-hero__spread.rb-spread > .rb-hero__verso {
     grid-column: 2 / span 5;
     align-self: start;
   }
-  .rb-cover-story.rb-spread > .rb-cover-story__recto {
+  .rb-hero__spread.rb-spread > .rb-hero__recto {
     grid-column: 8 / -1;
     align-self: start;
   }
@@ -46,31 +46,26 @@
   }
 }
 
-/* ---- Cover story (§7.5) ------------------------------------------------------ */
+/* ---- Studio hero (§7.5) ------------------------------------------------------ */
 
-.rb-cover-story-section {
+.rb-hero {
   padding-block: clamp(24px, 3.5vw, 56px) clamp(64px, 7vw, 112px);
 }
 
-.rb-cover-story.rb-spread {
+.rb-hero__spread.rb-spread {
   align-items: start;
   row-gap: var(--rb-space-6);
 }
 
-/* Desktop shows the key art on the recto; the mobile cover is hidden. */
-.rb-cover-story__cover {
-  display: none;
-}
-
-.rb-cover-story__kicker {
+.rb-hero__kicker {
   color: var(--rb-muted);
 }
 
-.rb .rb-cover-story__headline {
+.rb .rb-hero__headline {
   margin-top: var(--rb-space-4);
   font-family: var(--rb-font-serif);
   font-weight: 400;
-  /* display-l on phones, narrowed slightly so the cover line fits four lines at 390px. */
+  /* display-l on phones, narrowed slightly so the line fits four lines at 390px. */
   font-size: clamp(2.125rem, 1.3rem + 2.8vw, 2.5rem);
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -78,76 +73,71 @@
   overflow-wrap: break-word;
 }
 
-.rb-cover-story__credits {
-  margin-top: var(--rb-space-6);
-}
-.rb-cover-story__credits .rb-credits {
-  gap: var(--rb-space-4) var(--rb-space-6);
-}
-.rb-cover-story__credits dd {
-  font-size: var(--rb-fs-body);
-  line-height: 1.35;
+.rb-hero__deck {
+  margin-top: var(--rb-space-5);
+  max-width: 36ch;
+  color: var(--rb-fg);
 }
 
-.rb-cover-story__actions {
+.rb-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--rb-space-4) var(--rb-space-6);
   margin-top: var(--rb-space-6);
 }
-.rb-cover-story__links {
+.rb-hero__links {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--rb-space-2) var(--rb-space-5);
 }
-.rb-cover-story__links .rb-link {
+.rb-hero__links .rb-link {
   min-height: 44px;
   align-items: center;
 }
 
-.rb .rb-cover-story__meta {
+.rb .rb-hero__meta {
   margin-top: var(--rb-space-5);
 }
 
-.rb-cover-story__recto {
+.rb-hero__recto {
   min-width: 0;
 }
 
-.rb-cover-story__art {
+.rb-hero__art {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--rb-sunk);
 }
-.rb-cover-story__art img {
+.rb-hero__art img {
   object-fit: cover;
 }
 
-/* Reveal (§6.8): armed by CoverReveal only on the first view of the session. */
-.rb-reveal-play .rb-cover-story__art {
+/* Reveal (§6.8): armed by HeroReveal only on the first view of the session. */
+.rb-reveal-play .rb-hero__art {
   animation: rb-clip-in var(--rb-dur-reveal) var(--rb-ease-in-out) both;
 }
-.rb-reveal-play .rb-cover-story [data-rise] {
+.rb-reveal-play .rb-hero [data-rise] {
   animation: rb-rise 500ms var(--rb-ease-out) both;
 }
-.rb-reveal-play .rb-cover-story [data-rise='1'] {
+.rb-reveal-play .rb-hero [data-rise='1'] {
   animation-delay: 60ms;
 }
-.rb-reveal-play .rb-cover-story [data-rise='2'] {
+.rb-reveal-play .rb-hero [data-rise='2'] {
   animation-delay: 120ms;
 }
-.rb-reveal-play .rb-cover-story [data-rise='3'] {
+.rb-reveal-play .rb-hero [data-rise='3'] {
   animation-delay: 180ms;
 }
-.rb-reveal-play .rb-cover-story [data-rise='4'] {
+.rb-reveal-play .rb-hero [data-rise='4'] {
   animation-delay: 240ms;
 }
 
 @media (min-width: 900px) {
-  .rb .rb-cover-story__headline {
+  .rb .rb-hero__headline {
     margin-top: var(--rb-space-5);
     font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem);
     line-height: 1.04;
@@ -155,38 +145,29 @@
 }
 
 @media (max-width: 899px) {
-  .rb-cover-story__cover {
-    display: block;
-    /* The cover never crops: cap its width so its height stays under ~70vh. */
-    width: min(100%, calc(70vh * 663 / 1025));
-    margin-inline: auto;
-    margin-bottom: var(--rb-space-6);
-  }
-  .rb-cover-story__recto {
-    display: none;
-  }
-  .rb .rb-cover-story__headline {
+  /* The spread's recto (the poster) comes first on phones; the text follows. */
+  .rb .rb-hero__headline {
     margin-top: var(--rb-space-3);
   }
-  .rb-cover-story__credits {
-    margin-top: var(--rb-space-5);
+  .rb-hero__deck {
+    margin-top: var(--rb-space-4);
   }
-  .rb-cover-story__actions {
+  .rb-hero__actions {
     flex-direction: column;
     align-items: stretch;
     gap: var(--rb-space-3);
     margin-top: var(--rb-space-5);
   }
-  .rb-cover-story__read {
+  .rb-hero__cta {
     display: flex;
     width: 100%;
   }
-  .rb-cover-story__links {
+  .rb-hero__links {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--rb-space-1);
   }
-  .rb .rb-cover-story__meta {
+  .rb .rb-hero__meta {
     margin-top: var(--rb-space-4);
   }
 }

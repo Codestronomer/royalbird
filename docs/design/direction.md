@@ -38,7 +38,7 @@ Today the site is laid out like a large comic store: a slogan, card grids, filte
 
 *Edition* presents Royal Bird the way an independent press or a prestige label presents a short list: few things, each treated as an edition. Art leads. Type is calm and confident. Pages are paced like a magazine. Every issue carries a catalogue number and credits its makers.
 
-**The signature layout is the spread:** a typographic left page (verso) facing an image right page (recto), like an open comic. It's used for the home page's cover story, for each series and for each issue page.
+**The signature layout is the spread:** a typographic left page (verso) facing an image right page (recto), like an open comic. It's used for the home page's studio hero, for each series and for each issue page.
 
 **Touchstones** (for spirit, not imitation): the Criterion Collection's numbered spines and per-title treatment; the restraint of art-comics publishers such as Drawn & Quarterly and Fantagraphics; magazine feature openers; art books' numbered plates and captions.
 
@@ -315,7 +315,7 @@ All contrast ratios below were measured against WCAG 2.2.
 - **Key art:** show it at its native 16:9. When a layout must crop, use a stored focal point (`object-position`). Never letterbox.
 - **Plates:** native ratio, caption below, on Night.
 - **No text over images.** Credits and captions go below.
-- **Art direction by breakpoint:** the cover story uses key art at ≥ 900px and the issue cover below 900px.
+- **Art direction by breakpoint:** the studio hero uses the ensemble poster at every width: on the recto at ≥ 900px, full width above the text below 900px.
 - **Failures:** a missing image renders a block at the correct ratio with the title set in display type (Paper-sunk on Paper, a raised Night on Night). Never show a broken-image glyph.
 - **Source rules for the team:**
   - Covers ≤ 1600px wide and ≤ 800 KB.
@@ -344,7 +344,7 @@ Motion explains or confirms. Rare moments may be cinematic; frequent actions are
 | Button press | `scale(0.97)` | 120ms ease-out | Confirms the tap |
 | Text-link underline | `scaleX` 0 → 1 from the left | 220ms ease-out | Hover feedback (pointer devices) |
 | Linked cover | `translateY(-4px)`, deeper shadow | 280ms ease-out | Like lifting a book off the shelf (pointer devices) |
-| Cover story, first view | Art `clip-path: inset(0 0 100% 0)` → `inset(0)`; text rises 12px and fades in with a 60ms stagger | 900ms in-out; 500ms ease-out | A rare moment, once per session |
+| Studio hero, first view | Poster `clip-path: inset(0 0 100% 0)` → `inset(0)`; text rises 12px and fades in with a 60ms stagger | 900ms in-out; 500ms ease-out | A rare moment, once per session |
 | Mobile menu | Sheet fades in from −8px; links stagger 40ms | 360ms drawer | Used occasionally |
 | Plates row | Native scroll-snap; buttons scroll smoothly | Browser | User-driven |
 | Reader chrome | Opacity | 200ms ease-out | Gets out of the way |
@@ -365,7 +365,7 @@ New components live in `src/components/rb/`.
 - **Desktop (≥ 900px):** one 64px bar on Paper: sticky, solid background, with the masthead rule below. Two ends, not a left cluster:
   - Left end: the logo lockup (112–128px).
   - Right end: the navigation, Comics · Journal · Studio, in `ui` type and sentence case. The active item is underlined (1px, 6px offset).
-  - Far right (≥ 1200px), after the navigation and a 1px hairline: a crimson text link to the current release, "Breach No. 02 →". It's hidden on the home page, where the cover story carries the same link; the navigation then closes the bar alone.
+  - Far right (≥ 1200px), after the navigation and a 1px hairline: a crimson text link to the current release, "Breach No. 02 →". It's hidden on the home page, whose hero is the studio's; the navigation then closes the bar alone.
   - The space between the logo and the navigation is the bar's breathing room. Nothing sits beside the navigation on the left or beyond it on the right.
 - **Mobile (< 900px):** a 56px bar with the logo and a "Menu" text button (44 × 44 minimum). Nothing else.
 - **Menu sheet:** full height, on Paper, beneath the bar.
@@ -397,17 +397,19 @@ New components live in `src/components/rb/`.
 - On error, it renders the fallback block (§6.6).
 - Alt text: "Cover of Breach No. 02". When the cover is a link, the link's accessible name is the issue name.
 
-### 7.5 Cover story (home hero)
+### 7.5 Studio hero (home hero)
 - **Verso, 5 columns:**
-  - Kicker.
-  - The cover line in `display-xl`, three lines at most.
-  - Credits (label, then names).
-  - Primary "Read No. 02", plus the text link "Start at No. 01 →" when earlier issues exist.
-  - Meta line: "24 pages · About 5 minutes".
-- **Recto, 7 columns plus bleed:** the series' key art at 16:9, bleeding off the right edge and top-aligned with the kicker.
-- **Below 900px:** the issue cover at full width (max 70vh), then the kicker, the cover line in `display-l`, the credits and a full-width primary button.
-- **Data:** the latest released issue and its series' key art. The cover line comes from `coverLine`, falling back to `logline`, then to the first sentence of the synopsis. This hero is the only place the latest release, its series and its key art appear on the home page: Now publishing omits that series and Plates omits that artwork.
-- The largest image here is the page's LCP, so give it `priority` and accurate `sizes`.
+  - Kicker: "The studio".
+  - The studio line in `display-xl`, three lines at most: "Comics and animation from Abuja."
+  - Deck (italic): "Royal Bird Studios makes comics and animated films, inspired by African storytelling."
+  - Primary "About the studio" (`/about`), plus the text link "Read our comics →" (`/comics`).
+  - Meta line: "Comics & animation studio · Abuja, Nigeria".
+- **Recto, 7 columns plus bleed:** the studio's ensemble poster (art-1) at 16:9, bleeding off the right edge and top-aligned with the kicker. It carries the parallax exit lag (`--rb-parallax-y: 40px`) like other scrub layers.
+- **Below 900px:** the poster at full width (16:9, the spread's recto order), then the kicker, the studio line in `display-l`, the deck, a full-width primary button, the text link and the meta line.
+- **Why (owner decision):** the first section highlights the studio itself instead of the latest release. A release hero repeated the same release, series and artwork that Now publishing and Plates also carried; with the hero on the studio, every series appears once in Now publishing and every artwork appears once on the page.
+- **Nothing repeats on the page:** the hero's poster is left out of Plates (the remaining plates are renumbered 01… within the page).
+- **First view of the session:** the poster clips in and the text rises once (see §6.8); afterwards the hero is static.
+- The poster is the page's LCP, so give it `priority` and accurate `sizes`.
 
 ### 7.6 Series spread
 - **Text side:**
@@ -434,7 +436,7 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
   - Plate height `clamp(240px, 42vw, 560px)`, width from the ratio; 24px gap; scroll-padding at the page margin.
   - A caption below each plate: the label "PLATE 04" plus small text. Numbering runs 01–08 across the whole row.
   - The plate nearest its snap line is at full strength; its neighbours rest dimmed (0.55, 0.97 scale) through the scroll-linked focus animation.
-  - Nothing repeats on the page: a plate whose artwork is the cover story's key art is left out of the home gallery and the rest are renumbered within the page.
+  - Nothing repeats on the page: the home hero's ensemble poster is left out of the home gallery (the remaining plates are renumbered 01… within the page).
 - **Controls:** Previous / Next step one plate with a smooth scroll (instant under reduced motion); ArrowLeft / ArrowRight on the focused row do the same; the counter tracks the nearest plate (01 / 08 at rest).
 - **Accessibility:** the row is a scroll region (`role="region"`, `aria-label="Plates"`), focusable, and arrow keys step it.
 - No autoplay, no letterboxing, no overlays.
@@ -501,7 +503,7 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
   - The label "END OF BREACH NO. 01".
   - The next issue's cover with the primary "Continue to No. 02". If there's no next issue: "No. 03 is in the works", with The Dispatch signup.
   - Secondary: "Back to the series".
-- **Continue reading:** with saved progress, the issue page's primary action becomes "Continue No. 01 — p. 12", and the home cover story adds a text link.
+- **Continue reading:** with saved progress, the issue page's primary action becomes "Continue No. 01 — p. 12".
 
 ### 7.18 System pages
 - 404 and error pages on Paper, rendered inside the site shell.
@@ -523,9 +525,9 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
 | # | Section | Ground |
 |---|---|---|
 | 1 | Masthead | Paper |
-| 2 | Cover story (§7.5) | Paper |
-| 3 | Now publishing: one series spread per remaining series (§7.6) — the cover story's series does not repeat here; the section is omitted if no series remains | Paper |
-| 4 | Plates (§7.9): every plate except artwork already shown as the cover story's key art | Night |
+| 2 | Studio hero (§7.5) | Paper |
+| 3 | Now publishing: one series spread per series (§7.6); "No issues are published yet." if there are none | Paper |
+| 4 | Plates (§7.9): every plate except the studio hero's poster, which is already on the page | Night |
 | 5 | From the journal: a lead and 3 entries; hidden until there are three real posts | Paper |
 | 6 | Statement (§7.10) | Royal |
 | 7 | The Dispatch (§7.13) | Paper-sunk |
@@ -540,15 +542,17 @@ DESKTOP, 1440
 
 ▲ ROYAL BIRD              Comics    Journal    Studio
 ────────────────────────────────────────────────────────────────────────────
-BREACH · NO. 02 · NEW        ┌──────────────────────────────────────────────
+THE STUDIO                   ┌──────────────────────────────────────────────
                              │
-Two thieves, one High        │
-Rise City, and a general     │          KEY ART · 16:9
-already on their trail.      │          bleeds off the right edge →
-                             │
-WRITTEN BY  Name             └──────────────────────────────────────────────
-ART BY      Name
-[ Read No. 02 ]   Start at No. 01 →              24 pages · About 5 minutes
+Comics and                   │
+animation from Abuja.        │     ENSEMBLE POSTER · 16:9
+                             │     bleeds off the right edge →
+Royal Bird Studios makes     │
+comics and animated films,   │
+inspired by African          │
+storytelling.                └──────────────────────────────────────────────
+[ About the studio ]   Read our comics →
+Comics & animation studio · Abuja, Nigeria
 
 ════════════════════════════════════════════════════════════════════════════
 ────────────────────────────────────────────────────────────────────────────
@@ -569,17 +573,19 @@ MOBILE, 390
 ▲ ROYAL BIRD          Menu
 ──────────────────────────
 ┌────────────────────────┐
-│                        │
-│      COVER No. 02      │
+│  ENSEMBLE POSTER 16:9  │
 │      full width        │
-│                        │
 └────────────────────────┘
-BREACH · NO. 02 · NEW
-Two thieves, one High
-Rise City, and a general
-already on their trail.
-[       Read No. 02      ]
-```
+THE STUDIO
+Comics and
+animation from Abuja.
+Royal Bird Studios makes
+comics and animated films,
+inspired by African
+storytelling.
+[     About the studio     ]
+Read our comics →
+Comics & animation studio · Abuja, Nigeria
 
 ### 8.2 Comics `/comics` (the catalogue)
 - **Header (Paper):** the kicker "THE CATALOGUE", "Comics" in `display-l`, a one-line introduction and a count line: "2 series · 3 issues · 73 pages".
@@ -660,12 +666,12 @@ As specified in §7.18.
 | `catalogueNumber` | Issue | Kickers, lists, index | — | Derive it from publication order in the frontend now; store it later |
 | `issueNumber` | Issue | Everywhere | Exists | Display it as "No. 02" |
 | `seriesTitle`, series slug | Issue | Everywhere | Exists (titles API) | Use these instead of the free-text `title` |
-| `logline` | Series, issue | Cover story, spreads, deck | — | Add it (≤ 25 words). Fallback: the first sentence of the synopsis |
-| `coverLine` | Issue (optional) | Cover story | — | Add it. Fallback: `logline` |
+| `logline` | Series, issue | Spreads, deck | — | Add it (≤ 25 words). Fallback: the first sentence of the synopsis |
+| `coverLine` | Issue (optional) | — (was the cover story; studio hero does not use it) | — | Add it. Fallback: `logline` |
 | `description` | Issue | Issue page | Exists | Fix casing and punctuation (Breach No. 02's synopsis has a sentence starting in lower case and no final full stop). Collapse line breaks (Swapped's) |
 | Credits: `writer`, `artist`, `colourist`, `letterer`, `coverArtist`, `editor` | Issue | Credits | `writer` and `artist` exist | Add the rest. "John Doe" on Breach is a placeholder. Normalise casing |
 | `cover` with width and height | Issue | Covers | URL only | Store the dimensions; enforce the §6.6 source rules |
-| `keyArt` (url, width, height, focal point, credit) | Series | Cover story, plates | Hard-coded in `featured-art.ts` | A typed content file first, data later |
+| `keyArt` (url, width, height, focal point, credit) | Series | Data only (the loads key art; plates use their own list) | Hard-coded in `featured-art.ts` | A typed content file first, data later |
 | `seriesLogo` | Series | Titles | Baked into the covers | Export a transparent PNG or SVG per series |
 | `releaseStatus`, `releaseDate` | Issue | Status, forthcoming | `availability: "Completed"` | Add released or forthcoming, with a date or season |
 | Preview pages | Issue | First pages | The reader manifest (once processed) | Use pages 1–4 |
@@ -720,7 +726,7 @@ As specified in §7.18.
 |---|---|
 | 0 — Fix what's broken (in progress) | Mobile nav overflow; heavy images and graceful fallbacks; reader polling, full-screen states and contrast; reading progress for first-time readers; contact details; branded 404 and error pages; zero counts; iOS input zoom; empty contents |
 | 1 — Foundations | `tokens.css`, fonts and base element styles; Button, Label, rules and `CoverImage`; utilities (`formatIssueTitle`, `catalogueNumber`, long and compact dates, the logline fallback); the Masthead with its menu sheet; the Colophon |
-| 2 — Home | Cover story, series spread, contents list, credits, plates, statement, The Dispatch |
+| 2 — Home | Studio hero, series spread, contents list, credits, plates, statement, The Dispatch |
 | 3 — Comics | Catalogue page, issue page, reader states, end of issue, continue reading |
 | 4 — Editorial | Journal, article, Studio, the legal template, the 404 and error restyle |
 | 5 — Clean-up | Remove Anton, the legacy CSS (`lab.css`, `landing-v2.css`, `ink.css` and the public-site Tailwind overrides) and the 19 unused components |
@@ -754,7 +760,7 @@ As specified in §7.18.
 |---|---|---|---|---|
 | 5 | Newsletter name | The Royal Bird Dispatch / other | The Royal Bird Dispatch | Phase 2 |
 | 6 | Catalogue number format | RB 001 / other | RB 001 | Phase 1 |
-| 7 | Cover-story art | Chosen per release | Breach: art-5 (the sunset standoff); Swapped: art-8 | Phase 2 |
+| 7 | Series key art | Chosen per series | Breach: art-5 (the sunset standoff); Swapped: art-8 | Phase 2 |
 | 8 | Display face | Newsreader only / license a display serif | Start with Newsreader | After the prototype review |
 | 9 | Series logo files | Export transparent logos | Yes | Phase 2 |
 | 10 | Loglines, cover lines and full credits | The writers supply them | — | Phase 2 |
@@ -771,10 +777,10 @@ Bold marks files outside the §6.6 source rules.
 | `breach-cover` (art-2) | The Breach crew on orange | 2560 × 1440 | 16:9 | 0.2 MB JPEG | Plate; alternative key art |
 | `breach-1` (art-3) | The two leads in a green panel | 5342 × 3000 | 16:9 | **7.2 MB PNG** | Plate |
 | `breach-art-a` (art-4) | A dive through an electric burst | 4800 × 2700 | 16:9 | **11.7 MB PNG** | Plate |
-| `breach-art-b` (art-5) | Standoff at sunset | 4800 × 2700 | 16:9 | **15.6 MB PNG** | Cover-story key art (Breach) |
+| `breach-art-b` (art-5) | Standoff at sunset | 4800 × 2700 | 16:9 | **15.6 MB PNG** | Series key art (Breach) |
 | `breach-2` (art-6) | Action panel with speed lines | 5342 × 3000 | 16:9 | **10.7 MB PNG** | Plate |
 | `breach-art-c` (art-7) | Close-up, red-lit panel | 4800 × 2700 | 16:9 | **12.4 MB PNG** | Plate |
-| `swapped` (art-8) | The Swapped trio | 2560 × 1440 | 16:9 | 0.6 MB JPEG | Cover-story key art (Swapped) |
+| `swapped` (art-8) | The Swapped trio | 2560 × 1440 | 16:9 | 0.6 MB JPEG | Plate |
 | Cover RB 001 | Breach No. 01 | **540 × 835** | 0.647 | 0.1 MB JPEG | Needs a high-resolution file |
 | Cover RB 002 | Breach No. 02 | 2556 × 4047 | 0.632 | 2.3 MB JPEG | OK; optimise |
 | Cover RB 003 | Swapped No. 01 | 2716 × 4202 | 0.646 | **12.2 MB PNG** | Optimise (it causes broken images today) |
@@ -783,7 +789,7 @@ Bold marks files outside the §6.6 source rules.
 
 - **Catalogue number:** the imprint-wide edition number (RB 001), like a spine number.
 - **Colophon:** the block of credits and publishing details; here, also the footer.
-- **Cover line:** the one-sentence hook in the home page's cover story.
+- **Cover line:** the one-sentence hook for an issue (`coverLine` in the catalogue); no longer shown on the home page since the studio hero replaced the cover story.
 - **Deck:** the italic sentence under a headline.
 - **Ground:** a section's background: Paper, Night or Royal.
 - **Kicker:** the short label above a headline.

@@ -10,7 +10,7 @@ Phases 1–4 of `direction.md` §12, as a first pass:
 |---|---|---|
 | Foundation | all | Tokens, Newsreader (optical size and real italics) + Public Sans, grounds (Paper / Sunk / Night / Royal), editorial formatters, catalogue loader |
 | Shell | all | Masthead and menu sheet, colophon, The Royal Bird Dispatch, branded 404 and error pages |
-| Home | `/` | Cover story with once-per-session reveal, series spreads, plates, journal teaser (hidden under 3 posts), statement |
+| Home | `/` | Studio hero with once-per-session reveal, series spreads, plates, journal teaser (hidden under 3 posts), statement |
 | Comics | `/comics`, `/comics/[slug]` | Catalogue of spreads and an issue index; issue page with credits, contents, "Also from" |
 | Reading | `/comics/[slug]/read` | Restyled reader, full-screen states, end-of-issue, shortcuts help, `?page=N`, "Continue" label, sticky mobile read bar |
 | Editorial | `/blog`, `/blog/[slug]`, `/about`, `/privacy`, `/terms` | Text-only journal, article template, Studio, legal template |
@@ -19,10 +19,10 @@ Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / 
 
 ## Deliberate departures from the spec
 
-- **Cover-story headline** uses `clamp(2rem, 1.2rem + 2.6vw, 3.75rem)` instead of `display-xl`: a cover line of about 70 characters cannot fit five columns at 7rem.
+- **Studio hero:** the home page's first section highlights the studio itself ("Comics and animation from Abuja.", the studio deck, About the studio / Read our comics, the ensemble poster) instead of the latest release (owner decision: the release hero was the same content Now publishing and Plates carried). Its headline uses `clamp(2rem, 1.2rem + 2.6vw, 3.75rem)` instead of `display-xl` so the three-line line fits five columns.
 - **Spread grid:** the shared helpers in `base.css` were off by one grid line and are corrected. Flipped spreads are pinned to row 1.
-- **Plates is one gallery:** the ensemble poster is the first slide of the row (plate 01), not a separate opener above it; the counter runs 01 / 08. Arrow keys on the focused row step one plate.
-- **Home shows no content twice:** the cover story's series is left out of Now publishing (today only the Breach spread follows the Swapped hero) and its key art is left out of Plates (Swapped's key art was also Plate 08; the gallery is now 01–07). The next release takes the hero and the page rebalances itself.
+- **Plates is one gallery:** the ensemble poster is the first slide of the row (plate 01), not a separate opener above it. On the home page the studio hero already carries the poster, so Plates leaves it out: the gallery is 01–07 (six Breach plates, then the Swapped key art). Arrow keys on the focused row step one plate.
+- **Home shows no content twice:** every series appears once in Now publishing (Swapped, then Breach), the studio hero's poster is left out of Plates, and the cover story is gone from the home page. The next release is carried by its spread and plates like the others.
 - **Masthead is a two-end bar:** logo at the left, navigation anchored at the right; the release link follows the navigation behind a hairline (≥ 1200px, not on the home page).
 - **Journal** is text-only (`SHOW_POST_IMAGES = false` in `src/content/flags.ts`).
 - **Series logos** don't exist as files, so series titles are set in display type (`TODO(owner): series logo`).

@@ -1,11 +1,12 @@
 import { api } from '~/lib/api';
-import { findIssue, getCatalogue } from '~/lib/catalogue';
+import { getCatalogue } from '~/lib/catalogue';
 import { formatDateCompact } from '~/lib/editorial';
 import { transformPost } from '~/lib/utils';
 import type { BlogPost } from '~/types/blog';
+import { PLATE_OPENER } from '~/content/plates';
 import Statement from '~/components/rb/statement';
 import Dispatch from '~/components/rb/dispatch';
-import CoverStory from '~/components/rb/home/cover-story';
+import StudioHero from '~/components/rb/home/studio-hero';
 import SeriesSpread from '~/components/rb/home/series-spread';
 import Plates from '~/components/rb/home/plates';
 import JournalTeaser, { type JournalEntry } from '~/components/rb/home/journal-teaser';
@@ -29,21 +30,13 @@ async function getJournalPosts(): Promise<BlogPost[]> {
 
 /**
  * Home (direction.md §8.1).
- * With journal:   Cover · Now publishing · Plates · Journal · Statement · Dispatch
- * Without:        Cover · Statement · Now publishing · Plates · Dispatch
- * Night and Royal are never adjacent (§6.3). Nothing shows twice: the cover story's
- * series is not repeated in Now publishing and its key art is not repeated in Plates.
+ * With journal:   Studio hero · Now publishing · Plates · Journal · Statement · Dispatch
+ * Without:        Studio hero · Statement · Now publishing · Plates · Dispatch
+ * Night and Royal are never adjacent (§6.3). No artwork shows twice: the studio hero's
+ * ensemble poster is not repeated as a plate in Plates.
  */
 export default async function Page() {
   const [catalogue, posts] = await Promise.all([getCatalogue(), getJournalPosts()]);
-
-  const cover = catalogue.latestIssue ? findIssue(catalogue, catalogue.latestIssue.slug) : null;
-  // No release, series or artwork twice on one page (direction.md §1, §8.1): the cover story's
-  // series does not repeat as a spread in Now publishing, and its key art is not repeated as a
-  // plate. With a single series the cover story is the only place that series appears on home.
-  const publishingSeries = cover
-    ? catalogue.series.filter((series) => series.slug !== cover.series.slug)
-    : catalogue.series;
   const showJournal = posts.length >= JOURNAL_MIN_POSTS;
 
   const journal: JournalEntry[] = posts.map((post) => ({
@@ -55,34 +48,37 @@ export default async function Page() {
     author: post.author,
   }));
 
-  const emptyState = (
-    <section className="rb-section rb-ground-paper rb-cover-story-section rb-home-empty">
-      <div className="rb-wrap">
-        <h1 className="rb-display-m rb-home-empty__title">No issues are published yet.</h1>
-      </div>
-    </section>
-  );
+  const nowPublishing =
+    catalogue.series.length > 0 ? (
+      <section className="rb-now-publishing rb-ground-paper" aria-labelledby="now-publishing-title">
+        <div className="rb-wrap rb-now-publishing__head">
+          <hr className="rb-oxford" data-reveal="rule" />
+          <h2
+            id="now-publishing-title"
+            className="rb-label rb-now-publishing__label"
+            data-reveal="fade"
+            style={{ '--rb-delay': '120ms' } as React.CSSProperties}
+          >
+            Now publishing
+          </h2>
+        </div>
+        {catalogue.series.map((series, index) => (
+          <SeriesSpread key={series.slug} series={series} flipped={index % 2 === 1} />
+        ))}
+      </section>
+    ) : (
+      <section className="rb-section rb-ground-paper rb-home-empty" aria-labelledby="home-empty-title">
+        <div className="rb-wrap">
+          <h2 id="home-empty-title" className="rb-display-m rb-home-empty__title">
+            No issues are published yet.
+          </h2>
+        </div>
+      </section>
+    );
 
-  const nowPublishing = publishingSeries.length > 0 ? (
-    <section className="rb-now-publishing rb-ground-paper" aria-labelledby="now-publishing-title">
-      <div className="rb-wrap rb-now-publishing__head">
-        <hr className="rb-oxford" data-reveal="rule" />
-        <h2
-          id="now-publishing-title"
-          className="rb-label rb-now-publishing__label"
-          data-reveal="fade"
-          style={{ '--rb-delay': '120ms' } as React.CSSProperties}
-        >
-          Now publishing
-        </h2>
-      </div>
-      {publishingSeries.map((series, index) => (
-        <SeriesSpread key={series.slug} series={series} flipped={index % 2 === 1} />
-      ))}
-    </section>
-  ) : null;
-
-  const plates = <Plates excludeSrc={cover?.series.keyArt?.url} />;
+  // The studio hero carries the ensemble poster; Plates leaves that artwork out so no image
+  // shows twice on the page (direction.md §1, §8.1).
+  const plates = <Plates excludeSrc={PLATE_OPENER.url} />;
 
   const statement = (
     <Statement attribution="Royal Bird Studios" href="/about" linkLabel="About the studio">
@@ -92,7 +88,7 @@ export default async function Page() {
 
   return (
     <>
-      {cover ? <CoverStory issue={cover.issue} series={cover.series} /> : emptyState}
+      <StudioHero />
 
       {showJournal ? (
         <>
@@ -103,19 +99,13 @@ export default async function Page() {
           {statement}
           <Dispatch />
         </>
-      ) : cover ? (
+      ) : (
         <>
+          {/* Without the journal: Statement (Royal) → Now publishing (Paper) → Plates (Night). */}
           {statement}
           {nowPublishing}
           {plates}
           <Dispatch />
-        </>
-      ) : (
-        <>
-          {/* Empty catalogue and no journal: Dispatch (Paper) keeps Royal and Night apart. */}
-          {statement}
-          <Dispatch />
-          {plates}
         </>
       )}
     </>

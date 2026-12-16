@@ -188,7 +188,7 @@ These are in the same diff as the agents' work. Review them with the plan whose 
   - Observes already-armed elements again when its effect re-runs.
 - **`blog/[slug]/loading.tsx` removed.** It was a legacy spinner; see `docs/design/prototype-status.md`.
 - **Reduced motion (`base.css`):** armed reveals keep their 160ms opacity fade; it was zeroed by the global rule.
-- **002:** the plates opener clips its *top* band. The bottom band was always below the viewport, so the effect was invisible. (Later, at the owner's request, the opener was folded into the row as slide 01 and the opener unveil was removed: see `prototype-status.md`.)
+- **002:** the plates opener clips its *top* band. The bottom band was always below the viewport, so the effect was invisible. (Later, at the owner's request, the opener was folded into the row as slide 01 and the opener unveil was removed, and the home cover story was replaced by the studio hero: see `prototype-status.md`.)
 - **003:**
   - `ContentsList` has an opt-in `reveal` prop, set only by "In this series"; the home contents list stays static.
   - The issue page's Oxford rule draws in.
