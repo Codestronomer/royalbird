@@ -4,6 +4,14 @@ Review only — no site copy has been changed. This document records what the Ed
 
 Surfaces reviewed: home (studio hero, Now publishing spreads, plates, journal teaser, statement, Dispatch), comics catalogue, the three issue pages, reader states and end-of-issue screen, journal index and all three published posts, Studio page, privacy and terms, masthead, menu sheet, colophon, 404 and error pages, and page metadata. Copy sources: strings in components and pages, `src/content/catalogue.ts` and `plates.ts`, and database-backed series and journal content.
 
+## 0. Confirmed direction (owner, after review)
+
+- **Voice:** an editorial structure with a punchier, comics-native voice — **third person, no first person**.
+- **Hero:** approved — kicker removed, poster contained and captioned, copy leading with the studio and naming the actual work.
+- **Journal:** keep the current posts for now; better content and structure come later.
+- **References named by the owner (the feel):** Giant Ant (giantant.ca), Studio Trigger (st-trigger.co.jp), Aardman (aardman.com), Cartoon Saloon (cartoonsaloon.ie). What we take from them is written into `direction.md` §4: a blunt identity line, characters and work on stage, craft and city visible, a feature-page layout, a wink where it earns one.
+- **Status:** applied to the static site copy and the hero/Studio layouts. Still pending studio facts: journal, legal copy, founders/team/history, plate titles and credits, press and submissions specifics.
+
 ## 1. Verdict
 
 The copy is thin for two reasons at once, and they reinforce each other:
@@ -146,4 +154,4 @@ Some of this cannot be invented; the intake is the real bottleneck for substance
 6. **Legal pass** with the studio's facts.
 7. **Final read-through** across every route for repetition, tone and factual accuracy.
 
-Nothing in `src/` has been changed for this review.
+Nothing in `src/` was changed for the review itself; the rewrite landed separately once the direction was confirmed (§0).

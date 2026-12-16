@@ -9,7 +9,8 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Comics',
-  description: 'Original comics from Abuja, published one issue at a time.',
+  description:
+    'A science-fiction thriller from a future Nigeria and a body-swap comedy that starts at a Lagos festival. Two series from Royal Bird Studios.',
   alternates: { canonical: '/comics' },
 };
 
@@ -30,11 +31,13 @@ export default async function ComicsPage() {
       <header className="rb-cat-head">
         <div className="rb-wrap rb-cols rb-cat-head__grid">
           <div className="rb-cat-head__title">
-            <p className="rb-label">The catalogue</p>
             <h1 className="rb-display-l rb-cat-head__h1">Comics</h1>
           </div>
           <div className="rb-cat-head__aside">
-            <p className="rb-body-l rb-cat-head__intro">Original comics from Abuja, published one issue at a time.</p>
+            <p className="rb-body-l rb-cat-head__intro">
+              A science-fiction thriller from a future Nigeria. A body-swap comedy that starts at a
+              Lagos festival. Two series, published from Abuja.
+            </p>
             {countLine ? <p className="rb-small rb-muted rb-num rb-cat-head__count">{countLine}</p> : null}
           </div>
         </div>

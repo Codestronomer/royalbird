@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Royal Bird Studios",
   },
   description:
-    "African-inspired comics, graphic novels and stories from Royal Bird Studios.",
+    "Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Home of the comics Breach and Swapped.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 

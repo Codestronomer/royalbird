@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import CoverImage from '~/components/comic/coverImage';
 import Dispatch from '~/components/rb/dispatch';
 import Statement from '~/components/rb/statement';
@@ -8,17 +9,17 @@ import { SITE_CONTACT } from '~/lib/site';
 export const metadata: Metadata = {
   title: 'Studio',
   description:
-    'Royal Bird Studios is a comics and animation studio in Abuja, Nigeria, inspired by African storytelling.',
+    'Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Home of the comics Breach and Swapped.',
 };
 
-/** The stages of a comics page, in order (§8.7.3). One plain definition each. */
+/** The stages of a comics page, in order (§8.7.3). One punchy line each, no first person. */
 const PAGE_STAGES = [
-  { name: 'Script', text: 'The story broken into pages and panels.' },
-  { name: 'Thumbnails', text: 'Small rough sketches that plan the layout and pacing of each page.' },
-  { name: 'Pencils', text: 'The finished drawing of each panel, before ink.' },
-  { name: 'Inks', text: 'The line art, drawn over the pencils in black ink.' },
-  { name: 'Colours', text: 'Flat colour, shadow and light added to the inked pages.' },
-  { name: 'Letters', text: 'The dialogue, captions and sound effects placed on the page.' },
+  { name: 'Script', text: 'The story breaks into pages, then into panels. Every beat has to earn its space.' },
+  { name: 'Thumbnails', text: 'Rough, loose sketches that work out the layout and the pace before anything is final.' },
+  { name: 'Pencils', text: 'The drawing: figures, faces, angles, action — all of it down before a single line is inked.' },
+  { name: 'Inks', text: 'Black line over the pencils. Edges sharpen and the page commits.' },
+  { name: 'Colours', text: 'Flat colour, shadow and light. The page finds its mood.' },
+  { name: 'Letters', text: 'Balloons, captions and sound effects go in — the last pass, and the one that sets the reading pace.' },
 ] as const;
 
 /**
@@ -64,16 +65,41 @@ export default function AboutPage() {
       {/* 2. The studio — Paper. */}
       <section className="rb-section rb-ground-paper rb-studio-about" aria-labelledby="studio-title">
         <div className="rb-wrap">
-          <p className="rb-label">About</p>
+          <p className="rb-label">The studio</p>
           <h1 id="studio-title" className="rb-display-l rb-studio-about__title">
-            The studio
+            Comics and animation, built in Abuja.
           </h1>
-          <p className="rb-deck rb-studio-about__deck">
-            Royal Bird Studios is a comics and animation studio in Abuja, Nigeria, inspired by
-            African storytelling.
-          </p>
-          <p className="rb-body-l rb-studio-about__body">We make comics and animated films.</p>
-          {/* TODO(owner): founders, year founded, longer about copy and team portraits (§8.7.2, §9). */}
+          <div className="rb-studio-about__grid">
+            <p className="rb-deck rb-studio-about__deck">
+              Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. It publishes
+              two ongoing series, Breach and Swapped, and makes animated films.
+            </p>
+            <div className="rb-studio-about__body">
+              <p>
+                <strong>Breach</strong> is science fiction from a future Nigeria. Onari, a thief, and
+                Yubanna, a fellow thief, set their sights on the Regime and its High Rise City in
+                Abuja — with a general already on their trail.
+              </p>
+              <p>
+                <strong>Swapped</strong> is a comedy with its feet in Lagos. A lawyer and a lobbyist
+                buy bracelets at a festival, swap bodies, and have to agree on how to swap back,
+                with an arranged marriage and a corporate power play closing in from Abuja.
+              </p>
+              <p>
+                The studio draws on African storytelling — its places, its humour, its futures — and
+                publishes comics made to read fast and land hard.
+              </p>
+              <div className="rb-studio-about__links">
+                <Link href="/comics/breach" className="rb-link">
+                  Read Breach
+                </Link>
+                <Link href="/comics/swapped" className="rb-link">
+                  Read Swapped
+                </Link>
+              </div>
+            </div>
+          </div>
+          {/* TODO(owner): founders, year founded, team and portraits (§8.7.2, §8.7.5, §9). */}
         </div>
       </section>
 
@@ -84,6 +110,9 @@ export default function AboutPage() {
           <h2 id="process-title" className="rb-heading rb-studio-process__title" data-reveal="">
             How a page is made
           </h2>
+          <p className="rb-deck rb-studio-process__deck">
+            Six passes take a story from script to finished page.
+          </p>
           {/* TODO(owner): replace each step with a real work-in-progress image — none are available yet (§8.7.3). */}
           <ol className="rb-steps" data-reveal-stagger="">
             {PAGE_STAGES.map((stage, index) => (
@@ -104,7 +133,7 @@ export default function AboutPage() {
 
       {/* 6. Statement — Royal. */}
       <Statement attribution="Royal Bird Studios">
-        Myths, cities and futures from across the continent.
+        A future Nigeria. A Lagos body swap. Comics that hit.
       </Statement>
 
       {/* 7. Work with us — Paper. */}
@@ -117,11 +146,12 @@ export default function AboutPage() {
                 Work with us
               </h2>
               <p className="rb-body-l">
-                The comics, artwork and characters on this site belong to Royal Bird Studios.
+                Every comic, character and page of artwork on this site belongs to Royal Bird
+                Studios.
               </p>
-              <p className="rb-deck">For licensing, press, collaborations or a hello, write to us.</p>
+              <p className="rb-deck">Licensing, press, a collaboration or a hello — write to us.</p>
               <p className="rb-small rb-muted">
-                The same inbox handles press kit requests and submissions.
+                Press kit requests and submissions go to the same inbox.
               </p>
             </div>
 

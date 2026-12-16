@@ -29,7 +29,7 @@
     align-self: start;
   }
   .rb-hero__spread.rb-spread > .rb-hero__recto {
-    grid-column: 8 / -1;
+    grid-column: 8 / 14;
     align-self: start;
   }
   .rb-series-spread.rb-spread > .rb-series-spread__text {
@@ -49,7 +49,7 @@
 /* ---- Studio hero (§7.5) ------------------------------------------------------ */
 
 .rb-hero {
-  padding-block: clamp(24px, 3.5vw, 56px) clamp(64px, 7vw, 112px);
+  padding-block: clamp(28px, 4vw, 64px) clamp(64px, 7vw, 112px);
 }
 
 .rb-hero__spread.rb-spread {
@@ -57,26 +57,26 @@
   row-gap: var(--rb-space-6);
 }
 
-.rb-hero__kicker {
-  color: var(--rb-muted);
-}
-
+/* No kicker: the display line is the first thing on the page. Larger than
+   display-l on desktop, compact on phones, set to break like a feature title. */
 .rb .rb-hero__headline {
-  margin-top: var(--rb-space-4);
   font-family: var(--rb-font-serif);
   font-weight: 400;
-  /* display-l on phones, narrowed slightly so the line fits four lines at 390px. */
-  font-size: clamp(2.125rem, 1.3rem + 2.8vw, 2.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.25rem, 1.35rem + 3.2vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 
-.rb-hero__deck {
+.rb-hero__lead {
+  max-width: 42ch;
   margin-top: var(--rb-space-5);
-  max-width: 36ch;
-  color: var(--rb-fg);
+  font-size: var(--rb-fs-body-l);
+  line-height: 1.6;
+}
+.rb-hero__lead strong {
+  font-weight: 600;
 }
 
 .rb-hero__actions {
@@ -97,12 +97,12 @@
   align-items: center;
 }
 
-.rb .rb-hero__meta {
-  margin-top: var(--rb-space-5);
-}
-
 .rb-hero__recto {
   min-width: 0;
+}
+
+.rb-hero__figure {
+  margin: 0;
 }
 
 .rb-hero__art {
@@ -114,6 +114,17 @@
 }
 .rb-hero__art img {
   object-fit: cover;
+}
+
+/* The image is a plate on the page, not a bleed: a hairline and a caption hold it. */
+.rb-hero__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-1) var(--rb-space-3);
+  margin-top: var(--rb-space-3);
+  padding-top: var(--rb-space-3);
+  border-top: 1px solid var(--rb-line);
 }
 
 /* Reveal (§6.8): armed by HeroReveal only on the first view of the session. */
@@ -136,20 +147,9 @@
   animation-delay: 240ms;
 }
 
-@media (min-width: 900px) {
-  .rb .rb-hero__headline {
-    margin-top: var(--rb-space-5);
-    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem);
-    line-height: 1.04;
-  }
-}
-
 @media (max-width: 899px) {
-  /* The spread's recto (the poster) comes first on phones; the text follows. */
-  .rb .rb-hero__headline {
-    margin-top: var(--rb-space-3);
-  }
-  .rb-hero__deck {
+  /* The spread's recto (poster + caption) comes first on phones; the text follows. */
+  .rb-hero__lead {
     margin-top: var(--rb-space-4);
   }
   .rb-hero__actions {
@@ -166,9 +166,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--rb-space-1);
-  }
-  .rb .rb-hero__meta {
-    margin-top: var(--rb-space-4);
   }
 }
 

@@ -19,7 +19,7 @@ export default function Colophon() {
         <div className="rb-cols rb-colophon__grid">
           <div className="rb-colophon__brand">
             <BrandLogo dark width={120} />
-            <p className="rb-small">Comics and animation from Abuja, Nigeria.</p>
+            <p className="rb-small">A comics and animation studio in Gwarinpa, Abuja.</p>
           </div>
 
           <nav className="rb-colophon__col" aria-label="Read">

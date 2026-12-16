@@ -96,7 +96,7 @@ const toIssueView = (
   const content = ISSUE_CONTENT[comic.slug];
   const catalogueNumber = content?.catalogueNumber ?? fallbackNumber;
   const issueNumber = comic.issueNumber ?? 1;
-  const synopsis = cleanSynopsis(comic.description);
+  const synopsis = cleanSynopsis(content?.synopsis ?? comic.description);
   const seriesContent = SERIES_CONTENT[seriesSlug];
   return {
     id: comic.id === '' ? undefined : comic.id,

@@ -82,7 +82,7 @@ export default async function Page() {
 
   const statement = (
     <Statement attribution="Royal Bird Studios" href="/about" linkLabel="About the studio">
-      Myths, cities and futures from across the continent.
+      A future Nigeria. A Lagos body swap. Comics that hit.
     </Statement>
   );
 

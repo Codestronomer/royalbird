@@ -23,7 +23,7 @@ export default function MainError({
       <div className="rb-wrap">
         <p className="rb-kicker rb-label">Error</p>
         <h1 className="rb-display-l">Something went wrong</h1>
-        <p className="rb-body-l rb-system__lede">We couldn&apos;t load this page. Please try again.</p>
+        <p className="rb-body-l rb-system__lede">This page didn&apos;t load. Try again.</p>
         <div className="rb-system__actions">
           <button type="button" onClick={reset} className="rb-btn rb-btn--primary">
             Try again

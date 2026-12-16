@@ -1,9 +1,11 @@
 /**
- * Editorial overlay for the catalogue: the fields the CMS does not hold yet
- * (docs/design/direction.md §9). Keyed by series slug and issue slug.
+ * Editorial overlay for the catalogue: the copy the CMS does not hold (or holds
+ * less well), keyed by series slug and issue slug (docs/design/direction.md §4, §9).
  *
- * DRAFT COPY — every logline and cover line below is written from the existing
- * synopses as a placeholder. The writers own the final wording.
+ * Loglines, issue synopses and cover lines here are written in the Edition's
+ * confirmed voice: editorial structure, punchy comics-native copy, third person,
+ * nothing invented beyond the existing synopses. An issue `synopsis` overrides the
+ * CMS description until the CMS holds the final wording.
  * Credits are NOT stored here; they come from the CMS and placeholder names
  * ("John Doe") are filtered out by `buildCredits`.
  */
@@ -28,13 +30,15 @@ export interface SeriesContent {
 export interface IssueContent {
   /** Imprint-wide catalogue number (RB 001 = 1). Assigned in order of first publication; never reused. */
   catalogueNumber: number;
-  /** One concrete present-tense sentence for the home cover story (≤ 16 words). */
+  /** Editorial synopsis for the issue page (and shares); overrides the CMS description while present. */
+  synopsis?: string;
+  /** One concrete present-tense sentence (≤ 16 words). Kept for sharing and future use; the home hero is the studio's now. */
   coverLine?: string;
 }
 
 export const SERIES_CONTENT: Record<string, SeriesContent> = {
   breach: {
-    logline: 'A thief scarred by her past takes on the Regime.',
+    logline: 'Onari, a thief, and Yubanna, a fellow thief, take on the Regime. A general is already on their trail.',
     status: 'ongoing',
     keyArt: {
       // Standoff at sunset (art-b), optimised 2560w.
@@ -45,7 +49,7 @@ export const SERIES_CONTENT: Record<string, SeriesContent> = {
     },
   },
   swapped: {
-    logline: 'A lawyer and a lobbyist swap bodies at a Lagos festival, and both must agree to swap back.',
+    logline: 'A lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree.',
     status: 'ongoing',
     keyArt: {
       url: 'https://velgg90lgs.ufs.sh/f/ymmBhW7qEDZCt0wwZmsTokwtWSCKHZy710dYzip9cuJgEVRa',
@@ -59,14 +63,20 @@ export const SERIES_CONTENT: Record<string, SeriesContent> = {
 export const ISSUE_CONTENT: Record<string, IssueContent> = {
   breach: {
     catalogueNumber: 1,
-    coverLine: 'Two thieves, one High Rise City, and a general already on their trail.',
+    synopsis:
+      'In a future Nigeria, a thief named Onari teams up with Yubanna to take on the Regime. Their target: the High Rise City in Abuja. A general is already on their trail.',
+    coverLine: 'Onari and Yubanna take on the Regime, with a general already on their trail.',
   },
   'breach-issue-2': {
     catalogueNumber: 2,
-    coverLine: 'Onari follows the fight into the Forsaken, where something must be done.',
+    synopsis:
+      'The fight moves into the Forsaken. Onari is still reluctant to join it, but the people there need saving — and doing nothing is no longer an option.',
+    coverLine: 'The fight moves into the Forsaken. Onari is still reluctant — but the people there need someone to stand up.',
   },
   swapped: {
     catalogueNumber: 3,
-    coverLine: 'Two strangers swap bodies in Lagos, and only agreeing can undo it.',
+    synopsis:
+      "A lawyer and a lobbyist buy bracelets at a Lagos festival and walk away in each other's bodies. To swap back, both have to agree — which is tricky with an arranged marriage and a corporate power play in Abuja, and trickier still with love and jealousy in the mix.",
+    coverLine: 'Two strangers swap bodies at a Lagos festival. Agreeing to swap back is the hard part.',
   },
 };
