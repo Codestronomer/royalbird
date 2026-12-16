@@ -1,4 +1,39 @@
 /* ============================================================================
    Edition — view transitions (plans/006). Owner: agent V.
-   Empty until the cover → issue-page transition spike lands.
+   The cover → issue-page shared-element transition, started by hand with
+   `document.startViewTransition()` from TransitionLink. `data-rb-vt='cover'`
+   sits on <html> only while a cover transition is running, so the destination
+   carries the name only mid-transition and no duplicate-name problem can arise
+   at rest.
    ============================================================================ */
+
+/* the issue page's large cover is the landing spot while a cover transition runs.
+   The inner .rb-cover is named, not the .rb-issue-cover grid cell: the cell is
+   wider (5 of 12 columns) than the 460px cover inside it, and the travelling
+   box must land exactly on the destination cover's own box. */
+html[data-rb-vt='cover'] .rb-issue-cover .rb-cover {
+  view-transition-name: rb-cover;
+}
+
+/* ::view-transition pseudo-elements live on the root: custom properties defined
+   on .rb do not reach them, so these are literal values (same as --rb-ease-in-out). */
+::view-transition-group(rb-cover) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+::view-transition-old(rb-cover),
+::view-transition-new(rb-cover) {
+  animation-duration: 380ms;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms; /* rest of the page: quick crossfade */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

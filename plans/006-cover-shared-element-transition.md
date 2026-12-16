@@ -1,11 +1,16 @@
 # 006 — Cover → issue page shared-element transition (spike)
 
-- **Status**: TODO
-- **Commit**: e62fae0
+- **Status**: BUILT, in review (R2)
+- **Commit**: e62fae0 (plan); implemented on top of a91a756
 - **Severity**: LOW (delight with real risk; ships only if reliable)
 - **Category**: Missed opportunities (spatial consistency)
-- **Owner**: agent V (wave 2, after 002 and 003 are merged)
-- **Estimated scope**: 3 new files, 2 edits
+- **Owner**: agent V (built on glm-5.3-flash)
+- **Scope**: 3 new files, 3 edits (edits: `cover.tsx`, `rb-shell.tsx`, `flags.ts`)
+
+**Orchestrator notes after delivery.**
+
+- The styles name `.rb-issue-cover .rb-cover` (the 460px cover), not the `.rb-issue-cover` grid cell (523px). This is accepted: the plan's own acceptance item is that the landing box equals the destination cover's box.
+- `TransitionLink` registers the normalized pathname with the commit waiter, so a link with a query or hash still matches `usePathname()`.
 
 Read `plans/README.md` first (vocabulary, rules, verification) and `docs/design/prototype-brief.md` §3.
 

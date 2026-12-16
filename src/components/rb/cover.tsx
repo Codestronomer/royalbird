@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import TransitionLink from '~/components/rb/motion/transition-link';
 import CoverImage from '~/components/comic/coverImage';
 
 interface CoverProps {
@@ -50,9 +50,9 @@ export default function Cover({
 
   if (href) {
     return (
-      <Link href={href} className={className} aria-label={linkLabel ?? alt}>
+      <TransitionLink href={href} className={className} aria-label={linkLabel ?? alt}>
         {image}
-      </Link>
+      </TransitionLink>
     );
   }
   return <div className={className}>{image}</div>;

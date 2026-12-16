@@ -9,3 +9,10 @@
  * pages are text-only.
  */
 export const SHOW_POST_IMAGES = false;
+
+/**
+ * Cover → issue-page shared-element transition (plans/006, spike). When false,
+ * cover links navigate plainly. The spike ships only if it proves reliable;
+ * flip to false to turn the transition off without reverting the code.
+ */
+export const ENABLE_COVER_TRANSITION = true;

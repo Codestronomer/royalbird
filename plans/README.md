@@ -174,7 +174,7 @@ Wave 1 plans own disjoint files, so they run in parallel. Status:
 | 003 | BUILT, Gate 1 passed, in review (R2) |
 | 004 | BUILT, Gate 1 passed, in review (R1) |
 | 005 | BUILT, Gate 1 passed, in review (R2) |
-| 006 | IN PROGRESS (agent V) |
+| 006 | BUILT (spike, flag on), in review (R2) |
 | 007 | IN PROGRESS: Gate 1 passed for wave 1; Gates 2–5 pending |
 
 A plan is DONE only when Gates 1–5 pass and its reviewer approves (`007-review-and-qa.md`).
