@@ -133,7 +133,7 @@ export default function ReadGate({
     const base = noLabel ? `Read ${noLabel}` : fallback
     const resuming = progress != null && progress.lastPage > 1 && !progress.completed
     const label = resuming
-      ? `Continue ${noLabel ?? 'reading'} — p. ${progress.lastPage}`
+      ? `Continue ${noLabel ?? 'reading'} · p. ${progress.lastPage}`
       : base
 
     const button = (

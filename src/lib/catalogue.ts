@@ -40,7 +40,7 @@ export interface IssueView {
   catalogueLabel: string;
   /** "No. 01" */
   noLabel: string;
-  /** "Breach — No. 02" */
+  /** "Breach · No. 02" */
   title: string;
   coverImage: string;
   /** Cleaned synopsis (sentence case, no hard line breaks). */
@@ -96,7 +96,7 @@ const toIssueView = (
   const content = ISSUE_CONTENT[comic.slug];
   const catalogueNumber = content?.catalogueNumber ?? fallbackNumber;
   const issueNumber = comic.issueNumber ?? 1;
-  const synopsis = cleanSynopsis(content?.synopsis ?? comic.description);
+  const synopsis = cleanSynopsis(comic.description);
   const seriesContent = SERIES_CONTENT[seriesSlug];
   return {
     id: comic.id === '' ? undefined : comic.id,
@@ -116,12 +116,14 @@ const toIssueView = (
     publishedAt: comic.publishedAt,
     ageLabel: formatAgeRating(comic.ageRating),
     genres: (comic.genres ?? []).map((g) => formatGenre(g.name)),
-    credits: buildCredits({
-      writer: comic.writer,
-      artist: comic.artist,
-      colorist: comic.colorist,
-      letterer: comic.letterer,
-    }),
+    credits:
+      seriesContent?.credits ??
+      buildCredits({
+        writer: comic.writer,
+        artist: comic.artist,
+        colorist: comic.colorist,
+        letterer: comic.letterer,
+      }),
     status: 'out-now',
     likes: comic.likes,
     processingStatus: comic.processingStatus,

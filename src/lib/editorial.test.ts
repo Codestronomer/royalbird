@@ -20,7 +20,7 @@ import {
 describe('issue and catalogue numbers', () => {
   it('pads issue numbers to two digits', () => {
     expect(formatIssueNo(2)).toBe('No. 02');
-    expect(formatIssueTitle('Breach', 1)).toBe('Breach — No. 01');
+    expect(formatIssueTitle('Breach', 1)).toBe('Breach · No. 01');
   });
   it('pads catalogue numbers to three digits and builds ranges', () => {
     expect(formatCatalogueNumber(3)).toBe('RB 003');

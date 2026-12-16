@@ -83,7 +83,7 @@ describe('ReadGate', () => {
       data: { comic: 'c1', lastPage: 12, percent: 50, completed: false },
     } as never)
     render(<ReadGate slug="breach" comicId="c1" noLabel="No. 01" />)
-    const link = await screen.findByRole('link', { name: 'Continue No. 01 — p. 12' })
+    const link = await screen.findByRole('link', { name: 'Continue No. 01 · p. 12' })
     expect(link.getAttribute('href')).toBe('/comics/breach/read')
   })
 

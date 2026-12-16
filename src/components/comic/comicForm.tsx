@@ -184,7 +184,7 @@ export default function ComicForm({ action, slug }: ComicFormProps) {
     try {
       setPdfUploading(true);
       await api.uploadComicPdf(comicId, file);
-      toast.success('PDF uploaded — page extraction queued');
+      toast.success('PDF uploaded. Page extraction queued.');
       setProcessing({ processingStatus: 'pending', pagesProcessed: 0, pagesTotal: 0 });
       startPolling();
     } catch (error) {

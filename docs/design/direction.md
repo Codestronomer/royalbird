@@ -95,7 +95,7 @@ Today the site is laid out like a large comic store: a slogan, card grids, filte
 **Voice (confirmed by the owner):** editorial structure with a punchy, comics-native voice — third person, never first person. The page is laid out like a magazine feature (display line, deck, columns, captions, rules, numbered passes) and the copy hits like a comic solicitation: short sentences, concrete nouns, active verbs, a wink where it earns one. Confident because it is specific, not because it is loud. The worlds and the characters are the selling point: Onari, the Regime, the High Rise City, a Lagos festival, the body swap.
 
 **References the owner named (the feel):**
-- **Giant Ant** (giantant.ca): a blunt identity line in huge type ("Giant Ant is a creative studio. Art, design, animation & ideas."), then straight into the work, each piece pitched in plain, funny, human sentences.
+- **Giant Ant** (giantant.ca): the primary reference (owner: take a lot more inspiration from this). A blunt identity line in huge bold grotesk ("Giant Ant is a creative studio. Art, design, animation & ideas."), plain underlined links ("See the work."), vivid art given the stage, short funny human sentences and generous whitespace.
 - **Aardman** (aardman.com): character first. Warmth, craft and a wink; "Full of character" is the promise and the characters carry it.
 - **Cartoon Saloon** (cartoonsaloon.ie): pride of place and craft; the studio story — where it comes from and what it makes — told plainly and with care.
 - **Studio Trigger** (st-trigger.co.jp): bold, unambiguous, works up front. No hedging, no filler.
@@ -120,7 +120,7 @@ What we take: state who the studio is and what it makes without flinching; put t
 7. **Editorial furniture classifies.** Kickers and labels exist where they carry information (series, issue, status, section). No decorative kicker that repeats the heading below it.
 8. **If a line could sit on any publisher's site, rewrite it or cut it.**
 
-**Avoid:** legend(s), tapestry, magic, breathe life, ignite, soul, journey, adventure, epic, sanctuary, unleash, immersive, revolution, constellation, enthusiasts, and the first-pass filler above. No emoji. No exclamation marks.
+**Avoid:** legend(s), tapestry, magic, breathe life, ignite, soul, journey, adventure, epic, sanctuary, unleash, immersive, revolution, constellation, enthusiasts, and the first-pass filler above. No emoji. No exclamation marks. **No em dashes anywhere in the copy** (owner): use full stops, commas, colons, or a middle dot for separators. Issue titles read "Breach · No. 02".
 
 **Copy patterns**
 
@@ -128,8 +128,8 @@ What we take: state who the studio is and what it makes without flinching; put t
 |---|---|---|---|
 | Label | Classification only: Series · No. NN · Status | BREACH · NO. 02 · NEW | 6 words |
 | Headline | Identity or hook, present tense | Comics, animation and the occasional body swap. | — |
-| Logline | Named protagonist + want + obstacle | Onari, a thief, and Yubanna, a fellow thief, take on the Regime. A general is already on their trail. | 25 words |
-| Synopsis | 2–4 sentences, names and places, no editorial adjectives | In a future Nigeria, a thief named Onari teams up with Yubanna to take on the Regime. Their target: the High Rise City in Abuja. A general is already on their trail. | — |
+| Logline | Named protagonist + want + obstacle | A lawyer and a lobbyist swap bodies at a Lagos festival, and both must agree to swap back. | 25 words |
+| Synopsis | 2–4 sentences, names and places, no editorial adjectives | In a futuristic Nigeria, a young woman named Onari, scarred by a tragic past, teams up with a fellow thief, Yubanna, to challenge the oppressive Regime. | — |
 | Deck | One or two sentences that open the page | Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. | 30 words |
 | Credits | Role by Name, in a fixed order (§5.3) | Written by Sandra Green · Art by Emmanuel Ochenjele | — |
 | Plate caption | Plate NN — Series No. NN, p. NN. Art by Name. | Plate 04 — Breach No. 01, p. 14. Art by Name. | — |
@@ -137,12 +137,12 @@ What we take: state who the studio is and what it makes without flinching; put t
 | Status | Fixed vocabulary | New · Out now · Forthcoming · Spring 2027 · Series complete | — |
 | Error | What happened + what to do | This issue isn't ready to read yet. Please check back soon. | — |
 
-**Where the copy lives:** series loglines, issue synopses and cover lines are in `src/content/catalogue.ts` (the issue `synopsis` overrides the CMS description until the CMS holds final wording); page copy is in the page and component files; journal posts, legal text and credits still come from the database / owner input. The audit and confirmed direction are in `docs/design/copy-review.md`.
+**Where the copy lives:** page copy is in the page and component files; series loglines and cover lines are the previous drafts in `src/content/catalogue.ts` (the owner reverted the comic blurb rewrite); issue synopses come from the CMS; Breach's crew credits are in `src/content/catalogue.ts` (`SERIES_CONTENT.breach.credits`) until the CMS holds them; Swapped's credits come from the CMS (kept: Written by Sandra Green, Art by Emmanuel Ochenjele); journal posts and legal text still come from the database / owner input. The audit and confirmed direction are in `docs/design/copy-review.md`.
 
-**Still to do with the studio (needs facts):** journal posts and lede (owner: keep the current posts for now; new content and structure later), legal pages (plain-language pass against actual data practice), founders/team/history, plate titles and credits, press and submissions specifics.
+**Still to do with the studio (needs facts):** journal posts and lede (owner: keep the current posts for now; new content and structure later), legal pages (plain-language pass against actual data practice), the three founders' names and portraits, animations when they exist, plate titles and credits, press and submissions specifics.
 
 **Formats**
-- **Issues:** "Breach — No. 02" as a title; "No. 02" within a series. Always two digits. Never display the raw `title` field (e.g. "Breach #Issue 2").
+- **Issues:** "Breach · No. 02" as a title (middle dot, never an em dash); "No. 02" within a series. Always two digits. Never display the raw `title` field (e.g. "Breach #Issue 2").
 - **Catalogue numbers:** "RB 001" (§5.1).
 - **Dates:** "23 December 2025" in text; "Dec 2025" in compact meta. Never ISO in the UI.
 - **Length:** "24 pages". Reading time: "About 5 minutes".
@@ -419,13 +419,14 @@ New components live in `src/components/rb/`.
 - Alt text: "Cover of Breach No. 02". When the cover is a link, the link's accessible name is the issue name.
 
 ### 7.5 Studio hero (home hero)
-- **Verso, 5 columns:**
-  - No kicker: the display line is the first thing on the page, larger than `display-l` on desktop (clamp 2.25–4.25rem, line-height 1): "Comics, animation and the occasional body swap."
-  - Lead (body-l, 42ch): "Royal Bird Studios makes comics and animated films in Abuja, Nigeria. Two series are out: Breach, a science-fiction thriller about a thief named Onari with a general already on her trail; and Swapped, a comedy about a lawyer and a lobbyist who swap bodies at a Lagos festival." Series names in semibold.
-  - Primary "Start with Breach No. 01" (`/comics/breach`), plus the text link "The studio →" (`/about`).
-  - No meta line: the lead already says what the studio is and where.
-- **Recto, columns 7–12, contained (no bleed):** the studio's ensemble poster (art-1) at 16:9 inside the content measure, top-aligned with the headline. A 1px hairline and a caption sit under it: label "The studio poster", then "The Royal Bird Studios cast." The figure carries the parallax exit lag (`--rb-parallax-y: 40px`); the caption moves with it.
-- **Below 900px:** the poster and its caption first (16:9, inside the page margin, the spread's recto order), then the display line, lead, full-width primary button and the text link.
+Giant Ant is the primary reference here (owner: "take a lot more inspiration from this"): one huge, plain-spoken identity statement, then a feature row pairing short human copy and plain underlined links with the art given the stage. No kicker, no caption, no border, no blurb.
+
+- **Statement (full width, bold grotesk):** Public Sans 700, clamp 2.25–5.25rem, line-height 1, letter-spacing −0.035em, across the wrap: "Royal Bird Studios is a comics and animation studio. Comics, characters and the occasional body swap." (The Giant Ant mirror: "Giant Ant is a creative studio. Art, design, animation & ideas.")
+- **Feature row (12 columns, gap gutter, below the statement):**
+  - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch): "Based in Abuja, Nigeria. Launched in December 2025 by three creatives. Comics drawn from African stories past and present, and from the world around it in Nigeria. Animated work is planned." It never describes the series; the series are told below.
+  - **Links:** plain text links, underlined at rest like Giant Ant's "See the work.": "Start with Breach No. 01 →" (`/comics/breach`) and "Meet the studio →" (`/about`). No filled button in the hero.
+  - **Right, columns 7–12:** the ensemble poster (art-1) at 16:9, vivid and contained inside the content measure (no bleed). It carries the parallax exit lag (`--rb-parallax-y: 40px`) and the first-view clip-in.
+- **Below 900px:** statement first, then the poster full width inside the margin, then the copy and the two underlined links stacked.
 - **Why (owner decision):** the first section highlights the studio itself instead of the latest release. A release hero repeated the same release, series and artwork that Now publishing and Plates also carried; with the hero on the studio, every series appears once in Now publishing and every artwork appears once on the page.
 - **Nothing repeats on the page:** the hero's poster is left out of Plates (the remaining plates are renumbered 01… within the page).
 - **First view of the session:** the poster clips in and the text rises once (see §6.8); afterwards the hero is static.
@@ -562,19 +563,20 @@ DESKTOP, 1440
 
 ▲ ROYAL BIRD              Comics    Journal    Studio
 ────────────────────────────────────────────────────────────────────────────
-Comics, animation                      ┌───────────────────────────────────┐
-and the occasional                     │                                   │
-body swap.                             │       ENSEMBLE POSTER · 16:9      │
-                                       │       contained on the grid       │
-Royal Bird Studios makes comics        └───────────────────────────────────┘
-and animated films in Abuja, Nigeria.  ────────────────────────────────────
-Two series are out: Breach, a sci-fi   THE STUDIO POSTER   The Royal Bird Studios cast.
-thriller about a thief named Onari
-with a general already on her trail;
-and Swapped, a comedy about a lawyer
-and a lobbyist who swap bodies at a
-Lagos festival.
-[ Start with Breach No. 01 ]   The studio →
+Royal Bird Studios is a
+comics and animation studio.
+Comics, characters and the
+occasional body swap.
+
+Based in Abuja, Nigeria.               ┌───────────────────────────────────┐
+Launched in December 2025 by           │                                   │
+three creatives. Comics drawn          │       ENSEMBLE POSTER · 16:9      │
+from African stories past and          │       contained on the grid       │
+present, and from the world            │                                   │
+around it in Nigeria. Animated         └───────────────────────────────────┘
+work is planned.
+
+Start with Breach No. 01 →   Meet the studio →
 
 ════════════════════════════════════════════════════════════════════════════
 ────────────────────────────────────────────────────────────────────────────
@@ -582,7 +584,7 @@ NOW PUBLISHING
 
 ┌────────────┐   SERIES · RB 001–002 · SCI-FI · ONGOING
 │            │   [ BREACH logo ]
-│   COVER    │   Onari, a thief, and Yubanna, a fellow thief, take on the Regime.
+│   COVER    │   A thief scarred by her past takes on the Regime.
 │    (l)     │
 │            │   RB 001   No. 01                         Dec 2025     →
 │            │   RB 002   No. 02                         New          →
@@ -594,19 +596,25 @@ MOBILE, 390
 
 ▲ ROYAL BIRD          Menu
 ──────────────────────────
+Royal Bird Studios
+is a comics and
+animation studio.
+Comics, characters
+and the occasional
+body swap.
 ┌────────────────────────┐
 │  ENSEMBLE POSTER 16:9  │
 └────────────────────────┘
-──────────────────────────
-THE STUDIO POSTER  The Royal Bird Studios cast.
-Comics, animation
-and the occasional
-body swap.
-Royal Bird Studios makes comics
-and animated films in Abuja,
-Nigeria. Two series are out: …
-[ Start with Breach No. 01 ]
-The studio →
+Based in Abuja, Nigeria.
+Launched in December 2025
+by three creatives. Comics
+drawn from African stories
+past and present, and from
+the world around it in
+Nigeria. Animated work is
+planned.
+Start with Breach No. 01 →
+Meet the studio →
 
 ### 8.2 Comics `/comics` (the catalogue)
 - **Header (Paper):** "Comics" in `display-l`, a short introduction naming the two series ("A science-fiction thriller from a future Nigeria. A body-swap comedy that starts at a Lagos festival. Two series, published from Abuja.") and a count line: "2 series · 3 issues · 73 pages". No kicker.
@@ -665,6 +673,7 @@ As specified in §7.12. The next entry replaces the "Enjoyed this story?" band.
 1. **Opener (Night):** the ensemble poster, full-bleed, with a caption.
 2. **"The studio" (Paper):** label "The studio" and a display line ("Comics and animation, built in Abuja."). Below it a feature grid: the deck opens the left column ("Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Launched in December 2025 by three creatives, it publishes two ongoing series, Breach and Swapped.") and the story runs down the right column in four short paragraphs — what Breach is; what Swapped is; the honest state of animation ("Comics came first; animated work is planned."); and what the studio draws on (African storytelling — historical and contemporary African stories and characters, and the world around it in Nigeria) — with links "Read Breach" and "Read Swapped". The three founders' names, roles and portraits still need owner facts.
    - **Confirmed studio facts (owner):** Sandra Green is a real writer; Royal Bird was launched in December 2025 by a team of three creatives; there is no animation work yet, only plans; "inspired by African storytelling" means historical and contemporary African stories and characters, drawn mostly from the environment around the studio in Nigeria. Never claim finished animated work until it exists.
+   - **Breach crew (owner, names normalised to sentence case):** Story and script: Akano Charles Unr and Akano Victor C. · Art and colours: Emmanuel Ochenjele and Nebede Cartzbyneo · Concept art: Suleiman Bashir · Editor: Sandra Green · Created by Akano Charles. Shown on both Breach issues and the Breach spread via `SERIES_CONTENT.breach.credits`. Swapped credits stay as they are (Written by Sandra Green, Art by Emmanuel Ochenjele). Confirm the spellings of "Akano Victor C.", "Nebede Cartzbyneo" and "Akano Charles".
 3. **"How a page is made":** heading, deck ("Six passes take a story from script to finished page.") and Script → Thumbnails → Pencils → Inks → Colours → Letters, each with one punchy line and a real work-in-progress image once supplied.
 4. **"Animation" (Night):** selected animated work as 16:9 stills with title, year and a link to watch (YouTube), captioned like plates. Shown once there's at least one public piece.
 5. **"People":** portraits (4:5), names and roles.

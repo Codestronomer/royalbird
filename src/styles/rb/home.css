@@ -15,23 +15,14 @@
 @media (max-width: 899px) {
   /* base.css `.rb-page` stacks with a gutter either side of the wrap column,
      which insets the text 16px more than `.rb-wrap` sections. Close the gap so
-     the studio hero and the series spreads share the page margin with Plates
-     and the journal. */
-  .rb-page.rb-hero__spread,
+     the series spreads share the page margin with the hero, Plates and the
+     journal. */
   .rb-page.rb-series-spread {
     column-gap: 0;
   }
 }
 
 @media (min-width: 900px) {
-  .rb-hero__spread.rb-spread > .rb-hero__verso {
-    grid-column: 2 / span 5;
-    align-self: start;
-  }
-  .rb-hero__spread.rb-spread > .rb-hero__recto {
-    grid-column: 8 / 14;
-    align-self: start;
-  }
   .rb-series-spread.rb-spread > .rb-series-spread__text {
     grid-column: 2 / span 5;
   }
@@ -46,62 +37,68 @@
   }
 }
 
-/* ---- Studio hero (§7.5) ------------------------------------------------------ */
+/* ---- Studio hero (§7.5) ------------------------------------------------------
+   Giant Ant-inspired: one large, plain-spoken identity statement in the grotesk,
+   then a feature row: short studio copy and plain underlined links beside the
+   vivid ensemble poster. No kicker, no caption, no bleed. */
 
 .rb-hero {
-  padding-block: clamp(28px, 4vw, 64px) clamp(64px, 7vw, 112px);
+  padding-block: clamp(40px, 6vw, 104px) clamp(64px, 8vw, 128px);
 }
 
-.rb-hero__spread.rb-spread {
-  align-items: start;
-  row-gap: var(--rb-space-6);
-}
-
-/* No kicker: the display line is the first thing on the page. Larger than
-   display-l on desktop, compact on phones, set to break like a feature title. */
 .rb .rb-hero__headline {
-  font-family: var(--rb-font-serif);
-  font-weight: 400;
-  font-size: clamp(2.25rem, 1.35rem + 3.2vw, 4.25rem);
+  max-width: 100%;
+  font-family: var(--rb-font-sans);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 0.9rem + 4.7vw, 5.25rem);
   line-height: 1;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
   overflow-wrap: break-word;
+  color: var(--rb-fg);
+}
+
+.rb-hero__feature {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--rb-gutter);
+  row-gap: var(--rb-space-6);
+  align-items: start;
+  margin-top: clamp(36px, 5vw, 72px);
+}
+
+.rb-hero__copy {
+  grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(20px, 2.5vw, 32px);
+  padding-top: clamp(0px, 0.5vw, 8px);
 }
 
 .rb-hero__lead {
-  max-width: 42ch;
-  margin-top: var(--rb-space-5);
-  font-size: var(--rb-fs-body-l);
+  max-width: 36ch;
+  font-family: var(--rb-font-sans);
+  font-size: var(--rb-fs-body);
   line-height: 1.6;
-}
-.rb-hero__lead strong {
-  font-weight: 600;
+  color: var(--rb-fg);
 }
 
 .rb-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--rb-space-4) var(--rb-space-6);
-  margin-top: var(--rb-space-6);
+  gap: var(--rb-space-2) var(--rb-space-6);
 }
-.rb-hero__links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--rb-space-2) var(--rb-space-5);
-}
-.rb-hero__links .rb-link {
+.rb-hero__link {
   min-height: 44px;
   align-items: center;
-}
-
-.rb-hero__recto {
-  min-width: 0;
+  font-size: var(--rb-fs-body);
+  /* Underlined at rest, the way a plain editorial link reads. */
+  background-size: 100% 1px;
 }
 
 .rb-hero__figure {
+  grid-column: 7 / span 6;
   margin: 0;
 }
 
@@ -114,17 +111,6 @@
 }
 .rb-hero__art img {
   object-fit: cover;
-}
-
-/* The image is a plate on the page, not a bleed: a hairline and a caption hold it. */
-.rb-hero__caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--rb-space-1) var(--rb-space-3);
-  margin-top: var(--rb-space-3);
-  padding-top: var(--rb-space-3);
-  border-top: 1px solid var(--rb-line);
 }
 
 /* Reveal (§6.8): armed by HeroReveal only on the first view of the session. */
@@ -140,32 +126,29 @@
 .rb-reveal-play .rb-hero [data-rise='2'] {
   animation-delay: 120ms;
 }
-.rb-reveal-play .rb-hero [data-rise='3'] {
-  animation-delay: 180ms;
-}
-.rb-reveal-play .rb-hero [data-rise='4'] {
-  animation-delay: 240ms;
-}
 
 @media (max-width: 899px) {
-  /* The spread's recto (poster + caption) comes first on phones; the text follows. */
+  /* On phones: headline, then the poster, then the copy and links. */
+  .rb-hero__feature {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: clamp(28px, 6vw, 40px);
+  }
+  .rb-hero__figure {
+    order: -1;
+  }
+  .rb-hero__copy {
+    gap: var(--rb-space-5);
+    padding-top: 0;
+  }
   .rb-hero__lead {
-    margin-top: var(--rb-space-4);
+    max-width: 40ch;
   }
   .rb-hero__actions {
     flex-direction: column;
-    align-items: stretch;
-    gap: var(--rb-space-3);
-    margin-top: var(--rb-space-5);
-  }
-  .rb-hero__cta {
-    display: flex;
-    width: 100%;
-  }
-  .rb-hero__links {
-    flex-direction: column;
     align-items: flex-start;
-    gap: var(--rb-space-1);
+    gap: var(--rb-space-2);
   }
 }
 

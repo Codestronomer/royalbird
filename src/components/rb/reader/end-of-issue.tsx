@@ -31,7 +31,7 @@ export default function EndOfIssue({
   seriesSlug,
   nextIssue,
 }: EndOfIssueProps) {
-  const issueLabel = `${seriesTitle} — ${formatIssueNo(issueNumber)}`;
+  const issueLabel = `${seriesTitle} · ${formatIssueNo(issueNumber)}`;
   const nextLabel = nextIssue?.issueNumber != null ? formatIssueNo(nextIssue.issueNumber) : '';
 
   return (
@@ -42,12 +42,12 @@ export default function EndOfIssue({
         <>
           <Cover
             src={nextIssue.coverImage}
-            alt={`Cover of ${seriesTitle} — ${nextLabel}`}
-            fallbackTitle={`${seriesTitle} — ${nextLabel}`}
+            alt={`Cover of ${seriesTitle} · ${nextLabel}`}
+            fallbackTitle={`${seriesTitle} · ${nextLabel}`}
             size="m"
             sizes="(max-width: 899px) 45vw, 220px"
             href={`/comics/${nextIssue.slug}`}
-            linkLabel={`${seriesTitle} — ${nextLabel}`}
+            linkLabel={`${seriesTitle} · ${nextLabel}`}
             tone="dark"
           />
           <div className="rb-eoi__actions">

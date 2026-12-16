@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 const PAGE_STAGES = [
   { name: 'Script', text: 'The story breaks into pages, then into panels. Every beat has to earn its space.' },
   { name: 'Thumbnails', text: 'Rough, loose sketches that work out the layout and the pace before anything is final.' },
-  { name: 'Pencils', text: 'The drawing: figures, faces, angles, action — all of it down before a single line is inked.' },
+  { name: 'Pencils', text: 'The drawing: figures, faces, angles, action. All of it down before a single line is inked.' },
   { name: 'Inks', text: 'Black line over the pencils. Edges sharpen and the page commits.' },
   { name: 'Colours', text: 'Flat colour, shadow and light. The page finds its mood.' },
-  { name: 'Letters', text: 'Balloons, captions and sound effects go in — the last pass, and the one that sets the reading pace.' },
+  { name: 'Letters', text: 'Balloons, captions and sound effects go in. The last pass, and the one that sets the reading pace.' },
 ] as const;
 
 /**
@@ -79,7 +79,7 @@ export default function AboutPage() {
               <p>
                 <strong>Breach</strong> is science fiction from a future Nigeria. Onari, a thief, and
                 Yubanna, a fellow thief, set their sights on the Regime and its High Rise City in
-                Abuja — with a general already on their trail.
+                Abuja, with a general already on their trail.
               </p>
               <p>
                 <strong>Swapped</strong> is a comedy with its feet in Lagos. A charismatic lawyer and
@@ -89,9 +89,9 @@ export default function AboutPage() {
               </p>
               <p>Comics came first; animated work is planned.</p>
               <p>
-                The studio draws on African storytelling — historical and contemporary African
-                stories and characters, and the world around it here in Nigeria — and publishes
-                comics made to read fast and land hard.
+                The studio draws on African storytelling: historical and contemporary African
+                stories and characters, and the world around it here in Nigeria. Its comics are
+                made to read fast and land hard.
               </p>
               <div className="rb-studio-about__links">
                 <Link href="/comics/breach" className="rb-link">
@@ -153,7 +153,7 @@ export default function AboutPage() {
                 Every comic, character and page of artwork on this site belongs to Royal Bird
                 Studios.
               </p>
-              <p className="rb-deck">Licensing, press, a collaboration or a hello — write to us.</p>
+              <p className="rb-deck">Licensing, press, a collaboration or a hello: write to us.</p>
               <p className="rb-small rb-muted">
                 Press kit requests and submissions go to the same inbox.
               </p>

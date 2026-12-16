@@ -101,16 +101,16 @@ export default function PrivacyPage() {
           <h2>Your data protection rights</h2>
           <ul>
             <li>
-              <strong>Right to access</strong> — request copies of your personal data.
+              <strong>Right to access</strong>: request copies of your personal data.
             </li>
             <li>
-              <strong>Right to rectification</strong> — request correction of inaccurate data.
+              <strong>Right to rectification</strong>: request correction of inaccurate data.
             </li>
             <li>
-              <strong>Right to erasure</strong> — request deletion of your personal data.
+              <strong>Right to erasure</strong>: request deletion of your personal data.
             </li>
             <li>
-              <strong>Right to object</strong> — object to our processing of your data.
+              <strong>Right to object</strong>: object to our processing of your data.
             </li>
           </ul>
 

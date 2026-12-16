@@ -78,7 +78,7 @@ export default function Masthead({ latestRelease }: { latestRelease: LatestRelea
   return (
     <header className="rb-masthead">
       <div className="rb-wrap rb-masthead__inner">
-        <Link href="/" className="rb-masthead__logo" aria-label="Royal Bird Studios — front page">
+        <Link href="/" className="rb-masthead__logo" aria-label="Royal Bird Studios, front page">
           <BrandLogo dark={theme === 'dark'} width={120} />
         </Link>
 

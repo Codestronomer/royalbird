@@ -21,7 +21,7 @@ export default function AlsoFrom({ series }: { series: SeriesView[] }) {
               size="s"
               sizes="96px"
               href={`/comics/${item.latest.slug}`}
-              linkLabel={`${item.title} — ${item.latest.noLabel}`}
+              linkLabel={`${item.title} · ${item.latest.noLabel}`}
             />
             <div className="rb-also__text">
               <h3 className="rb-title">{item.title}</h3>

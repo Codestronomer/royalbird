@@ -54,10 +54,10 @@ export default function IssuesIndex({ issues }: { issues: IssueView[] }) {
                       </Link>
                     </th>
                     <td role="cell" className="rb-index__date rb-small rb-muted rb-num">
-                      {date || '—'}
+                      {date || '–'}
                     </td>
                     <td role="cell" className="rb-index__pages rb-small rb-muted rb-num">
-                      {pages || '—'}
+                      {pages || '–'}
                     </td>
                   </tr>
                 );

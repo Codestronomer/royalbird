@@ -140,7 +140,7 @@ export default function MenuSheet({ latestRelease, closing, onClose, onExited }:
             <div className="rb-menu-sheet__release-text">
               <p className="rb-label">{latestRelease.seriesTitle}</p>
               <Link href={latestRelease.href} className="rb-link" onClick={close}>
-                {latestRelease.label} — Read now
+                {latestRelease.label} · Read now
               </Link>
             </div>
           </div>

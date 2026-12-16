@@ -575,7 +575,7 @@ export default function ImageComicReader({
       {manifest.locked && (
         <div className="ink-reader-lock">
           <Lock size={16} />
-          Preview only — purchase to read all {manifest.comic.pageCount} pages.
+          Preview only. Purchase to read all {manifest.comic.pageCount} pages.
           {typeof manifest.comic.price === 'number' && (
             <strong>
               {manifest.comic.currency ?? 'USD'} {manifest.comic.price}

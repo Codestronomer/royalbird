@@ -120,7 +120,7 @@ export default function ComicDetailModal({
 
   const published = comic.publishedAt
     ? new Date(comic.publishedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-    : '—'
+    : '–'
 
   return (
     <>

@@ -30,9 +30,9 @@ const pad2 = (n: number): string => String(Math.trunc(n)).padStart(2, '0');
 /** "No. 02" — issue number within a series. */
 export const formatIssueNo = (n: number): string => `No. ${pad2(n)}`;
 
-/** "Breach — No. 02". Always built from series title + number, never the free-text title. */
+/** "Breach · No. 02". Always built from series title + number, never the free-text title. Never an em dash. */
 export const formatIssueTitle = (seriesTitle: string, n: number): string =>
-  `${seriesTitle} — ${formatIssueNo(n)}`;
+  `${seriesTitle} · ${formatIssueNo(n)}`;
 
 /** "RB 003" — imprint-wide catalogue number (§5.1). */
 export const formatCatalogueNumber = (n: number): string => `RB ${String(Math.trunc(n)).padStart(3, '0')}`;

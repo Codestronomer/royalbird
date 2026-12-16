@@ -6,9 +6,9 @@ import PlatesControls from './plates-controls';
 const ROW_ID = 'rb-plates-row';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** "Plate 04" and the series line, e.g. "Breach — No. 01". */
+/** "Plate 04" and the series line, e.g. "Breach · No. 01". */
 const captionText = (series: string, issue?: number) =>
-  issue ? `${series} — ${formatIssueNo(issue)}` : series;
+  issue ? `${series} · ${formatIssueNo(issue)}` : series;
 
 /** The gallery: the ensemble poster is plate 01 and the first slide (owner request). */
 const ALL_PLATES: readonly Plate[] = [PLATE_OPENER, ...PLATES];

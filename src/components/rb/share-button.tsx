@@ -70,7 +70,7 @@ export default function ShareButton({ url, title, text }: ShareButtonProps) {
 
   const link = (kind: 'whatsapp' | 'x' | 'email') => {
     const u = typeof window === 'undefined' ? '' : absolute();
-    const line = `${title}${text ? ` — ${text}` : ''}`;
+    const line = `${title}${text ? ` · ${text}` : ''}`;
     if (kind === 'whatsapp') return `https://wa.me/?text=${encodeURIComponent(`${line} ${u}`)}`;
     if (kind === 'x') return `https://x.com/intent/tweet?text=${encodeURIComponent(line)}&url=${encodeURIComponent(u)}`;
     return `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${line}\n${u}`)}`;
