@@ -1,6 +1,6 @@
 # 003 — Comics: catalogue and issue page choreography
 
-- **Status**: TODO
+- **Status**: DONE (R2: Approve)
 - **Commit**: e62fae0
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities / Cohesion

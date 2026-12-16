@@ -170,12 +170,12 @@ Wave 1 plans own disjoint files, so they run in parallel. Status:
 | Plan | Status |
 |---|---|
 | 001 | DONE |
-| 002 | BUILT, Gate 1 passed, in review (R1) |
-| 003 | BUILT, Gate 1 passed, in review (R2) |
-| 004 | BUILT, Gate 1 passed, in review (R1) |
-| 005 | BUILT, Gate 1 passed, in review (R2) |
-| 006 | BUILT (spike, flag on), in review (R2) |
-| 007 | IN PROGRESS: Gate 1 passed for wave 1; Gates 2–5 pending |
+| 002 | DONE (R1 Approve; finding fixed, re-reviewed) |
+| 003 | DONE (R2 Approve) |
+| 004 | DONE (R1 Block, fixed; re-review Approve) |
+| 005 | DONE (R2 Block, fixed; re-review Approve) |
+| 006 | DONE (shipped; R2 Block, fixed, re-review Approve; follow-up fixed) |
+| 007 | DONE: Gates 1–5 passed (results in `plans/007-review-and-qa.md`) |
 
 A plan is DONE only when Gates 1–5 pass and its reviewer approves (`007-review-and-qa.md`).
 

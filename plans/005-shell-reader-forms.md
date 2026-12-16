@@ -1,6 +1,6 @@
 # 005 — Shell, reader and forms: performance and state transitions
 
-- **Status**: TODO
+- **Status**: DONE (R2: Block, fixed; re-review Approve)
 - **Commit**: e62fae0
 - **Severity**: MEDIUM
 - **Category**: Performance / Interruptibility / Cohesion

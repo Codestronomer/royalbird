@@ -1,6 +1,6 @@
 # 002 — Home: scroll choreography
 
-- **Status**: TODO
+- **Status**: DONE (R1: Approve; finding fixed and re-reviewed)
 - **Commit**: e62fae0
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities / Cohesion

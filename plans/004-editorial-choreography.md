@@ -1,6 +1,6 @@
 # 004 — Editorial: journal, article and Studio choreography
 
-- **Status**: TODO
+- **Status**: DONE (R1: Block, fixed; re-review Approve)
 - **Commit**: e62fae0
 - **Severity**: MEDIUM
 - **Category**: Missed opportunities / Cohesion

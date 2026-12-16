@@ -1,6 +1,6 @@
 # 006 — Cover → issue page shared-element transition (spike)
 
-- **Status**: BUILT; R2 review = Block, fixes delivered, awaiting R2 re-check
+- **Status**: DONE (shipped, `ENABLE_COVER_TRANSITION = true`; R2: Block, fixed, re-review Approve at dee988b; follow-up fixed in 50ff464)
 - **Commit**: e62fae0 (plan); implemented on top of a91a756
 - **Severity**: LOW (delight with real risk; ships only if reliable)
 - **Category**: Missed opportunities (spatial consistency)
@@ -135,3 +135,5 @@ V's measurements after the fixes:
 - RSC delayed 3000ms (past the cap): transition skipped at 2590ms, zero `::view-transition-*` animations, destination landed plainly at 3657ms.
 - RSC delayed 800ms: holds, then completes with the transition.
 - Live clicks: cold settled at 1816ms; warm at 1387ms and 1113ms.
+
+R2's re-review at `dee988b` was **Approve** (Enter is plain navigation; 3000ms-delayed RSC skips at ~2.5s and lands plainly; 800ms delay settles; live clicks settle at 545–555ms; blur only on the root). One non-blocking follow-up it found is also fixed in `50ff464`: a superseded slow run's late deadline could cancel the newer run's pending resolver. The callback now returns when the run is no longer active and `cancelRouteCommit` is token-aware. Reproduced and verified: run 2 settles (settledMs 2336, readyMs 2348, travel animation present) while run 1 records `skipped (superseded)`.

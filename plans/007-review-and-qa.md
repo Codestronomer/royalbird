@@ -1,6 +1,25 @@
 # 007 — Review and QA gate
 
-- **Status**: TODO
+- **Status**: DONE
+
+## Results (2026-12-16, HEAD 50ff464)
+
+- **Gate 1 — mechanical:**
+  - `motion-audit`: 58 files, 0 errors, 2 warnings (both accepted: the base.css cover shadow, the plates-controls rAF counter).
+  - Typecheck clean; 35/35 tests; lint 0 errors.
+  - 96-load verify (16 routes x 3 widths x 2 schemes): ALL CLEAR, including no reveal stuck armed and true 404s for missing and draft posts.
+- **Gate 2 — motion behaviour:**
+  - `motion-smoke` across 13 routes (12 public plus the reader) x 390/768/1440: ALL CLEAR in Chromium (with the contract fixture), Firefox, reduced motion and dark mode.
+  - Firefox has no scroll timelines; scrub is static there. Reduced motion leaves no transform on any reveal or scrub element.
+  - Behaviour checks: the end-of-issue arrival plays once and never replays on a view-mode toggle; the menu sheet retargets and refocuses on reopen; the cover transition is plain navigation on keyboard Enter and skips cleanly past its deadline.
+  - WebKit was not available in this environment and was not installed.
+- **Gate 3 — cost:**
+  - Home page scrolled top to bottom under 4x CPU throttling, 5 alternating runs: p50 16.7ms / p95 16.7ms with motion vs p50 16.7ms / p95 16.8ms with reduced motion (difference -0.1ms, limit 4ms); 0 frames over 33ms in either (limit 3 extra).
+  - Added client JS: 5.34 KB gzipped in total, 4.30 KB on the home page (budget 6 KB; measured after type and comment stripping, not identifier-mangled).
+- **Gate 4 — independent review (`plans/review/`):**
+  - R1 reviewed 002 (Approve; one MEDIUM fixed and re-reviewed), 004 (Block, fixed; re-review Approve), and the 001 follow-ups (Approve; one LOW fixed and re-reviewed).
+  - R2 reviewed 003 (Approve), 005 (Block, fixed; re-review Approve), and 006 (Block, fixed; re-review Approve; one follow-up fixed).
+- **Gate 5 — visual:** before/mid/after frames for every effect at 1440 and 390 were captured and reviewed (contact sheets in the orchestrator's scratchpad `gate5/`). No cramped, janky, double-exposed or timid motion found.
 - **Commit**: e62fae0
 - **Severity**: HIGH (nothing ships without it)
 - **Category**: Review
