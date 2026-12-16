@@ -122,3 +122,8 @@ Follow `plans/README.md` §7 on `/`, at 390, 768, 1440, light and dark. Specific
 - Reduced motion: no transforms; the journal fades.
 - **Feel check**: open the DevTools Animations panel at 10% speed while scrolling past the first series spread. The verso and recto should arrive together and settle at the same moment. Look at it again at normal speed: if the cover seems to "swim", reduce `--rb-scrub-x` on the recto to 32px.
 - **Done when**: audit has 0 errors, no new warnings that you cannot justify, tests and typecheck pass, and the screenshots show the page in its final state at rest on both widths.
+
+## Orchestrator note after sign-off (owner follow-ups)
+
+- **Plates (owner request):** the opener is now the first slide of the row. There is one continuous gallery of eight plates, the counter runs 01 / 08, and the opener-unveil clip animation and separate opener markup/styles are gone. ArrowLeft / ArrowRight on the focused row step one plate (`plates-controls.tsx`). Details in `docs/design/direction.md` §7.9.
+- **Masthead (owner request, shell):** not part of this plan; see `docs/design/direction.md` §7.1 for the two-end bar.

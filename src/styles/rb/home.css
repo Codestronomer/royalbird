@@ -359,17 +359,6 @@
   white-space: nowrap;
 }
 
-.rb-plates__opener {
-  margin: 0;
-}
-.rb-plates__opener-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--rb-night-raised);
-}
-.rb-plates__opener-frame img,
 .rb-plates__frame img {
   object-fit: cover;
 }
@@ -388,7 +377,6 @@
 .rb-plates__row {
   display: flex;
   gap: 24px;
-  margin-top: clamp(32px, 4vw, 56px);
   padding-inline: var(--rb-margin);
   padding-bottom: var(--rb-space-3);
   scroll-padding-inline: var(--rb-margin);
@@ -600,24 +588,8 @@
       }
     }
 
-    /* 7: plates opener settles into place as it enters. The TOP band is the one clipped:
-       it is the part on screen while the frame arrives from below (a bottom band would
-       still be off-screen, which makes the effect invisible). */
-    @keyframes rb-opener-unveil {
-      from {
-        clip-path: inset(14% 0 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
-    .rb-plates__opener-frame {
-      animation: rb-opener-unveil linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-
-    /* 8: plate focus along the row's inline scroll. The plate at its snap
+    /* 7: plate focus along the row's inline scroll (the gallery opens on plate 01, the
+       ensemble poster, in the same row). The plate at its snap
        position rests at 43.4–56.6% of its cover range (1440 end clamp to 1440
        snaps; 768 rests at 45.4–54.7%, 390 at 45.1–55.0%), so the 36–66%
        plateau holds it full. Its neighbours rest at ≤12.1% (next) and ≥87.9%

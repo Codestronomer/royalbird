@@ -21,7 +21,8 @@ Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / 
 
 - **Cover-story headline** uses `clamp(2rem, 1.2rem + 2.6vw, 3.75rem)` instead of `display-xl`: a cover line of about 70 characters cannot fit five columns at 7rem.
 - **Spread grid:** the shared helpers in `base.css` were off by one grid line and are corrected. Flipped spreads are pinned to row 1.
-- **Plates counter** reads "02 / 08" at rest, because the opener is plate 01.
+- **Plates is one gallery:** the ensemble poster is the first slide of the row (plate 01), not a separate opener above it; the counter runs 01 / 08. Arrow keys on the focused row step one plate.
+- **Masthead is a two-end bar:** logo at the left, navigation anchored at the right; the release link follows the navigation behind a hairline (≥ 1200px, not on the home page).
 - **Journal** is text-only (`SHOW_POST_IMAGES = false` in `src/content/flags.ts`).
 - **Series logos** don't exist as files, so series titles are set in display type (`TODO(owner): series logo`).
 - **Catalogue numbers** RB 001–003 are assigned in `src/content/catalogue.ts` from publication order. Confirm them.

@@ -362,10 +362,11 @@ Motion explains or confirms. Rare moments may be cinematic; frequent actions are
 New components live in `src/components/rb/`.
 
 ### 7.1 Masthead
-- **Desktop (≥ 900px):** one 64px bar on Paper: sticky, solid background, with the masthead rule below.
-  - Left: the logo lockup (112–128px).
-  - Navigation: Comics · Journal · Studio, in `ui` type and sentence case. The active item is underlined (1px, 6px offset).
-  - Right (≥ 1200px): a crimson text link to the current release, "Breach No. 02 →". It's hidden on the home page, where the cover story carries the same link.
+- **Desktop (≥ 900px):** one 64px bar on Paper: sticky, solid background, with the masthead rule below. Two ends, not a left cluster:
+  - Left end: the logo lockup (112–128px).
+  - Right end: the navigation, Comics · Journal · Studio, in `ui` type and sentence case. The active item is underlined (1px, 6px offset).
+  - Far right (≥ 1200px), after the navigation and a 1px hairline: a crimson text link to the current release, "Breach No. 02 →". It's hidden on the home page, where the cover story carries the same link; the navigation then closes the bar alone.
+  - The space between the logo and the navigation is the bar's breathing room. Nothing sits beside the navigation on the left or beyond it on the right.
 - **Mobile (< 900px):** a 56px bar with the logo and a "Menu" text button (44 × 44 minimum). Nothing else.
 - **Menu sheet:** full height, on Paper, beneath the bar.
   - Contents, in order: the links in `display-m`; a current-release card (cover thumbnail plus "Breach No. 02 — Read now"); The Dispatch and Contact; Appearance (Light / Dark); social text links.
@@ -429,11 +430,12 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
 ### 7.9 Plates
 - **Ground:** Night.
 - **Head:** the label "PLATES", the heading "From the drawing board", previous/next text buttons and a counter ("03 / 08").
-- **Opener:** the ensemble poster (art-1), full-bleed at 16:9, with its caption.
-- **Row:**
-  - Horizontal scroll-snap; plate height `clamp(240px, 42vw, 560px)`, width from the ratio; 24px gap.
-  - A caption below each plate: the label "PLATE 04" plus small text.
-- **Accessibility:** the row is a scroll region (`role="region"`, `aria-label="Plates"`), focusable, and arrow keys scroll it.
+- **Gallery:** one continuous horizontal scroll-snap row of every plate. The ensemble poster (art-1) is plate 01 and the first slide; there is no separate opener above the row (owner decision: the opener + row split read as two sections of images, and the counter started at 02 while plate 01 sat above it).
+  - Plate height `clamp(240px, 42vw, 560px)`, width from the ratio; 24px gap; scroll-padding at the page margin.
+  - A caption below each plate: the label "PLATE 04" plus small text. Numbering runs 01–08 across the whole row.
+  - The plate nearest its snap line is at full strength; its neighbours rest dimmed (0.55, 0.97 scale) through the scroll-linked focus animation.
+- **Controls:** Previous / Next step one plate with a smooth scroll (instant under reduced motion); ArrowLeft / ArrowRight on the focused row do the same; the counter tracks the nearest plate (01 / 08 at rest).
+- **Accessibility:** the row is a scroll region (`role="region"`, `aria-label="Plates"`), focusable, and arrow keys step it.
 - No autoplay, no letterboxing, no overlays.
 
 ### 7.10 Statement

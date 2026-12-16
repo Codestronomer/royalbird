@@ -46,8 +46,11 @@
   margin-left: calc((var(--rb-bar-h) - 12px) * -0.29);
 }
 
+/* Two-end masthead: the lockup anchors the left edge, the navigation anchors the right, so the
+   bar reads as one deliberate spread at every width instead of a small left cluster beside a
+   long void (it has no right-hand release link on the home page or below 1200px). */
 .rb-masthead__nav {
-  margin-left: var(--rb-space-6);
+  margin-left: auto;
 }
 .rb-masthead__nav ul {
   display: flex;
@@ -77,9 +80,12 @@
   }
 }
 
-/* Current release: crimson text link, ≥ 1200px, never on the home page. */
+/* Current release: crimson text link at the far right, ≥ 1200px, never on the home page. A
+   hairline separates it from the navigation now that the navigation lives on this side too. */
 .rb-masthead__release {
-  margin-left: auto;
+  margin-left: var(--rb-space-6);
+  padding-left: var(--rb-space-6);
+  border-left: 1px solid var(--rb-line);
   color: var(--rb-accent-text);
 }
 
