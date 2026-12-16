@@ -31,13 +31,19 @@ async function getJournalPosts(): Promise<BlogPost[]> {
  * Home (direction.md §8.1).
  * With journal:   Cover · Now publishing · Plates · Journal · Statement · Dispatch
  * Without:        Cover · Statement · Now publishing · Plates · Dispatch
- * Night and Royal are never adjacent (§6.3).
+ * Night and Royal are never adjacent (§6.3). Nothing shows twice: the cover story's
+ * series is not repeated in Now publishing and its key art is not repeated in Plates.
  */
 export default async function Page() {
   const [catalogue, posts] = await Promise.all([getCatalogue(), getJournalPosts()]);
 
   const cover = catalogue.latestIssue ? findIssue(catalogue, catalogue.latestIssue.slug) : null;
-  const hasSeries = catalogue.series.length > 0;
+  // No release, series or artwork twice on one page (direction.md §1, §8.1): the cover story's
+  // series does not repeat as a spread in Now publishing, and its key art is not repeated as a
+  // plate. With a single series the cover story is the only place that series appears on home.
+  const publishingSeries = cover
+    ? catalogue.series.filter((series) => series.slug !== cover.series.slug)
+    : catalogue.series;
   const showJournal = posts.length >= JOURNAL_MIN_POSTS;
 
   const journal: JournalEntry[] = posts.map((post) => ({
@@ -57,7 +63,7 @@ export default async function Page() {
     </section>
   );
 
-  const nowPublishing = hasSeries ? (
+  const nowPublishing = publishingSeries.length > 0 ? (
     <section className="rb-now-publishing rb-ground-paper" aria-labelledby="now-publishing-title">
       <div className="rb-wrap rb-now-publishing__head">
         <hr className="rb-oxford" data-reveal="rule" />
@@ -70,13 +76,13 @@ export default async function Page() {
           Now publishing
         </h2>
       </div>
-      {catalogue.series.map((series, index) => (
+      {publishingSeries.map((series, index) => (
         <SeriesSpread key={series.slug} series={series} flipped={index % 2 === 1} />
       ))}
     </section>
   ) : null;
 
-  const plates = <Plates />;
+  const plates = <Plates excludeSrc={cover?.series.keyArt?.url} />;
 
   const statement = (
     <Statement attribution="Royal Bird Studios" href="/about" linkLabel="About the studio">

@@ -11,7 +11,12 @@ const captionText = (series: string, issue?: number) =>
   issue ? `${series} — ${formatIssueNo(issue)}` : series;
 
 /** The gallery: the ensemble poster is plate 01 and the first slide (owner request). */
-const GALLERY: readonly Plate[] = [PLATE_OPENER, ...PLATES];
+const ALL_PLATES: readonly Plate[] = [PLATE_OPENER, ...PLATES];
+
+interface PlatesProps {
+  /** URL of artwork already shown above on this page (the cover story's key art): not repeated as a plate. */
+  excludeSrc?: string;
+}
 
 /**
  * Plates (direction.md §7.9, adjusted): one continuous, snap-scrolling gallery
@@ -20,9 +25,12 @@ const GALLERY: readonly Plate[] = [PLATE_OPENER, ...PLATES];
  * counter, the captions and the scroll focus all agree. Focus is the row's
  * scroll-linked animation in home.css ("plate focus").
  */
-export default function Plates() {
+export default function Plates({ excludeSrc }: PlatesProps = {}) {
+  // Nothing on the home page shows the same artwork twice (direction.md §1, §8.1): a plate that
+  // is the cover story's key art is left out; the rest are numbered 01… within the page.
+  const gallery = excludeSrc ? ALL_PLATES.filter((plate) => plate.url !== excludeSrc) : ALL_PLATES;
   // Scaling rule (§10): fewer than four plates in total → the plate alone, no controls.
-  const showControls = GALLERY.length >= 4;
+  const showControls = gallery.length >= 4;
 
   return (
     <section className="rb-section rb-ground-night rb-plates" aria-labelledby="plates-title">
@@ -33,11 +41,11 @@ export default function Plates() {
             From the drawing board
           </h2>
         </div>
-        {showControls ? <PlatesControls rowId={ROW_ID} count={GALLERY.length} /> : null}
+        {showControls ? <PlatesControls rowId={ROW_ID} count={gallery.length} /> : null}
       </div>
 
       <div className="rb-plates__row" id={ROW_ID} role="region" aria-label="Plates" tabIndex={0}>
-        {GALLERY.map((plate, index) => (
+        {gallery.map((plate, index) => (
           <figure className="rb-plates__item" key={plate.id}>
             <div className="rb-plates__frame" data-motion-live>
               <CoverImage

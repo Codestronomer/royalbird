@@ -22,6 +22,7 @@ Not started: phase 5 (removing Anton, the legacy `lab.css` / `landing-v2.css` / 
 - **Cover-story headline** uses `clamp(2rem, 1.2rem + 2.6vw, 3.75rem)` instead of `display-xl`: a cover line of about 70 characters cannot fit five columns at 7rem.
 - **Spread grid:** the shared helpers in `base.css` were off by one grid line and are corrected. Flipped spreads are pinned to row 1.
 - **Plates is one gallery:** the ensemble poster is the first slide of the row (plate 01), not a separate opener above it; the counter runs 01 / 08. Arrow keys on the focused row step one plate.
+- **Home shows no content twice:** the cover story's series is left out of Now publishing (today only the Breach spread follows the Swapped hero) and its key art is left out of Plates (Swapped's key art was also Plate 08; the gallery is now 01–07). The next release takes the hero and the page rebalances itself.
 - **Masthead is a two-end bar:** logo at the left, navigation anchored at the right; the release link follows the navigation behind a hairline (≥ 1200px, not on the home page).
 - **Journal** is text-only (`SHOW_POST_IMAGES = false` in `src/content/flags.ts`).
 - **Series logos** don't exist as files, so series titles are set in display type (`TODO(owner): series logo`).

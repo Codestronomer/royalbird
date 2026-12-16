@@ -406,7 +406,7 @@ New components live in `src/components/rb/`.
   - Meta line: "24 pages · About 5 minutes".
 - **Recto, 7 columns plus bleed:** the series' key art at 16:9, bleeding off the right edge and top-aligned with the kicker.
 - **Below 900px:** the issue cover at full width (max 70vh), then the kicker, the cover line in `display-l`, the credits and a full-width primary button.
-- **Data:** the latest released issue and its series' key art. The cover line comes from `coverLine`, falling back to `logline`, then to the first sentence of the synopsis.
+- **Data:** the latest released issue and its series' key art. The cover line comes from `coverLine`, falling back to `logline`, then to the first sentence of the synopsis. This hero is the only place the latest release, its series and its key art appear on the home page: Now publishing omits that series and Plates omits that artwork.
 - The largest image here is the page's LCP, so give it `priority` and accurate `sizes`.
 
 ### 7.6 Series spread
@@ -434,6 +434,7 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
   - Plate height `clamp(240px, 42vw, 560px)`, width from the ratio; 24px gap; scroll-padding at the page margin.
   - A caption below each plate: the label "PLATE 04" plus small text. Numbering runs 01–08 across the whole row.
   - The plate nearest its snap line is at full strength; its neighbours rest dimmed (0.55, 0.97 scale) through the scroll-linked focus animation.
+  - Nothing repeats on the page: a plate whose artwork is the cover story's key art is left out of the home gallery and the rest are renumbered within the page.
 - **Controls:** Previous / Next step one plate with a smooth scroll (instant under reduced motion); ArrowLeft / ArrowRight on the focused row do the same; the counter tracks the nearest plate (01 / 08 at rest).
 - **Accessibility:** the row is a scroll region (`role="region"`, `aria-label="Plates"`), focusable, and arrow keys step it.
 - No autoplay, no letterboxing, no overlays.
@@ -523,8 +524,8 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
 |---|---|---|
 | 1 | Masthead | Paper |
 | 2 | Cover story (§7.5) | Paper |
-| 3 | Now publishing: one series spread per series (§7.6) | Paper |
-| 4 | Plates (§7.9) | Night |
+| 3 | Now publishing: one series spread per remaining series (§7.6) — the cover story's series does not repeat here; the section is omitted if no series remains | Paper |
+| 4 | Plates (§7.9): every plate except artwork already shown as the cover story's key art | Night |
 | 5 | From the journal: a lead and 3 entries; hidden until there are three real posts | Paper |
 | 6 | Statement (§7.10) | Royal |
 | 7 | The Dispatch (§7.13) | Paper-sunk |
