@@ -618,10 +618,15 @@
     }
 
     /* 8: plate focus along the row's inline scroll. The plate at its snap
-       position sits at ~45% (390px) to ~56% (1440px) of its cover range; the
-       plateau holds it full while its neighbours stay dimmed. */
+       position rests at 43.4–56.6% of its cover range (1440 end clamp to 1440
+       snaps; 768 rests at 45.4–54.7%, 390 at 45.1–55.0%), so the 36–66%
+       plateau holds it full. Its neighbours rest at ≤12.1% (next) and ≥87.9%
+       (previous), so the dim holds over 0–14% and 86–100% make both
+       neighbours rest fully dimmed at every rest, not just behind the plate. */
     @keyframes rb-plate-focus {
       0%,
+      14%,
+      86%,
       100% {
         opacity: 0.55;
         transform: scale(0.97);

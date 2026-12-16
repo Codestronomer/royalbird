@@ -9,20 +9,22 @@ import { SITE_SOCIALS } from '~/lib/site';
 
 interface MenuSheetProps {
   latestRelease: LatestRelease | null;
-  /** True while the exit animation plays: the scroll lock is released and the
-   * page is interactive again. Masthead unmounts the sheet on animationend. */
+  /** True while the exit transition plays: the scroll lock is released and the
+   * page is interactive again. Masthead unmounts the sheet on transitionend. */
   closing?: boolean;
   /** Called when the sheet should close. `restoreFocus` returns focus to the Menu button. */
   onClose: (restoreFocus: boolean) => void;
-  /** Called once the exit animation has finished (or may be omitted). */
+  /** Called once the exit transition has finished (or may be omitted). */
   onExited?: () => void;
 }
 
 /**
  * The mobile menu sheet (direction.md §7.1): a full-height panel under the bar,
  * on `--rb-bg`. Esc closes it, focus is trapped inside, page scroll is locked,
- * and it animates in from −8px. The links arrive with the sheet — one entrance
- * per container — and leave with the 180ms exit.
+ * and it transitions in from −8px. Open and close are transitions on the same
+ * properties, so reopening mid-exit retargets from the current state. The
+ * links arrive with the sheet — one entrance per container — and leave with
+ * the 180ms exit.
  */
 export default function MenuSheet({ latestRelease, closing, onClose, onExited }: MenuSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -44,12 +46,13 @@ export default function MenuSheet({ latestRelease, closing, onClose, onExited }:
     };
   }, [closing]);
 
-  // Focus the panel on open; trap Tab; close on Esc.
+  // Focus the panel when it is open — on mount and again whenever `closing`
+  // flips back to `false` (a reopen during the exit never unmounted it, so
+  // Escape and the focus trap must work again — review 005, block item 3).
+  // Trap Tab; close on Esc.
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-
-    panel.focus();
 
     const focusables = (): HTMLElement[] =>
       Array.from(
@@ -83,11 +86,19 @@ export default function MenuSheet({ latestRelease, closing, onClose, onExited }:
     return () => panel.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Refocus on mount and on every reopen (see the effect above for why).
+  useEffect(() => {
+    if (!closing) panelRef.current?.focus();
+  }, [closing]);
+
   const close = () => onCloseRef.current(false);
 
-  const handleAnimationEnd = (event: React.AnimationEvent) => {
+  // The exit is a transition now; opacity (or transform) finishing on the
+  // sheet itself is the unmount handoff. Child transitions are ignored.
+  const handleTransitionEnd = (event: React.TransitionEvent) => {
     if (event.target !== event.currentTarget) return;
-    if (!closing) return; // the entry animation also ends; only the exit unmounts
+    if (!closing) return;
+    if (event.propertyName !== 'opacity' && event.propertyName !== 'transform') return;
     onExited?.();
   };
 
@@ -102,7 +113,7 @@ export default function MenuSheet({ latestRelease, closing, onClose, onExited }:
       aria-label="Menu"
       tabIndex={-1}
       inert={closing}
-      onAnimationEnd={handleAnimationEnd}
+      onTransitionEnd={handleTransitionEnd}
     >
       <div className="rb-wrap rb-menu-sheet__inner">
         <nav aria-label="Pages" className="rb-menu-sheet__pages">

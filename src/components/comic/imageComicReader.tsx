@@ -79,6 +79,12 @@ export default function ImageComicReader({
   // Reached the end-of-issue screen (paged: via next from the last page;
   // continuous: scrolled past the last page).
   const [atEnd, setAtEnd] = useState(false);
+  // The end-of-issue arrival plays on arrival. Toggling the view mode across the end screen
+  // (paged <-> continuous) remounts the screen, so once the arrival has played the wrapper is
+  // marked `data-eoi-played` and a remount stays still. Set when the arrival's own animation
+  // ends (not on entering, which would mark the very first mount); cleared when the reader
+  // moves to another page, so a later arrival plays again.
+  const [endArrived, setEndArrived] = useState(false);
   const completedRef = useRef(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -181,10 +187,31 @@ export default function ImageComicReader({
     }
   }, [onComplete]);
 
+  // Mark the arrival as played only when its last piece has finished (the 480ms lead is the
+  // longest; under reduced motion every piece is a 160ms fade). Marking on the first ending
+  // animation would cancel the rest mid-flight by dropping `:not([data-eoi-played])`.
+  const handleEndArrivalEnd = useCallback((event: React.AnimationEvent<HTMLDivElement>) => {
+    if (!event.animationName.startsWith('rb-eoi-')) return;
+    const root = event.currentTarget.querySelector('.rb-eoi');
+    if (!root) return;
+    const stillPlaying = [...root.querySelectorAll('*')].some((el) =>
+      el
+        .getAnimations()
+        .some(
+          (a) =>
+            (a as CSSAnimation).animationName?.startsWith('rb-eoi-') &&
+            a.playState !== 'finished' &&
+            a.playState !== 'idle',
+        ),
+    );
+    if (!stillPlaying) setEndArrived(true);
+  }, []);
+
   const goToPage = useCallback(
     (page: number) => {
       const next = Math.max(1, Math.min(page, pageCount));
       setAtEnd(false);
+      setEndArrived(false);
       setCurrentPage(next);
       resetControlTimeout();
       if (viewMode === 'continuous') {
@@ -559,7 +586,13 @@ export default function ImageComicReader({
 
       {/* Viewer, or the end-of-issue screen once the reader has run out */}
       {showPagedEnd ? (
-        <div className="rb-eoi-wrap">{endScreen}</div>
+        <div
+          className="rb-eoi-wrap"
+          data-eoi-played={endArrived ? '' : undefined}
+          onAnimationEnd={handleEndArrivalEnd}
+        >
+          {endScreen}
+        </div>
       ) : (
         <>
           <div
@@ -603,7 +636,16 @@ export default function ImageComicReader({
                     );
                   })}
                 </div>
-                {endScreen != null && <div className="rb-eoi-flow" ref={endFlowRef}>{endScreen}</div>}
+                {endScreen != null && (
+                  <div
+                    className="rb-eoi-flow"
+                    ref={endFlowRef}
+                    data-eoi-played={endArrived ? '' : undefined}
+                    onAnimationEnd={handleEndArrivalEnd}
+                  >
+                    {endScreen}
+                  </div>
+                )}
               </>
             ) : (
               <TransformWrapper

@@ -1,6 +1,6 @@
 # 006 — Cover → issue page shared-element transition (spike)
 
-- **Status**: BUILT, in review (R2)
+- **Status**: BUILT; R2 review = Block, fixes delivered, awaiting R2 re-check
 - **Commit**: e62fae0 (plan); implemented on top of a91a756
 - **Severity**: LOW (delight with real risk; ships only if reliable)
 - **Category**: Missed opportunities (spatial consistency)
@@ -42,13 +42,13 @@ Tier: occasional (a reader opens an issue a handful of times per visit). The mov
 
 ### Behaviour
 
-`TransitionLink` (wraps `next/link`, same props) intercepts a click only when **all** hold: `ENABLE_COVER_TRANSITION`, `document.startViewTransition` exists, `prefers-reduced-motion` is not `reduce`, the click is a plain primary-button click (no meta/ctrl/shift/alt, not middle), the link is same-origin, and the path starts with `/comics/` and does not end with `/read`. Otherwise it behaves exactly as a normal `Link`.
+`TransitionLink` (wraps `next/link`, same props) intercepts a click only when **all** hold: `ENABLE_COVER_TRANSITION`, `document.startViewTransition` exists, `prefers-reduced-motion` is not `reduce`, the click is a pointer-generated primary-button click (`event.detail >= 1`: no meta/ctrl/shift/alt, not middle, and not keyboard or assistive-tech activation, which arrives as `detail === 0`), the link is same-origin, and the path starts with `/comics/` and does not end with `/read`. Otherwise it behaves exactly as a normal `Link`.
 
 On an intercepted click:
 
 1. Find the link's `.rb-cover` element. If there is not exactly one, fall back to a normal navigation.
 2. Set `style.viewTransitionName = 'rb-cover'` on it. Set `data-rb-vt="cover"` on `<html>`. Make sure no other element has the name: if the current page already has a `.rb-issue-cover` (clicking "Also from" on an issue page), set its `style.viewTransitionName = 'none'` first.
-3. `const t = document.startViewTransition(() => navigateAndWait(href))` where `navigateAndWait` calls `router.push(href)` and returns a promise that `TransitionSettled` resolves once React has committed the target route: `usePathname()` equals the target path, in the effect. Then wait for the destination cover image to decode (`.rb-issue-cover img`, `img.decode()`, errors ignored). `Cover` uses `next/image` with different `sizes` in lists and on the issue page, so the destination is usually a different file that may not have loaded, and the cover would otherwise land as an empty frame. **Hard timeout: 1500ms** resolves it anyway.
+3. `const t = document.startViewTransition(() => navigateAndWait(href))` where `navigateAndWait` calls `router.push(href)` and returns a promise that `TransitionSettled` resolves once React has committed the target route: `usePathname()` equals the target path, in the effect. Then wait for the destination cover image to decode (`.rb-issue-cover img`, `img.decode()`, errors ignored). `Cover` uses `next/image` with different `sizes` in lists and on the issue page, so the destination is usually a different file that may not have loaded, and the cover would otherwise land as an empty frame. **Deadline: 2500ms from the click** (amended after R2's review; it was 1500ms). If the commit has not landed when the deadline wins, **skip the transition** (`transition.skipTransition()`) instead of resolving: resolving captures the old page as the "new" snapshot, an old→old dissolve. The navigation carries on and lands plainly. The decode wait shares the same deadline and never skips once the commit has landed.
    - **Orchestrator correction:** do **not** wait on `requestAnimationFrame` inside the update callback. While it is pending, the document's rendering is suppressed, and animation frames may not run, so a frame wait can stall every transition until the timeout. React commits and runs effects without frames.
 4. On `t.finished` (success, skip or error) remove the inline name and the `data-rb-vt` attribute.
 
@@ -84,7 +84,7 @@ Confirm the real class of the issue page's large cover (`.rb-issue-cover` per `s
 
 ### What does NOT run
 
-Back/forward; navigation to `/read`; links that are not covers; keyboard-modified clicks; any browser without the API (plain navigation).
+Back/forward; navigation to `/read`; links that are not covers; modified clicks; keyboard activation (Enter/Space on a focused cover); any browser without the API. All are plain navigation.
 
 ## Repo conventions to follow
 
@@ -100,21 +100,38 @@ Back/forward; navigation to `/read`; links that are not covers; keyboard-modifie
 ## Boundaries
 
 - No dependencies. No changes to route files or data fetching.
-- A transition may never delay navigation by more than the 1500ms safety timeout, and may never leave a page frozen or half-rendered.
+- A transition may never delay navigation by more than the 2500ms deadline. When it wins before the commit, the transition is skipped. A page may never be left frozen or half-rendered.
 
 ## Verification
 
 Chromium (Playwright), `/` → a series cover → `/comics/<slug>`, and `/comics` → cover → issue page, at 1440 and 390:
 
 - `document.getAnimations()` contains animations whose `effect.pseudoElement` starts with `::view-transition-group(rb-cover)` during the click (sample 100–200ms after click); the cover's bounding box on the destination at the end equals the destination cover's box.
-- **Who resolved it:** log, for every transition, whether the update promise was resolved by `TransitionSettled` or by the 1500ms timeout, and the time from click to `t.ready`. A warm route must be resolved by `TransitionSettled`, well under the timeout; a transition that only completes through the timeout is a **FAIL**. Report the click-to-ready time for a warm route and for a cold one (destination cover not yet cached).
+- **Who resolved it:** log, for every transition, whether the update promise was resolved by `TransitionSettled`, skipped at the deadline, or superseded, and the time from click to `t.ready`. A transition that lands must be resolved by `TransitionSettled`; one that only completes through the deadline is a **FAIL**. Report the click-to-ready time for a warm route and for a cold one (destination cover not yet cached). A cold route that outruns the deadline must skip and land plainly, never capture old→old.
 - **Also from:** issue page → an "Also from" cover → the other issue page. The old page's `.rb-issue-cover` gets an inline `view-transition-name: none`. Confirm it does not survive onto the destination if React reuses the element, and that the cover still travels.
 - Screenshots at ≈0, 120, 240 and 380ms after the click show the cover travelling and the rest of the page fading; the final frame equals a normal load of the issue page (pixel-compare the settled frame with a direct visit).
 - The destination page's own console and network are clean; no duplicate-name warning (`InvalidStateError` / "Unexpected duplicate view-transition-name" in the console).
-- Slow route: add `page.route('**/api/comics/**', r => setTimeout(() => r.continue(), 800))`: the transition holds, then completes; a route that never loads (`r.abort()`) resolves via the timeout and shows the normal error/404 page without freezing.
+- Slow route: delay the RSC payload by 800ms: the transition holds, then completes. A route that never loads (`r.abort()`) or outruns the deadline ends on the destination plainly, with the transition skipped and nothing frozen.
+- Keyboard: focus a cover and press Enter → plain navigation, no transition state.
 - Back and forward: no transition, no stuck pseudo-elements; the `data-rb-vt` attribute is gone.
-- Click spam: three rapid clicks on different covers: the last navigation wins, no stuck state.
+- Click spam: three rapid clicks on different covers: the last navigation wins, no stuck state. Platform note: while a transition is active the browser's `::view-transition` pseudo tree intercepts pointer hit-testing, so real rapid pointer clicks are swallowed rather than superseding; supersede is exercised with programmatic clicks (`.click()` is itself plain navigation now, since it has `detail: 0`).
 - Reduced motion (`reduce: true`): plain navigation. Firefox and WebKit: either the transition works or the link is a plain navigation; nothing breaks.
 - Cmd/ctrl-click opens a new tab normally.
 - **Feel check**: record at 10% speed. The cover should read as one object changing size; if the old and new image visibly double-expose, ensure both covers use the same image URL and `object-fit: cover` at the same aspect ratio (they do: 663/1025). Look again the next day.
 - **Done when**: every item passes, or the flag is `false` with a written reason.
+
+## Review outcome (R2, `plans/review/006.md`)
+
+**Block** on two items, both fixed by agent V on top of `268f0e1`:
+
+1. Keyboard Enter was intercepted. The guard now requires `event.detail >= 1`.
+2. A cold route could hit the old 1500ms deadline before committing, producing an old→old capture. The deadline is now 2500ms and a timeout skips the transition instead of resolving.
+
+Non-blocking items also taken: diagnostics are development-only; a superseded run is recorded as skipped; the pending resolver is cleared on timeout, supersede and failure; the root crossfade carries a 2px blur for its 180ms (paired 10x frames showed the two pages' text blending into a soft wash while the cover group stays sharp).
+
+V's measurements after the fixes:
+
+- Focused cover + Enter: no `data-rb-vt`, no diagnostic, no pseudo animations, plain navigation.
+- RSC delayed 3000ms (past the cap): transition skipped at 2590ms, zero `::view-transition-*` animations, destination landed plainly at 3657ms.
+- RSC delayed 800ms: holds, then completes with the transition.
+- Live clicks: cold settled at 1816ms; warm at 1387ms and 1113ms.

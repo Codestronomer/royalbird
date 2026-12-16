@@ -717,14 +717,8 @@ a.rb-contents__row {
   .rb *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
-    scroll-behavior: auto !important;
-  }
-  /* Transitions stop, except the 160ms opacity fade of armed reveals (motion.css): reduced
-     motion means fewer and gentler movements, not none. */
-  .rb *:not([data-armed]),
-  .rb *::before,
-  .rb *::after {
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

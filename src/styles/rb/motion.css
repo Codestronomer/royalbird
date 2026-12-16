@@ -67,8 +67,10 @@
   .rb [data-armed]:not([data-revealed]) {
     opacity: 0;
   }
+  /* The one exception reduced motion makes: a revealed element fades its opacity over 160ms.
+     base.css zeroes every transition with !important; this wins with higher specificity. */
   .rb [data-armed][data-revealed] {
-    transition: opacity 160ms var(--rb-ease-out);
+    transition: opacity 160ms var(--rb-ease-out) !important;
   }
 }
 

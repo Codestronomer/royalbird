@@ -582,6 +582,12 @@
 .rb-studio-opener__figure {
   margin: 0;
 }
+/* The parallax wrapper lags up to --rb-parallax-y (inherited from the figure) as it exits, so
+   the frame's painted bottom edge drops below its flow box. Reserve that distance between the
+   image and the caption; otherwise the transformed wrapper slices the caption's first line. */
+.rb-studio-opener__figure > .rb-scrub-parallax {
+  margin-bottom: var(--rb-parallax-y, 32px);
+}
 .rb-studio-opener__frame {
   position: relative;
   width: 100%;

@@ -26,18 +26,19 @@ const PAGE_STAGES = [
  * Night opener → Paper ("The studio") → Paper ("How a page is made") →
  * Royal statement → Paper ("Work with us" + contact) → The Dispatch.
  * Night and Royal are never adjacent; Paper always sits between them (§6.3).
+ * Motion (plan 004): the opener image lags on exit inside space reserved before its caption,
+ * and the steps reveal in pipeline order with their hairlines drawing.
  */
 export default function AboutPage() {
   return (
     <main className="rb-studio">
       {/* 1. Opener — Night: the ensemble poster, full-bleed 16:9, captioned below. */}
       <section className="rb-ground-night rb-studio-opener" aria-label="Royal Bird Studios">
-        <figure className="rb-studio-opener__figure">
-          <div
-            className="rb-scrub-parallax"
-            data-motion-live=""
-            style={{ '--rb-parallax-y': '32px' } as React.CSSProperties}
-          >
+        <figure
+          className="rb-studio-opener__figure"
+          style={{ '--rb-parallax-y': '32px' } as React.CSSProperties}
+        >
+          <div className="rb-scrub-parallax" data-motion-live="">
             <div className="rb-studio-opener__frame">
               <CoverImage
                 src={PLATE_OPENER.url}

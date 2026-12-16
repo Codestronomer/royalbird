@@ -395,14 +395,13 @@
   max-width: 26rem;
 }
 
-/* ---- end of issue: the arrival (plans 005, item 4) ----------------------------
-   The one emotional beat in the reader. The pieces arrive in order on mount:
-   the label fades (0ms), the cover or the "in the works" line rises (0ms,
-   480ms), the primary button rises (120ms, 320ms), then the secondary button
-   or the compact Dispatch fades (180ms). Keyframes with `both` fill so
-   delayed pieces do not flash first; the reader controls toggling does not
-   remount the screen, so it plays once per mount. Reduced motion: base.css
-   collapses every duration and delay to ~0, so the pieces simply appear. */
+/* ---- end of issue: the arrival (plans/005, item 4) ----------------------------
+   The one emotional beat in the reader. On first arrival the pieces arrive in order:
+   the label fades (0ms), the cover or the "in the works" line rises (0ms, 480ms), the
+   primary button rises (120ms, 320ms), then the secondary button or the compact
+   Dispatch fades (180ms). `backwards` fill so delayed pieces do not flash first while
+   nothing stays pinned afterwards. Reduced motion: the pieces fade 160ms, opacity only
+   (see the block at the end of this file). */
 
 @keyframes rb-eoi-fade {
   from {
@@ -433,21 +432,49 @@
   }
 }
 
-/* 4a — the label (support). */
-.rb-eoi > .rb-label {
-  animation: rb-eoi-fade 240ms var(--rb-ease-out) both;
+/* The arrival plays on first arrival only: once the reader has reached the end, the reader
+   marks the wrapper `data-eoi-played` (toggling the view mode across the end screen remounts
+   it; a keyboard toggle must never replay it). `backwards` fill, not `both`: the final
+   keyframe must not stay applied, or it would pin `transform` and kill the cover's hover lift
+   and the primary button's press scale. */
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-label,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-label {
+  animation: rb-eoi-fade 240ms var(--rb-ease-out) backwards; /* 4a — the label (support) */
 }
-/* 4b — the lead: the next cover, or the "in the works" line. */
-.rb-eoi > .rb-cover,
-.rb-eoi > .rb-body {
-  animation: rb-eoi-rise-16 480ms var(--rb-ease-out) both;
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-cover,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-cover,
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-body,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-body {
+  animation: rb-eoi-rise-16 480ms var(--rb-ease-out) backwards; /* 4b — the lead */
 }
-/* 4c — the primary action. */
-.rb-eoi .rb-eoi__actions .rb-btn--primary {
-  animation: rb-eoi-rise-10 320ms var(--rb-ease-out) 120ms both;
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--primary,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--primary {
+  animation: rb-eoi-rise-10 320ms var(--rb-ease-out) 120ms backwards; /* 4c — the primary action */
 }
-/* 4d — the secondary action / compact Dispatch. */
-.rb-eoi .rb-eoi__actions .rb-btn--secondary,
-.rb-eoi .rb-eoi__dispatch {
-  animation: rb-eoi-fade 240ms var(--rb-ease-out) 180ms both;
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--secondary,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--secondary,
+.rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__dispatch,
+.rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__dispatch {
+  animation: rb-eoi-fade 240ms var(--rb-ease-out) 180ms backwards; /* 4d — the secondary action */
+}
+
+/* Reduced motion (review 005, block item 4b): every piece fades 160ms, opacity
+   only, no delays, no movement — on the same gated selectors. Wins over
+   base.css's 0.001ms !important collapse by specificity + !important; the
+   shorthand resets the delay to 0. */
+@media (prefers-reduced-motion: reduce) {
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-label,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-label,
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-cover,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-cover,
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi > .rb-body,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi > .rb-body,
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--primary,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--primary,
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--secondary,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__actions .rb-btn--secondary,
+  .rb .rb-eoi-wrap:not([data-eoi-played]) > .rb-eoi .rb-eoi__dispatch,
+  .rb .rb-eoi-flow:not([data-eoi-played]) > .rb-eoi .rb-eoi__dispatch {
+    animation: rb-eoi-fade 160ms var(--rb-ease-out) both !important;
+  }
 }

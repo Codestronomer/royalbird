@@ -152,48 +152,54 @@
 
 /* ---- menu sheet (§7.1) ------------------------------------------------------- */
 
+/* Both directions are transitions on the same two properties (review 005,
+   block item 2), so a reopen during the exit retargets from wherever the
+   sheet currently is instead of restarting entrance keyframes from zero.
+   Open: 360ms --rb-ease-drawer. Close: 180ms --rb-ease-out — the entry run
+   backwards, faster. Links appear with the sheet and leave with it: one
+   entrance per container, so they never stagger or animate separately. */
 .rb-menu-sheet {
   position: fixed;
   inset: var(--rb-bar-h) 0 0 0;
   z-index: 40;
   background: var(--rb-bg);
   overflow-y: auto;
-  animation: rb-sheet-in var(--rb-dur-sheet) var(--rb-ease-drawer) both;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--rb-dur-sheet) var(--rb-ease-drawer),
+    transform var(--rb-dur-sheet) var(--rb-ease-drawer);
 }
-
-@keyframes rb-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Exit (plans 005, item 2b): the entry run backwards, faster — 180ms against
-   the 360ms entry. Links appear with the sheet and leave with it: one
-   entrance per container, so they do not stagger or animate separately. */
-@keyframes rb-sheet-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
+/* The first-mount entrance: start from −8px and fade in with the transition. */
+@starting-style {
+  .rb-menu-sheet {
     opacity: 0;
     transform: translateY(-8px);
   }
 }
+
 .rb-menu-sheet[data-state='closing'] {
-  animation: rb-sheet-out 180ms var(--rb-ease-out) both;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 180ms var(--rb-ease-out),
+    transform 180ms var(--rb-ease-out);
   pointer-events: none; /* the page underneath is interactive during the exit */
 }
 
+/* Reduced motion: opacity-only 120ms fades on open and on close. Wins over
+   base.css's 0.001ms !important collapse by specificity + !important; the
+   shorthand also resets the (not zeroed) transition-delay. */
 @media (prefers-reduced-motion: reduce) {
-  .rb-menu-sheet[data-state='closing'] {
-    animation-name: rb-fade;
-    animation-duration: 120ms;
+  .rb .rb-menu-sheet,
+  .rb .rb-menu-sheet[data-state='closing'] {
+    transition: opacity 120ms var(--rb-ease-out) !important;
+    transform: none !important;
+  }
+  @starting-style {
+    .rb .rb-menu-sheet {
+      opacity: 0;
+    }
   }
 }
 
@@ -452,6 +458,19 @@
   align-items: center;
   gap: var(--rb-space-3);
   padding: var(--rb-space-3) 0;
+}
+/* Compact success (and the end-of-issue screen, which always uses the compact
+   variant): centre the check and message as one row (review 005, block item 6).
+   `justify-content` alone is a no-op here because the wrapping message's flex
+   item always fills the remaining row width, so the message block gets a
+   hugging measure and the row can actually centre. */
+.rb-dispatch--compact .rb-dispatch__done,
+.rb-eoi .rb-dispatch__done {
+  justify-content: center;
+}
+.rb-dispatch--compact .rb-dispatch__done p,
+.rb-eoi .rb-dispatch__done p {
+  max-width: 24ch;
 }
 .rb-dispatch__done p {
   font-size: var(--rb-fs-body-l);

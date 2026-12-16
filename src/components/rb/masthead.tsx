@@ -33,8 +33,8 @@ export const PRIMARY_NAV = [
 export default function Masthead({ latestRelease }: { latestRelease: LatestRelease | null }) {
   const { theme } = useTheme();
   const pathname = usePathname();
-  // closed → open → closing (exit animation plays) → closed. Closing unmounts
-  // on the sheet's animationend, with a safety timeout just over the 180ms exit.
+  // closed → open → closing (exit transition plays) → closed. Closing unmounts
+  // on the sheet's transitionend, with a safety timeout just over the 180ms exit.
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -50,8 +50,8 @@ export default function Masthead({ latestRelease }: { latestRelease: LatestRelea
     setPhase((current) => (current === 'open' ? 'closing' : current));
   }, [pathname]);
 
-  // The exit is 180ms; the safety timeout only ever fires if animationend
-  // never does (e.g. the tab was backgrounded mid-animation).
+  // The exit is 180ms; the safety timeout only ever fires if transitionend
+  // never does (e.g. the tab was backgrounded mid-transition).
   useEffect(() => {
     if (phase !== 'closing') return;
     const timer = setTimeout(() => setPhase('closed'), 260);

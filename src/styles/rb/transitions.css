@@ -28,6 +28,9 @@ html[data-rb-vt='cover'] .rb-issue-cover .rb-cover {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 180ms; /* rest of the page: quick crossfade */
+  /* masks the two pages' text ghosting over each other (review R2 row 3);
+     the cover group above stays sharp */
+  filter: blur(2px);
 }
 
 @media (prefers-reduced-motion: reduce) {

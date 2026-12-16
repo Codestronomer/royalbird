@@ -36,12 +36,22 @@ let pendingResolve: (() => void) | null = null;
 /**
  * Register a navigation to `pathname` and return a promise that resolves when
  * TransitionSettled sees that pathname. Only the latest registration is kept:
- * a newer navigation supersedes an older one, whose promise then only resolves
- * through TransitionLink's 1500ms timeout.
+ * a newer navigation supersedes an older one.
  */
 export function awaitRouteCommit(pathname: string): Promise<void> {
   pendingTarget = pathname;
   return new Promise<void>((resolve) => {
     pendingResolve = resolve;
   });
+}
+
+/**
+ * Drop a pending registration. Called when a transition is superseded, fails to
+ * start, or is skipped at its deadline: the navigation it waited for will land
+ * plainly, and a later commit of the same pathname must not resolve the dead
+ * promise.
+ */
+export function cancelRouteCommit() {
+  pendingResolve = null;
+  pendingTarget = null;
 }

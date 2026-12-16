@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api } from '~/lib/api';
 
@@ -34,6 +34,16 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
   const id = useId();
   const inputId = `${id}-email`;
   const errorId = `${id}-error`;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // Focus follows the state change (review 005, block item 6): on error back
+  // to the email input so it can be corrected; on success to the confirmation
+  // message, so keyboard and screen-reader users land on the announcement.
+  useEffect(() => {
+    if (state === 'error') inputRef.current?.focus();
+    if (state === 'success') doneRef.current?.focus();
+  }, [state]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -74,6 +84,7 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
               </label>
               <input
                 id={inputId}
+                ref={inputRef}
                 className="rb-dispatch__input"
                 type="email"
                 required
@@ -94,7 +105,7 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
             </button>
           </div>
           {state === 'error' && (
-            <p id={errorId} className="rb-dispatch__error" aria-live="polite">
+            <p id={errorId} className="rb-dispatch__error" role="alert">
               {error}
             </p>
           )}
@@ -106,8 +117,15 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
         </div>
         {/* The live region is mounted from the start and filled only on success: an always-present
             message would be read out before anyone subscribes, and never announced (opacity is not a
-            content change). The layer keeps the crossfade; the form layer keeps the cell's height. */}
-        <div className="rb-dispatch__layer rb-dispatch__layer--done" role="status" aria-live="polite">
+            content change). The layer keeps the crossfade; the form layer keeps the cell's height.
+            It takes programmatic focus on success (tabIndex −1, never in the tab order). */}
+        <div
+          ref={doneRef}
+          className="rb-dispatch__layer rb-dispatch__layer--done"
+          role="status"
+          aria-live="polite"
+          tabIndex={-1}
+        >
           {state === 'success' ? (
             <div className="rb-dispatch__done">
               <svg
