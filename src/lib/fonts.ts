@@ -1,4 +1,4 @@
-import { Newsreader, Public_Sans } from 'next/font/google';
+import { Anton, Newsreader, Public_Sans } from 'next/font/google';
 
 /**
  * Edition typefaces (docs/design/direction.md §6.1).
@@ -6,6 +6,8 @@ import { Newsreader, Public_Sans } from 'next/font/google';
  *                 so large sizes get the finer, higher-contrast cut, and with real
  *                 italics (the browser would otherwise synthesise them).
  *   Public Sans — interface: buttons, navigation, labels, forms.
+ *   Anton       — headline display in this variant: one heavy condensed
+ *                 weight for the identity statement and section displays.
  * Exposed as CSS variables consumed by `styles/rb/tokens.css`.
  */
 export const newsreader = Newsreader({
@@ -22,4 +24,11 @@ export const publicSans = Public_Sans({
   display: 'swap',
 });
 
-export const rbFontVariables = [newsreader.variable, publicSans.variable].join(' ');
+export const anton = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-anton',
+  display: 'swap',
+});
+
+export const rbFontVariables = [newsreader.variable, publicSans.variable, anton.variable].join(' ');

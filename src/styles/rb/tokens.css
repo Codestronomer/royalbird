@@ -40,6 +40,7 @@
   /* ---- type ------------------------------------------------------------- */
   --rb-font-serif: var(--font-newsreader), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --rb-font-sans: var(--font-public-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rb-font-display: var(--font-anton), var(--rb-font-sans);
 
   --rb-fs-display-xl: clamp(3rem, 2rem + 4.5vw, 7rem);
   --rb-fs-display-l: clamp(2.5rem, 1.75rem + 3.2vw, 5rem);
