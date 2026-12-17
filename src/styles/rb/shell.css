@@ -57,26 +57,41 @@
   gap: var(--rb-space-6);
 }
 .rb-masthead__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 2px;
-  font-family: var(--rb-font-sans);
+  font-family: var(--rb-font-display);
   font-size: var(--rb-fs-ui);
-  font-weight: 600;
-  letter-spacing: 0.005em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--rb-fg);
+  transition: color var(--rb-dur-hover) var(--rb-ease-out);
 }
-.rb-masthead__link[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+/* Animated ink underline, from the full-v2 landing variant: it draws left to right
+   instead of appearing. Hover is the feedback; the current page keeps it drawn. */
+.rb-masthead__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--rb-dur-ui) var(--rb-ease-out);
+}
+.rb-masthead__link[aria-current='page']::after {
+  transform: scaleX(1);
 }
 @media (hover: hover) and (pointer: fine) {
   .rb-masthead__link:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 6px;
+    color: var(--rb-accent-text);
+  }
+  .rb-masthead__link:hover::after {
+    transform: scaleX(1);
   }
 }
 
@@ -100,10 +115,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-family: var(--rb-font-sans);
+  font-family: var(--rb-font-display);
   font-size: var(--rb-fs-ui);
-  font-weight: 600;
-  letter-spacing: 0.005em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--rb-fg);
 }
 
