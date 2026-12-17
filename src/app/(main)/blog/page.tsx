@@ -49,7 +49,7 @@ export default async function BlogPage() {
             <p className="rb-label rb-journal__kicker">The Journal</p>
             <h1 className="rb-display-l rb-journal__title">Journal</h1>
             <p className="rb-deck rb-journal__intro">
-              Notes from the studio: process, craft and the stories behind Royal Bird.
+              Our notes on process, craft and the stories behind Royal Bird.
             </p>
             {posts.length > 0 ? (
               <p className="rb-label rb-num rb-journal__count">{countLabel}</p>

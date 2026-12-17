@@ -56,7 +56,7 @@ export default function AboutPage() {
           <div className="rb-wrap">
             <figcaption className="rb-studio-opener__caption">
               <span className="rb-label">{PLATE_OPENER.series}</span>
-              <span className="rb-small">The studio’s cast.</span>
+              <span className="rb-small">Our cast.</span>
             </figcaption>
           </div>
         </figure>
@@ -71,9 +71,8 @@ export default function AboutPage() {
           </h1>
           <div className="rb-studio-about__grid">
             <p className="rb-deck rb-studio-about__deck">
-              Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Launched in
-              December 2025 by three creatives, it publishes two ongoing series, Breach and
-              Swapped.
+              We&apos;re a comics and animation studio in Abuja, Nigeria. We launched in December
+              2025 as a team of three creatives. We publish two ongoing series, Breach and Swapped.
             </p>
             <div className="rb-studio-about__body">
               <p>
@@ -87,11 +86,11 @@ export default function AboutPage() {
                 swap back, with an arranged marriage and a corporate power play closing in from
                 Abuja.
               </p>
-              <p>Comics came first; animated work is planned.</p>
+              <p>We started with comics; animated work is planned.</p>
               <p>
-                The studio draws on African storytelling: historical and contemporary African
-                stories and characters, and the world around it here in Nigeria. Its comics are
-                made to read fast and land hard.
+                We draw on African storytelling: historical and contemporary African stories and
+                characters, and the world around us here in Nigeria. Our comics are made to read
+                fast and land hard.
               </p>
               <div className="rb-studio-about__links">
                 <Link href="/comics/breach" className="rb-link">
@@ -150,12 +149,11 @@ export default function AboutPage() {
                 Work with us
               </h2>
               <p className="rb-body-l">
-                Every comic, character and page of artwork on this site belongs to Royal Bird
-                Studios.
+                Every comic, character and page of artwork on this site is ours.
               </p>
               <p className="rb-deck">Licensing, press, a collaboration or a hello: write to us.</p>
               <p className="rb-small rb-muted">
-                Press kit requests and submissions go to the same inbox.
+                We take press kit requests and submissions in the same inbox.
               </p>
             </div>
 

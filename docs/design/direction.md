@@ -92,7 +92,7 @@ Today the site is laid out like a large comic store: a slogan, card grids, filte
 
 **Positioning:** Royal Bird Studios is a comics and animation studio in Abuja. Describe the studio the same way everywhere: "a comics and animation studio", never "comic studio" on one page and "animation and comic studio" on another. The positioning sentence appears once on the site (the Studio page; metadata repeats it for search). Every other surface carries something the last one did not.
 
-**Voice (confirmed by the owner):** editorial structure with a punchy, comics-native voice — third person, never first person. The page is laid out like a magazine feature (display line, deck, columns, captions, rules, numbered passes) and the copy hits like a comic solicitation: short sentences, concrete nouns, active verbs, a wink where it earns one. Confident because it is specific, not because it is loud. The worlds and the characters are the selling point: Onari, the Regime, the High Rise City, a Lagos festival, the body swap.
+**Voice (confirmed by the owner):** editorial structure with a punchy, comics-native voice. The studio speaks in the first person when it talks about itself (we, our, us); the big identity statement on the hero and SEO metadata stay in the nameplate third person. The page is laid out like a magazine feature (display line, deck, columns, captions, rules, numbered passes) and the copy hits like a comic solicitation: short sentences, concrete nouns, active verbs, a wink where it earns one. Confident because it is specific, not because it is loud. The worlds and the characters are the selling point: Onari, the Regime, the High Rise City, a Lagos festival, the body swap.
 
 **References the owner named (the feel):**
 - **Giant Ant** (giantant.ca): the primary reference (owner: take a lot more inspiration from this). A blunt identity line in huge bold grotesk ("Giant Ant is a creative studio. Art, design, animation & ideas."), plain underlined links ("See the work."), vivid art given the stage, short funny human sentences and generous whitespace.
@@ -100,7 +100,7 @@ Today the site is laid out like a large comic store: a slogan, card grids, filte
 - **Cartoon Saloon** (cartoonsaloon.ie): pride of place and craft; the studio story — where it comes from and what it makes — told plainly and with care.
 - **Studio Trigger** (st-trigger.co.jp): bold, unambiguous, works up front. No hedging, no filler.
 
-What we take: state who the studio is and what it makes without flinching; put the characters and the work on stage; keep the craft and the city visible; let the design be a feature page. What we leave: first person ("we"), generic brand promises, and every word on the banned list below.
+What we take: state who the studio is and what it makes without flinching; put the characters and the work on stage; keep the craft and the city visible; let the design be a feature page. What we leave: outsider third person about the studio ("The studio draws…", "Its comics…"), generic brand promises, and every word on the banned list below.
 
 | Write | Not |
 |---|---|
@@ -108,12 +108,13 @@ What we take: state who the studio is and what it makes without flinching; put t
 | A lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree. | A comedic quest for self-acceptance in the heart of Abuja. |
 | Art, characters and hard-hitting stories. | Comics and animation from Abuja. |
 | Script: the story breaks into pages, then into panels. Every beat has to earn its space. | Script: the story broken into pages and panels. |
-| One letter per release: new issues and notes from the studio. Nothing else. | Stay updated with new releases. No spam. |
+| We draw on African storytelling: historical and contemporary African stories and characters, and the world around us here in Nigeria. Our comics are made to read fast and land hard. | The studio draws on African storytelling… Its comics are made to read fast and land hard. |
+| One letter per release: new issues and notes from us. Nothing else. | Stay updated with new releases. No spam. |
 
 **Rules**
 1. **Name it.** Characters, places, people and tools by name whenever they are known. "A thief" is Onari; "the studio" is Royal Bird Studios.
 2. **One new thing per surface.** No surface repeats the positioning line; the hero, catalogue, Studio, journal and footer each add something.
-3. **Third person, direct address.** The studio is "it" or "Royal Bird Studios"; the reader is "you" when given something to do ("Start with Breach No. 01"). No "we", "our", "us".
+3. **First person, direct address (owner amendment).** The studio speaks as itself: "we", "our", "us" ("We started with comics", "Our comics are made to read fast and land hard", "write to us"). Never describe the studio from the outside as "it" or "the studio". The hero identity statement ("Royal Bird Studios is a comics and animation studio.") and SEO metadata stay in the nameplate third person. The reader is "you" when given something to do ("Start with Breach No. 01").
 4. **Verbs over adjectives.** Ban the stock phrases the first pass leaned on: "scarred by a past", "takes on", "daring mission", "ruthless general", "quest for self-acceptance", "inspired by", "from across the continent", "worlds", and "stories" used as filler.
 5. **Honest about scale.** Two series, three issues. Don't inflate; describe the work well.
 6. **Rhythm.** Vary sentence length. A headline can be a full sentence or a tight run of fragments. One wink per surface, not three.
@@ -423,7 +424,7 @@ Giant Ant is the primary reference here (owner: "take a lot more inspiration fro
 
 - **Statement (full width, bold grotesk):** Public Sans 700, clamp 2.25–5.25rem, line-height 1, letter-spacing −0.035em, across the wrap: "Royal Bird Studios is a comics and animation studio. Art, characters and hard-hitting stories." (The Giant Ant mirror: "Giant Ant is a creative studio. Art, design, animation & ideas." The hyphenated word "hard-hitting" is kept whole with `white-space: nowrap`.)
 - **Feature row (12 columns, gap gutter, below the statement):**
-  - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch): "Based in Abuja, Nigeria. Launched in December 2025 by three creatives. Comics drawn from African stories past and present, and from the world around it in Nigeria. Animated work is planned." It never describes the series; the series are told below.
+  - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch), in the studio's own voice: "Based in Abuja, Nigeria. Launched in December 2025 by three creatives. We make comics from African stories past and present, and from the world around us in Nigeria. Animated work is planned." It never describes the series; the series are told below.
   - **Links:** plain text links, underlined at rest like Giant Ant's "See the work.": "Start with Breach No. 01 →" (`/comics/breach`) and "Meet the studio →" (`/about`). No filled button in the hero.
   - **Right, columns 7–12:** the ensemble poster (art-1) at 16:9, vivid and contained inside the content measure (no bleed). It carries the parallax exit lag (`--rb-parallax-y: 40px`) and the first-view clip-in.
 - **Below 900px:** statement first, then the poster full width inside the margin, then the copy and the two underlined links stacked.
@@ -485,7 +486,7 @@ A `<dl>` with the role as a label (`dt`) and the names as body text (`dd`), in t
 
 ### 7.13 The Dispatch (newsletter)
 - **Layout:** Paper-sunk, with an Oxford rule above.
-  - Left: the name in `display-m`, and one line: "One letter per release: new issues and notes from the studio. Nothing else."
+  - Left: the name in `display-m`, and one line: "One letter per release: new issues and notes from us. Nothing else."
   - Right: a visible "Email address" label, a 16px input (52px tall), the primary button "Subscribe" and a privacy note.
 - **States:**
   - Sending: the label reads "Subscribing…" and the button is disabled.
@@ -569,10 +570,10 @@ characters and hard-hitting stories.
 
 Based in Abuja, Nigeria.               ┌───────────────────────────────────┐
 Launched in December 2025 by           │                                   │
-three creatives. Comics drawn          │       ENSEMBLE POSTER · 16:9      │
+three creatives. We make comics        │       ENSEMBLE POSTER · 16:9      │
 from African stories past and          │       contained on the grid       │
 present, and from the world            │                                   │
-around it in Nigeria. Animated         └───────────────────────────────────┘
+around us in Nigeria. Animated         └───────────────────────────────────┘
 work is planned.
 
 Start with Breach No. 01 →   Meet the studio →
@@ -606,10 +607,10 @@ body swap.
 └────────────────────────┘
 Based in Abuja, Nigeria.
 Launched in December 2025
-by three creatives. Comics
-drawn from African stories
+by three creatives. We make
+comics from African stories
 past and present, and from
-the world around it in
+the world around us in
 Nigeria. Animated work is
 planned.
 Start with Breach No. 01 →
@@ -670,14 +671,14 @@ As specified in §7.12. The next entry replaces the "Enjoyed this story?" band.
 
 ### 8.7 Studio `/about`
 1. **Opener (Night):** the ensemble poster, full-bleed, with a caption.
-2. **"The studio" (Paper):** label "The studio" and a display line ("Comics and animation, built in Abuja."). Below it a feature grid: the deck opens the left column ("Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. Launched in December 2025 by three creatives, it publishes two ongoing series, Breach and Swapped.") and the story runs down the right column in four short paragraphs — what Breach is; what Swapped is; the honest state of animation ("Comics came first; animated work is planned."); and what the studio draws on (African storytelling — historical and contemporary African stories and characters, and the world around it in Nigeria) — with links "Read Breach" and "Read Swapped". The three founders' names, roles and portraits still need owner facts.
+2. **"The studio" (Paper):** label "The studio" and a display line ("Comics and animation, built in Abuja."). Below it a feature grid: the deck opens the left column in the studio's own voice ("We're a comics and animation studio in Abuja, Nigeria. We launched in December 2025 as a team of three creatives. We publish two ongoing series, Breach and Swapped.") and the story runs down the right column in four short paragraphs: what Breach is; what Swapped is; the honest state of animation ("We started with comics; animated work is planned."); and what the studio draws on ("We draw on African storytelling: historical and contemporary African stories and characters, and the world around us here in Nigeria. Our comics are made to read fast and land hard."). Links: "Read Breach" and "Read Swapped". The three founders' names, roles and portraits still need owner facts.
    - **Confirmed studio facts (owner):** Sandra Green is a real writer; Royal Bird was launched in December 2025 by a team of three creatives; there is no animation work yet, only plans; "inspired by African storytelling" means historical and contemporary African stories and characters, drawn mostly from the environment around the studio in Nigeria. Never claim finished animated work until it exists.
    - **Breach crew (owner, names normalised to sentence case):** Story and script: Akano Charles Unr and Akano Victor C. · Art and colours: Emmanuel Ochenjele and Nebede Cartzbyneo · Concept art: Suleiman Bashir · Editor: Sandra Green · Created by Akano Charles. Shown on both Breach issues and the Breach spread via `SERIES_CONTENT.breach.credits`. Swapped credits stay as they are (Written by Sandra Green, Art by Emmanuel Ochenjele). Confirm the spellings of "Akano Victor C.", "Nebede Cartzbyneo" and "Akano Charles".
 3. **"How a page is made":** heading, deck ("Six passes take a story from script to finished page.") and Script → Thumbnails → Pencils → Inks → Colours → Letters, each with one punchy line and a real work-in-progress image once supplied.
 4. **"Animation" (Night):** selected animated work as 16:9 stills with title, year and a link to watch (YouTube), captioned like plates. Shown once there's at least one public piece.
 5. **"People":** portraits (4:5), names and roles.
 6. **Statement (Royal):** "A future Nigeria. A Lagos body swap. Comics that hit."
-7. **"Work with us" (Paper):** ownership line, invitation deck ("Licensing, press, a collaboration or a hello — write to us."), inbox note ("Press kit requests and submissions go to the same inbox.") and contact details (email, phone, address). Press kit download and submissions policy once supplied.
+7. **"Work with us" (Paper):** ownership line ("Every comic, character and page of artwork on this site is ours."), invitation deck ("Licensing, press, a collaboration or a hello: write to us."), inbox note ("We take press kit requests and submissions in the same inbox.") and contact details (email, phone, address). Press kit download and submissions policy once supplied.
 
 Animation (4, Night) and the Statement (6, Royal) must stay apart (§6.3). If either is missing, keep a Paper section between any remaining Night and Royal sections.
 

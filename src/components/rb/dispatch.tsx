@@ -158,7 +158,7 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
           <div className="rb-dispatch__intro">
             <h2 className="rb-display-m">The Royal Bird Dispatch</h2>
             <p className="rb-body rb-muted">
-              One letter per release: new issues and notes from the studio. Nothing else.
+              One letter per release: new issues and notes from us. Nothing else.
             </p>
           </div>
           <div className="rb-dispatch__panel">{form}</div>

@@ -25,9 +25,9 @@ export default function StudioHero() {
           <div className="rb-hero__feature">
             <div className="rb-hero__copy">
               <p className="rb-hero__lead" data-rise={1}>
-                Based in Abuja, Nigeria. Launched in December 2025 by three creatives. Comics drawn
-                from African stories past and present, and from the world around it in Nigeria.
-                Animated work is planned.
+                Based in Abuja, Nigeria. Launched in December 2025 by three creatives. We make
+                comics from African stories past and present, and from the world around us in
+                Nigeria. Animated work is planned.
               </p>
               <div className="rb-hero__actions" data-rise={2}>
                 <Link href="/comics/breach" className="rb-link rb-hero__link">
