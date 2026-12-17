@@ -76,15 +76,14 @@ export default function AboutPage() {
             </p>
             <div className="rb-studio-about__body">
               <p>
-                <strong>Breach</strong> is science fiction from a future Nigeria. Onari, a thief, and
-                Yubanna, a fellow thief, set their sights on the Regime and its High Rise City in
-                Abuja, with a general already on their trail.
+                <strong>Breach</strong> is science fiction from a future Nigeria. Onari and Yubanna,
+                two thieves, set their sights on the Regime and its High Rise City in Abuja. A
+                general is already on their trail.
               </p>
               <p>
-                <strong>Swapped</strong> is a comedy with its feet in Lagos. A charismatic lawyer and
-                a lobbyist buy bracelets at a festival, swap bodies, and have to agree on how to
-                swap back, with an arranged marriage and a corporate power play closing in from
-                Abuja.
+                <strong>Swapped</strong> is a comedy with its feet in Lagos. A lawyer and a lobbyist
+                buy bracelets at a festival, swap bodies, and have to agree on how to swap back. An
+                arranged marriage and a corporate power play close in from Abuja.
               </p>
               <p>We started with comics; animated work is planned.</p>
               <p>

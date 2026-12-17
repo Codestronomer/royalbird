@@ -437,8 +437,8 @@ export default function ImageComicReader({
           <p className="rb-display-m">This issue isn&rsquo;t ready to read yet.</p>
           <p className="rb-body rb-muted">
             {manifest.comic.processingStatus === 'failed'
-              ? 'Page processing failed. Please try again later.'
-              : 'Its pages are still being prepared. Please check back soon.'}
+              ? "We couldn't process this page. Try again later."
+              : "We're still preparing its pages. Check back soon."}
           </p>
           <div className="rb-reader-state__actions">
             <button type="button" onClick={close} className="rb-btn rb-btn--secondary">

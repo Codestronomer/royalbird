@@ -36,7 +36,7 @@ The few genuinely good lines on the site show what good looks like here: "Two th
 | Dispatch | "The Royal Bird Dispatch / One letter per release: new issues and notes from the studio. Nothing else." | One of the strongest pieces of copy on the site: concrete, quiet, human. |
 | Colophon | "Comics and animation from Abuja, Nigeria." | Repeats the hero. |
 | Issue pages | Logline + synopsis from the database; credits; "Not available to read yet / Check again" | "Check again" is terse. Breach No. 02's synopsis ends "it is obvious something must be done to save the people." |
-| Reader / end of issue | "This issue isn't ready to read yet. Its pages are still being prepared. Please check back soon." / "The next issue is in the works." | Serviceable, a little flat. |
+| Reader / end of issue | "This issue isn't ready to read yet. Its pages are still being prepared. Please check back soon." / "The next issue is in the works." | Serviceable, a little flat. Copyedit pass: "We're still preparing its pages. Check back soon." |
 | Catalogue | "Original comics from Abuja, published one issue at a time." / "2 series · 3 issues · 73 pages" | "One issue at a time" is a claim nobody can check; the lede gives no orientation. |
 | Metadata | "African-inspired comics, graphic novels and stories from Royal Bird Studios." | Drops animation; "graphic novels" appears nowhere else. |
 | 404 / error | "The page you're looking for isn't in the catalogue." / "We couldn't load this page. Please try again." | Fine. |

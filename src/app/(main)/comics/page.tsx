@@ -52,7 +52,7 @@ export default async function ComicsPage() {
               <h2 id="catalogue-empty-title" className="rb-heading">
                 No issues yet
               </h2>
-              <p className="rb-body rb-muted">Nothing has been published in the catalogue yet. Check back soon.</p>
+              <p className="rb-body rb-muted">We haven&apos;t published anything yet. Check back soon.</p>
             </div>
           </div>
         </section>

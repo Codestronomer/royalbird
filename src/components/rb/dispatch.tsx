@@ -57,7 +57,7 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
       } else {
         setState('error');
         const message = res?.message ?? '';
-        setError(message.length > 0 ? message : 'We could not add you right now. Please try again.');
+        setError(message.length > 0 ? message : "We couldn't add you right now. Please try again.");
       }
     } catch (err) {
       const message =
@@ -65,7 +65,7 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
           ? String((err as { message?: unknown }).message)
           : '';
       setState('error');
-      setError(message || 'We could not add you right now. Please try again.');
+      setError(message || "We couldn't add you right now. Please try again.");
     }
   };
 

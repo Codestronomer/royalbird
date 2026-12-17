@@ -847,8 +847,8 @@ export default function PdfComicReader({
             error={
               <div className="flex items-center justify-center h-full">
                 <div className="text-center max-w-md p-8">
-                  <p className="text-red-400 mb-4 text-lg">Failed to load comic</p>
-                  <p className="text-gray-400 mb-6">The PDF file could not be loaded. Please check the URL or try again later.</p>
+                  <p className="text-red-400 mb-4 text-lg">We couldn&apos;t load this comic</p>
+                  <p className="text-gray-400 mb-6">The PDF didn&apos;t load. Check the URL or try again later.</p>
                   <button
                     onClick={handleClose}
                     className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"

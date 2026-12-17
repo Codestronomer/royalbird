@@ -46,10 +46,10 @@ function ReaderPage() {
           pagesLoaded: response.data.pages.length,
         };
       }
-      if (!hasManifest.current) setError('This issue could not be loaded.');
+      if (!hasManifest.current) setError("We couldn't load this issue.");
       return null;
     } catch {
-      if (!hasManifest.current) setError('This issue could not be loaded.');
+      if (!hasManifest.current) setError("We couldn't load this issue.");
       return null;
     } finally {
       setLoaded(true);
