@@ -1,5 +1,6 @@
 "use client"
 import Image from "next/image";
+import Link from "next/link";
 import { AlertCircle, ArrowUp, Check, Heart, Mail, MapPin, Phone, X } from "lucide-react";
 import { SiInstagram, SiTiktok, SiYoutube } from '@icons-pack/react-simple-icons';
 import { api } from '~/lib/api';
@@ -320,30 +321,30 @@ export default function Footer() {
                 theme === 'dark' ? 'text-white/60' : 'text-slate-500'
               }`}>© 2025 Royalbird Studios. All rights reserved.</span>
               <div className="flex gap-4">
-                <a 
-                  href="/privacy" 
+                <Link
+                  href="/privacy"
                   className={`transition-colors ${
                     theme === 'dark' ? 'text-white/80 hover:text-[var(--primary)]' : 'hover:text-blue-600'
                   }`}
                 >
                   Privacy
-                </a>
-                <a 
-                  href="/terms" 
+                </Link>
+                <Link
+                  href="/terms"
                   className={`transition-colors ${
                     theme === 'dark' ? 'text-white/80 hover:text-[var(--primary)]' : 'hover:text-blue-600'
                   }`}
                 >
                   Terms
-                </a>
-                <a 
-                  href="/privacy#cookies" 
+                </Link>
+                <Link
+                  href="/privacy#cookies"
                   className={`transition-colors ${
                     theme === 'dark' ? 'text-white/80 hover:text-[var(--primary)]' : 'hover:text-blue-600'
                   }`}
                 >
                   Cookies
-                </a>
+                </Link>
               </div>
             </div>
             
