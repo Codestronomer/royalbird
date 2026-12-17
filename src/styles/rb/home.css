@@ -85,7 +85,10 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--rb-gutter);
   row-gap: var(--rb-space-6);
-  align-items: start;
+  /* The copy sits on the poster's bottom edge, so the feature row reads as one
+     composed block instead of two top-aligned columns. Mobile overwrites this
+     with `stretch` when the row becomes a column. */
+  align-items: end;
   margin-top: clamp(36px, 5vw, 72px);
 }
 
