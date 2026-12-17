@@ -171,6 +171,23 @@
   animation-delay: 120ms;
 }
 
+/* On phones the poster is first in the column, so its wipe leads and the type
+   follows: the headline starts at 60% of the 900ms poster wipe (540ms), then
+   the copy keeps its 60/120ms rhythm behind it. One mask handing off to the
+   next instead of two components arriving at once. Desktop keeps them side
+   by side, starting together. */
+@media (max-width: 899px) {
+  .rb-reveal-play .rb-hero__headline {
+    animation-delay: 540ms;
+  }
+  .rb-reveal-play .rb-hero [data-rise='1'] {
+    animation-delay: 600ms;
+  }
+  .rb-reveal-play .rb-hero [data-rise='2'] {
+    animation-delay: 660ms;
+  }
+}
+
 @media (max-width: 899px) {
   /* On phones: headline, then the poster, then the copy and links. */
   .rb-hero__feature {
