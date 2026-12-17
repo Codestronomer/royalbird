@@ -74,6 +74,10 @@
   letter-spacing: 0;
   color: var(--rb-muted);
 }
+/* One crimson detail: the full stop at the end of the promise. */
+.rb-hero__dot {
+  color: var(--rb-accent-text);
+}
 
 /* Keep a hyphenated word whole so it never breaks across two display lines. */
 .rb-hero__keep {
@@ -143,6 +147,21 @@
   animation: rb-clip-in var(--rb-dur-reveal) var(--rb-ease-in-out) both;
 }
 
+/* The poster keeps settling while the wipe uncovers it: a slow camera move,
+   not a static picture. */
+.rb-reveal-play .rb-hero__art img {
+  /* motion-audit-ignore: once-per-session hero reveal, 1.1s image settle */
+  animation: rb-hero-settle 1100ms var(--rb-ease-out) both;
+}
+@keyframes rb-hero-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* The headline is set, not faded: a top-down mask uncovers the identity line
    and then the italic tagline, while the block lifts 8px. */
 .rb-reveal-play .rb-hero__headline {
@@ -164,11 +183,13 @@
   /* motion-audit-ignore: once-per-session hero reveal, owner-set 800ms */
   animation: rb-rise 800ms var(--rb-ease-out) both;
 }
+/* A sequence, not a pile: the lead arrives while the headline is setting,
+   the actions a beat after it. */
 .rb-reveal-play .rb-hero [data-rise='1'] {
-  animation-delay: 60ms;
+  animation-delay: 140ms;
 }
 .rb-reveal-play .rb-hero [data-rise='2'] {
-  animation-delay: 120ms;
+  animation-delay: 300ms;
 }
 
 /* On phones the reading order is headline, poster, copy, so the masks follow
@@ -177,7 +198,8 @@
    of two components arriving at once. Desktop keeps them side by side,
    starting together. */
 @media (max-width: 899px) {
-  .rb-reveal-play .rb-hero__art {
+  .rb-reveal-play .rb-hero__art,
+  .rb-reveal-play .rb-hero__art img {
     animation-delay: 480ms;
   }
   .rb-reveal-play .rb-hero [data-rise='1'] {

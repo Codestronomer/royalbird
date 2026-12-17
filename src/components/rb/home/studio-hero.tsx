@@ -22,7 +22,8 @@ export default function StudioHero() {
               Royal Bird Studios is a comics and animation studio.
             </span>{' '}
             <span className="rb-hero__tagline">
-              Art, characters and <span className="rb-hero__keep">hard-hitting</span> stories.
+              Art, characters and <span className="rb-hero__keep">hard-hitting</span> stories
+              <span className="rb-hero__dot">.</span>
             </span>
           </h1>
 
