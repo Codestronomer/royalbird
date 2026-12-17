@@ -100,13 +100,16 @@ export default function RevealRoot() {
         if (!mayTouch(container)) return;
         const tier: Tier = container.getAttribute('data-reveal-size') === 's' ? 's' : 'default';
         const start = Number.parseInt(container.getAttribute('data-reveal-stagger') ?? '', 10) || 0;
+        // Opt-in: shift the whole group so it can start inside the previous
+        // beat's reveal (60% of its duration) instead of after it.
+        const base = Number.parseInt(container.getAttribute('data-reveal-base') ?? '', 10) || 0;
         Array.from(container.children).forEach((child, position) => {
           if (!(child instanceof HTMLElement) || child.hasAttribute('data-revealed') || !mayTouch(child)) return;
           if (!child.hasAttribute('data-armed')) {
             if (!child.hasAttribute('data-reveal')) child.setAttribute('data-reveal', 'rise');
             const index = Math.min(start + position, 5);
             if (!child.style.getPropertyValue('--rb-delay')) {
-              child.style.setProperty('--rb-delay', `${STAGGER[tier].delay[index] ?? 0}ms`);
+              child.style.setProperty('--rb-delay', `${base + (STAGGER[tier].delay[index] ?? 0)}ms`);
             }
             if (!child.style.getPropertyValue('--rb-y')) {
               child.style.setProperty('--rb-y', `${STAGGER[tier].rise[index] ?? 8}px`);

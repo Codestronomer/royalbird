@@ -65,16 +65,18 @@ export default function AboutPage() {
       {/* 2. The studio — Paper. */}
       <section className="rb-section rb-ground-paper rb-studio-about" aria-labelledby="studio-title">
         <div className="rb-wrap">
-          <p className="rb-label">The studio</p>
-          <h1 id="studio-title" className="rb-display-l rb-studio-about__title">
+          <p className="rb-label" data-reveal="fade">The studio</p>
+          <h1 id="studio-title" className="rb-display-l rb-studio-about__title" data-reveal>
             Comics and animation, built in Abuja.
           </h1>
+          {/* The deck and the story start at 60% of the title's 560ms reveal (336ms),
+              so the section arrives as one motion instead of two disconnected ones. */}
           <div className="rb-studio-about__grid">
-            <p className="rb-deck rb-studio-about__deck">
+            <p className="rb-deck rb-studio-about__deck" data-reveal style={{ '--rb-delay': '336ms' } as React.CSSProperties}>
               We&apos;re a comics and animation studio in Abuja, Nigeria. We launched in December
               2025 as a team of three creatives and publish two ongoing series, Breach and Swapped.
             </p>
-            <div className="rb-studio-about__body">
+            <div className="rb-studio-about__body" data-reveal-stagger data-reveal-size="s" data-reveal-base="336">
               <p>
                 <strong>Breach</strong> is science fiction from a future Nigeria. Onari and Yubanna,
                 two thieves, set their sights on the Regime and its High Rise City in Abuja. A
@@ -111,7 +113,7 @@ export default function AboutPage() {
           <h2 id="process-title" className="rb-heading rb-studio-process__title" data-reveal="">
             How a page is made
           </h2>
-          <p className="rb-deck rb-studio-process__deck">
+          <p className="rb-deck rb-studio-process__deck" data-reveal>
             Six passes take a story from script to finished page.
           </p>
           {/* TODO(owner): replace each step with a real work-in-progress image — none are available yet (§8.7.3). */}

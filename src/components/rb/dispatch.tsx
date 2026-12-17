@@ -153,9 +153,11 @@ export default function Dispatch({ variant = 'band' }: DispatchProps) {
   return (
     <section id="dispatch" className="rb-section rb-section--flush-top rb-ground-sunk rb-dispatch">
       <div className="rb-wrap">
-        <hr className="rb-oxford" aria-hidden="true" />
+        <hr className="rb-oxford" aria-hidden="true" data-reveal="rule" />
         <div className="rb-cols rb-dispatch__cols">
-          <div className="rb-dispatch__intro">
+          {/* The copy starts at 60% of the rule's 700ms draw (420ms), so the band
+              opens as one motion; the form itself stays interactive and still. */}
+          <div className="rb-dispatch__intro" data-reveal-stagger data-reveal-size="s" data-reveal-base="420">
             <h2 className="rb-display-m">The Royal Bird Dispatch</h2>
             <p className="rb-body rb-muted">
               One letter per release: new issues and notes from us. Nothing else.

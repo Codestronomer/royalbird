@@ -79,6 +79,7 @@ Mark markup, not CSS:
 | `data-reveal="clip"` | An image reveals top to bottom (`clip-path`, 700ms, in-out) |
 | `data-reveal-size="s"` | Smaller tier for rows and product UI: 380ms, 8px |
 | `data-reveal-stagger` | On a *container*: its direct children reveal as one group; the container itself does not animate. The value is the index of the first child (default `0`; use `1` to start a list one beat after a lead element) |
+| `data-reveal-base="336"` | On a stagger container: adds this many milliseconds to every child's stagger delay, so the group starts inside the previous beat's reveal (60% of its duration) instead of after it |
 | `style={{ '--rb-delay': '80ms' }}` | Extra delay on a single element |
 
 Stagger tables (set by `RevealRoot`; index capped at 5):
