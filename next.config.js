@@ -25,6 +25,11 @@ const nextConfig = {
         hostname: 'utfs.io',
       },
       {
+        // Presigned R2 page URLs come from the storage endpoint.
+        protocol: 'https',
+        hostname: '**.r2.cloudflarestorage.com',
+      },
+      {
         protocol: 'https',
         hostname: 'res.cloudinary.com',
       },
