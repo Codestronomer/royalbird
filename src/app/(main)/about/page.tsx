@@ -187,7 +187,7 @@ export default function AboutPage() {
                 </div>
               </dl>
               <a href={`mailto:${SITE_CONTACT.email}`} className="rb-btn rb-btn--primary">
-                Email the studio
+                Email us
               </a>
             </div>
           </div>

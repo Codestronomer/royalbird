@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Journal',
-  description: 'Notes from the studio: process, craft and the stories behind Royal Bird.',
+  description: 'Our notes on process, craft and the stories behind Royal Bird.',
 };
 
 /**
