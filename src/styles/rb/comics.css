@@ -119,12 +119,20 @@
 }
 
 .rb-cat-issue {
-  width: min(220px, calc((100% - var(--rb-gutter)) / 2));
+  width: min(300px, calc((100% - var(--rb-gutter)) / 2));
   min-width: 0;
 }
 
 .rb-cat-issue .rb-cover {
   width: 100%;
+  /* The m size caps at 220px; in the catalogue the cover fills its slot. */
+  max-width: none;
+}
+
+/* A one-issue series has no second cover to balance the recto, so centre the
+   cover against the text column instead of leaving it stranded at the top. */
+.rb-cat-series:has(.rb-cat-issue:only-child) .rb-cat-recto {
+  align-self: center;
 }
 
 .rb .rb-cat-issue__label {

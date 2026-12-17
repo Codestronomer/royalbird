@@ -67,7 +67,7 @@ export default function CatalogueSeries({ series, flip = false, first = false }:
                     alt={`Cover of ${issue.title}`}
                     fallbackTitle={issue.title}
                     size="m"
-                    sizes="(max-width: 480px) 46vw, (max-width: 899px) 23vw, (max-width: 1100px) 190px, 220px"
+                    sizes="(max-width: 480px) 46vw, (max-width: 899px) 23vw, 300px"
                     href={`/comics/${issue.slug}`}
                     linkLabel={issue.title}
                   />
