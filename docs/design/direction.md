@@ -106,7 +106,7 @@ What we take: state who the studio is and what it makes without flinching; put t
 |---|---|
 | Onari and Yubanna plan a job against the Regime. A general is already on their trail. | A thief scarred by her past takes on the Regime. |
 | A lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree. | A comedic quest for self-acceptance in the heart of Abuja. |
-| Hard-hitting stories and characters who hit back. | Comics and animation from Abuja. |
+| Art, characters and hard-hitting stories. | Comics and animation from Abuja. |
 | Script: the story breaks into pages, then into panels. Every beat has to earn its space. | Script: the story broken into pages and panels. |
 | One letter per release: new issues and notes from the studio. Nothing else. | Stay updated with new releases. No spam. |
 
@@ -127,7 +127,7 @@ What we take: state who the studio is and what it makes without flinching; put t
 | Element | Pattern | Example | Limit |
 |---|---|---|---|
 | Label | Classification only: Series · No. NN · Status | BREACH · NO. 02 · NEW | 6 words |
-| Headline | Identity or hook, present tense | Royal Bird Studios is a comics and animation studio. Hard-hitting stories and characters who hit back. | — |
+| Headline | Identity or hook, present tense | Royal Bird Studios is a comics and animation studio. Art, characters and hard-hitting stories. | — |
 | Logline | Named protagonist + want + obstacle | A lawyer and a lobbyist swap bodies at a Lagos festival, and both must agree to swap back. | 25 words |
 | Synopsis | 2–4 sentences, names and places, no editorial adjectives | In a futuristic Nigeria, a young woman named Onari, scarred by a tragic past, teams up with a fellow thief, Yubanna, to challenge the oppressive Regime. | — |
 | Deck | One or two sentences that open the page | Royal Bird Studios is a comics and animation studio in Abuja, Nigeria. | 30 words |
@@ -421,7 +421,7 @@ New components live in `src/components/rb/`.
 ### 7.5 Studio hero (home hero)
 Giant Ant is the primary reference here (owner: "take a lot more inspiration from this"): one huge, plain-spoken identity statement, then a feature row pairing short human copy and plain underlined links with the art given the stage. No kicker, no caption, no border, no blurb.
 
-- **Statement (full width, bold grotesk):** Public Sans 700, clamp 2.25–5.25rem, line-height 1, letter-spacing −0.035em, across the wrap: "Royal Bird Studios is a comics and animation studio. Hard-hitting stories and characters who hit back." (The Giant Ant mirror: "Giant Ant is a creative studio. Art, design, animation & ideas." The hyphenated word "Hard-hitting" is kept whole with `white-space: nowrap`.)
+- **Statement (full width, bold grotesk):** Public Sans 700, clamp 2.25–5.25rem, line-height 1, letter-spacing −0.035em, across the wrap: "Royal Bird Studios is a comics and animation studio. Art, characters and hard-hitting stories." (The Giant Ant mirror: "Giant Ant is a creative studio. Art, design, animation & ideas." The hyphenated word "hard-hitting" is kept whole with `white-space: nowrap`.)
 - **Feature row (12 columns, gap gutter, below the statement):**
   - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch): "Based in Abuja, Nigeria. Launched in December 2025 by three creatives. Comics drawn from African stories past and present, and from the world around it in Nigeria. Animated work is planned." It never describes the series; the series are told below.
   - **Links:** plain text links, underlined at rest like Giant Ant's "See the work.": "Start with Breach No. 01 →" (`/comics/breach`) and "Meet the studio →" (`/about`). No filled button in the hero.
@@ -563,10 +563,9 @@ DESKTOP, 1440
 
 ▲ ROYAL BIRD              Comics    Journal    Studio
 ────────────────────────────────────────────────────────────────────────────
-Royal Bird Studios is a
-comics and animation studio.
-Hard-hitting stories and
-characters who hit back.
+Royal Bird Studios is a comics
+and animation studio. Art,
+characters and hard-hitting stories.
 
 Based in Abuja, Nigeria.               ┌───────────────────────────────────┐
 Launched in December 2025 by           │                                   │
