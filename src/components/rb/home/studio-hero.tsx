@@ -19,11 +19,11 @@ export default function StudioHero() {
         <div className="rb-wrap">
           <h1 id="hero-title" className="rb-hero__headline">
             <span className="rb-hero__identity">
-              Royal Bird Studios is a comics and animation studio.
+              Royal Bird Studios is a comics and animation studio
+              <span className="rb-hero__dot">.</span>
             </span>{' '}
             <span className="rb-hero__tagline">
-              Art, characters and <span className="rb-hero__keep">hard-hitting</span> stories
-              <span className="rb-hero__dot">.</span>
+              Art, characters and <span className="rb-hero__keep">hard-hitting</span> stories.
             </span>
           </h1>
 
