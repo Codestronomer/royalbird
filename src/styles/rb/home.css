@@ -139,7 +139,26 @@
 .rb-reveal-play .rb-hero__art {
   animation: rb-clip-in var(--rb-dur-reveal) var(--rb-ease-in-out) both;
 }
+
+/* The headline is set, not faded: a top-down mask uncovers the identity line
+   and then the italic tagline, while the block lifts 8px. */
+.rb-reveal-play .rb-hero__headline {
+  /* motion-audit-ignore: once-per-session hero reveal, owner-set 800ms */
+  animation: rb-hero-set 800ms var(--rb-ease-out) both;
+}
+@keyframes rb-hero-set {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
 .rb-reveal-play .rb-hero [data-rise] {
+  /* motion-audit-ignore: once-per-session hero reveal, owner-set 800ms */
   animation: rb-rise 800ms var(--rb-ease-out) both;
 }
 .rb-reveal-play .rb-hero [data-rise='1'] {
