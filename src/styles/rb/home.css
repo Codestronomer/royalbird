@@ -123,7 +123,7 @@
   animation: rb-clip-in var(--rb-dur-reveal) var(--rb-ease-in-out) both;
 }
 .rb-reveal-play .rb-hero [data-rise] {
-  animation: rb-rise 600ms var(--rb-ease-out) both;
+  animation: rb-rise 800ms var(--rb-ease-out) both;
 }
 .rb-reveal-play .rb-hero [data-rise='1'] {
   animation-delay: 60ms;
