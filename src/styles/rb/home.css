@@ -171,20 +171,20 @@
   animation-delay: 120ms;
 }
 
-/* On phones the poster is first in the column, so its wipe leads and the type
-   follows: the headline starts at 60% of the 900ms poster wipe (540ms), then
-   the copy keeps its 60/120ms rhythm behind it. One mask handing off to the
-   next instead of two components arriving at once. Desktop keeps them side
-   by side, starting together. */
+/* On phones the reading order is headline, poster, copy, so the masks follow
+   it: the headline leads, the poster starts at 60% of its 800ms mask (480ms),
+   and the copy follows the poster. One mask handing off to the next instead
+   of two components arriving at once. Desktop keeps them side by side,
+   starting together. */
 @media (max-width: 899px) {
-  .rb-reveal-play .rb-hero__headline {
-    animation-delay: 540ms;
+  .rb-reveal-play .rb-hero__art {
+    animation-delay: 480ms;
   }
   .rb-reveal-play .rb-hero [data-rise='1'] {
-    animation-delay: 600ms;
+    animation-delay: 540ms;
   }
   .rb-reveal-play .rb-hero [data-rise='2'] {
-    animation-delay: 660ms;
+    animation-delay: 600ms;
   }
 }
 
