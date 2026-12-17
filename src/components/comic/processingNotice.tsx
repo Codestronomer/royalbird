@@ -33,7 +33,7 @@ export default function ProcessingNotice({ state, onRetry, compact = false }: Pr
     return (
       <div className="rb-processing" role="status" aria-live="polite">
         <p className="rb-display-m">This issue isn&rsquo;t ready to read yet.</p>
-        <p className="rb-body rb-muted">Its pages are still being prepared. Please check back soon.</p>
+        <p className="rb-body rb-muted">We&rsquo;re still preparing its pages. Check back soon.</p>
         {onRetry && (
           <button type="button" className="rb-btn rb-btn--primary" onClick={onRetry}>
             Try again

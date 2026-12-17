@@ -72,7 +72,7 @@ export default function AboutPage() {
           <div className="rb-studio-about__grid">
             <p className="rb-deck rb-studio-about__deck">
               We&apos;re a comics and animation studio in Abuja, Nigeria. We launched in December
-              2025 as a team of three creatives. We publish two ongoing series, Breach and Swapped.
+              2025 as a team of three creatives and publish two ongoing series, Breach and Swapped.
             </p>
             <div className="rb-studio-about__body">
               <p>
@@ -88,9 +88,8 @@ export default function AboutPage() {
               </p>
               <p>We started with comics; animated work is planned.</p>
               <p>
-                We draw on African storytelling: historical and contemporary African stories and
-                characters, and the world around us here in Nigeria. Our comics are made to read
-                fast and land hard.
+                We draw on historical and contemporary African stories and characters, and on the
+                world around us here in Nigeria. Our comics are made to read fast and land hard.
               </p>
               <div className="rb-studio-about__links">
                 <Link href="/comics/breach" className="rb-link">
@@ -136,7 +135,7 @@ export default function AboutPage() {
 
       {/* 6. Statement — Royal. */}
       <Statement attribution="Royal Bird Studios">
-        A future Nigeria. A Lagos body swap. Comics that hit.
+        We publish two series: a future Nigeria, and a Lagos body swap.
       </Statement>
 
       {/* 7. Work with us — Paper. */}

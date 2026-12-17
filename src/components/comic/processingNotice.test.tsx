@@ -32,7 +32,7 @@ describe('ProcessingNotice', () => {
     let retried = false
     render(<ProcessingNotice state={state} onRetry={() => (retried = true)} />)
     expect(screen.getByText('This issue isn’t ready to read yet.')).toBeInTheDocument()
-    expect(screen.getByText('Its pages are still being prepared. Please check back soon.')).toBeInTheDocument()
+    expect(screen.getByText('We’re still preparing its pages. Check back soon.')).toBeInTheDocument()
     screen.getByRole('button', { name: 'Try again' }).click()
     expect(retried).toBe(true)
   })
@@ -41,7 +41,7 @@ describe('ProcessingNotice', () => {
     const state = readerProcessingState({})
     render(<ProcessingNotice state={state} compact onRetry={() => undefined} />)
     expect(screen.getByText('Not available to read yet')).toBeInTheDocument()
-    expect(screen.queryByText('Its pages are still being prepared. Please check back soon.')).not.toBeInTheDocument()
+    expect(screen.queryByText('We’re still preparing its pages. Check back soon.')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument()
   })
 })

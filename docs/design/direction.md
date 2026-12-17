@@ -108,7 +108,7 @@ What we take: state who the studio is and what it makes without flinching; put t
 | A lawyer and a lobbyist swap bodies at a Lagos festival. To swap back, both have to agree. | A comedic quest for self-acceptance in the heart of Abuja. |
 | Art, characters and hard-hitting stories. | Comics and animation from Abuja. |
 | Script: the story breaks into pages, then into panels. Every beat has to earn its space. | Script: the story broken into pages and panels. |
-| We draw on African storytelling: historical and contemporary African stories and characters, and the world around us here in Nigeria. Our comics are made to read fast and land hard. | The studio draws on African storytelling… Its comics are made to read fast and land hard. |
+| We draw on historical and contemporary African stories and characters, and on the world around us here in Nigeria. Our comics are made to read fast and land hard. | The studio draws on African storytelling… Its comics are made to read fast and land hard. |
 | One letter per release: new issues and notes from us. Nothing else. | Stay updated with new releases. No spam. |
 
 **Rules**
@@ -424,7 +424,7 @@ Giant Ant is the primary reference here (owner: "take a lot more inspiration fro
 
 - **Statement (full width, bold grotesk):** Public Sans 700, clamp 2.25–5.25rem, line-height 1, letter-spacing −0.035em, across the wrap: "Royal Bird Studios is a comics and animation studio. Art, characters and hard-hitting stories." (The Giant Ant mirror: "Giant Ant is a creative studio. Art, design, animation & ideas." The hyphenated word "hard-hitting" is kept whole with `white-space: nowrap`.)
 - **Feature row (12 columns, gap gutter, below the statement):**
-  - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch), in the studio's own voice: "Based in Abuja, Nigeria. Launched in December 2025 by three creatives. We make comics from African stories past and present, and from the world around us in Nigeria. Animated work is planned." It never describes the series; the series are told below.
+  - **Left, columns 1–5:** the studio copy in the sans (17px, 1.6, 36ch), in the studio's own voice: "We're based in Abuja, Nigeria, and launched in December 2025 as a team of three creatives. Our comics draw on African stories past and present, and on the world around us here in Nigeria. Animated work is planned." It never describes the series; the series are told below.
   - **Links:** plain text links, underlined at rest like Giant Ant's "See the work.": "Start with Breach No. 01 →" (`/comics/breach`) and "Meet the studio →" (`/about`). No filled button in the hero.
   - **Right, columns 7–12:** the ensemble poster (art-1) at 16:9, vivid and contained inside the content measure (no bleed). It carries the parallax exit lag (`--rb-parallax-y: 40px`) and the first-view clip-in.
 - **Below 900px:** statement first, then the poster full width inside the margin, then the copy and the two underlined links stacked.
@@ -568,13 +568,12 @@ Royal Bird Studios is a comics
 and animation studio. Art,
 characters and hard-hitting stories.
 
-Based in Abuja, Nigeria.               ┌───────────────────────────────────┐
-Launched in December 2025 by           │                                   │
-three creatives. We make comics        │       ENSEMBLE POSTER · 16:9      │
-from African stories past and          │       contained on the grid       │
-present, and from the world            │                                   │
-around us in Nigeria. Animated         └───────────────────────────────────┘
-work is planned.
+We're based in Abuja, Nigeria, and     ┌───────────────────────────────────┐
+launched in December 2025 as a team    │                                   │
+of three creatives. Our comics draw    │       ENSEMBLE POSTER · 16:9      │
+on African stories past and present,   │       contained on the grid       │
+and on the world around us here in     │                                   │
+Nigeria. Animated work is planned.     └───────────────────────────────────┘
 
 Start with Breach No. 01 →   Meet the studio →
 
@@ -599,25 +598,24 @@ MOBILE, 390
 Royal Bird Studios
 is a comics and
 animation studio.
-Comics, characters
-and the occasional
-body swap.
+Art, characters and
+hard-hitting stories.
 ┌────────────────────────┐
 │  ENSEMBLE POSTER 16:9  │
 └────────────────────────┘
-Based in Abuja, Nigeria.
-Launched in December 2025
-by three creatives. We make
-comics from African stories
-past and present, and from
-the world around us in
+We're based in Abuja, Nigeria,
+and launched in December 2025
+as a team of three creatives.
+Our comics draw on African
+stories past and present, and
+on the world around us here in
 Nigeria. Animated work is
 planned.
 Start with Breach No. 01 →
 Meet the studio →
 
 ### 8.2 Comics `/comics` (the catalogue)
-- **Header (Paper):** "Comics" in `display-l`, a short introduction naming the two series ("A science-fiction thriller from a future Nigeria. A body-swap comedy that starts at a Lagos festival. Two series, published from Abuja.") and a count line: "2 series · 3 issues · 73 pages". No kicker.
+- **Header (Paper):** "Comics" in `display-l`, a one-sentence introduction ("We publish two series from Abuja: a science-fiction thriller set in a future Nigeria, and a body-swap comedy that starts at a Lagos festival.") and a count line: "2 series · 3 issues · 73 pages". No kicker.
 - **Series:** a full spread for each series, with every issue's cover (size `m`) in reading order beneath the text.
 - **Forthcoming:** a band, once an issue is announced.
 - **Index:** a compact table of every issue by catalogue number, e.g. RB 001 · Breach No. 01 · Dec 2025 · 24 pages.
@@ -671,13 +669,13 @@ As specified in §7.12. The next entry replaces the "Enjoyed this story?" band.
 
 ### 8.7 Studio `/about`
 1. **Opener (Night):** the ensemble poster, full-bleed, with a caption.
-2. **"The studio" (Paper):** label "The studio" and a display line ("Comics and animation, built in Abuja."). Below it a feature grid: the deck opens the left column in the studio's own voice ("We're a comics and animation studio in Abuja, Nigeria. We launched in December 2025 as a team of three creatives. We publish two ongoing series, Breach and Swapped.") and the story runs down the right column in four short paragraphs: what Breach is; what Swapped is; the honest state of animation ("We started with comics; animated work is planned."); and what the studio draws on ("We draw on African storytelling: historical and contemporary African stories and characters, and the world around us here in Nigeria. Our comics are made to read fast and land hard."). Links: "Read Breach" and "Read Swapped". The three founders' names, roles and portraits still need owner facts.
+2. **"The studio" (Paper):** label "The studio" and a display line ("Comics and animation, built in Abuja."). Below it a feature grid: the deck opens the left column in the studio's own voice ("We're a comics and animation studio in Abuja, Nigeria. We launched in December 2025 as a team of three creatives and publish two ongoing series, Breach and Swapped.") and the story runs down the right column in four short paragraphs: what Breach is; what Swapped is; the honest state of animation ("We started with comics; animated work is planned."); and what the studio draws on ("We draw on historical and contemporary African stories and characters, and on the world around us here in Nigeria. Our comics are made to read fast and land hard."). Links: "Read Breach" and "Read Swapped". The three founders' names, roles and portraits still need owner facts.
    - **Confirmed studio facts (owner):** Sandra Green is a real writer; Royal Bird was launched in December 2025 by a team of three creatives; there is no animation work yet, only plans; "inspired by African storytelling" means historical and contemporary African stories and characters, drawn mostly from the environment around the studio in Nigeria. Never claim finished animated work until it exists.
    - **Breach crew (owner, names normalised to sentence case):** Story and script: Akano Charles Unr and Akano Victor C. · Art and colours: Emmanuel Ochenjele and Nebede Cartzbyneo · Concept art: Suleiman Bashir · Editor: Sandra Green · Created by Akano Charles. Shown on both Breach issues and the Breach spread via `SERIES_CONTENT.breach.credits`. Swapped credits stay as they are (Written by Sandra Green, Art by Emmanuel Ochenjele). Confirm the spellings of "Akano Victor C.", "Nebede Cartzbyneo" and "Akano Charles".
 3. **"How a page is made":** heading, deck ("Six passes take a story from script to finished page.") and Script → Thumbnails → Pencils → Inks → Colours → Letters, each with one punchy line and a real work-in-progress image once supplied.
 4. **"Animation" (Night):** selected animated work as 16:9 stills with title, year and a link to watch (YouTube), captioned like plates. Shown once there's at least one public piece.
 5. **"People":** portraits (4:5), names and roles.
-6. **Statement (Royal):** "A future Nigeria. A Lagos body swap. Comics that hit."
+6. **Statement (Royal):** "We publish two series: a future Nigeria, and a Lagos body swap."
 7. **"Work with us" (Paper):** ownership line ("Every comic, character and page of artwork on this site is ours."), invitation deck ("Licensing, press, a collaboration or a hello: write to us."), inbox note ("We take press kit requests and submissions in the same inbox.") and contact details (email, phone, address). Press kit download and submissions policy once supplied.
 
 Animation (4, Night) and the Statement (6, Royal) must stay apart (§6.3). If either is missing, keep a Paper section between any remaining Night and Royal sections.
